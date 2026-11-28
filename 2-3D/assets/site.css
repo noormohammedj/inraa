@@ -83,14 +83,14 @@ a.pick-c:hover, .pick-c:focus-within { transform: translateY(-3px); border-color
 .pick-go { font: 800 14px/1 var(--f); margin-top: 10px; }
 .h-watch { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; border: 0; background: none; font: 700 15px/1 var(--f); cursor: pointer; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 .h-watch svg { width: 16px; height: 16px; fill: currentColor; }
-.plans-4 { grid-template-columns: repeat(4, 1fr); }
+.plans.plans-4 { grid-template-columns: repeat(4, 1fr); }
 .plans-4 .plan { padding: 32px 24px 26px; }
 .plans-4 .price { font-size: 46px; }
 .plans-note { text-align: center; margin-top: 26px; color: var(--mute); font-weight: 600; }
 .plans-note a { color: var(--ink); }
-@media (max-width: 1100px) { .plans-4 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1100px) { .plans.plans-4 { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 760px) { .pick-row { grid-template-columns: 1fr; } .h-core { top: 50%; } .pick-c { padding: 14px 16px; } .pick-c small { display: none; } }
-@media (max-width: 640px) { .plans-4 { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .plans.plans-4 { grid-template-columns: 1fr; } }
 
 /* Marquee */
 .marq { overflow: hidden; padding: 34px 0 6px; }
