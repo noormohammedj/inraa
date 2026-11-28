@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2-3D · Your drawing in 3D, in a minute</title>
+<meta name="description" content="Floor plans, plot layouts and carving panels in 3D, in about a minute. For builders, plot promoters and interior designers. First project free. No waiting for a CAD designer.">
+<meta name="theme-color" content="#FFC629">
+<meta property="og:title" content="2-3D · Your 2D plan in 3D, in a minute">
+<meta property="og:description" content="No more waiting days for a CAD designer. Upload a plan, answer four questions, walk through your building.">
+<meta property="og:image" content="assets/renders/temple-wide.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23FFC629'/%3E%3Cpath d='M9 12l7 9 7-9z' fill='%231A1A1A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hdr" id="hdr">
+  <a class="logo" href="#top" aria-label="2-3D home"><b>2</b><i>–</i><b>3D</b><span class="logo-t" aria-hidden="true"></span></a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#problem">Why 2-3D</a><a href="#how">Builders</a><a href="#plots">Plots</a><a href="#carving">Carving</a><a href="#pricing">Pricing</a>
+  </nav>
+  <button class="snd" id="snd" type="button" aria-pressed="true" aria-label="Sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+  <a class="pill pill-dark hdr-cta" href="#top">Try it free</a>
+</header>
+
+<main id="main">
+<!-- ============ HERO: tile ring ============ -->
+<section class="hero" id="top">
+  <canvas class="h-sky" id="sky" aria-hidden="true"></canvas>
+  <div class="h-ring" id="ring"></div>
+  <div class="h-core" id="core">
+    <p class="eyebrow"><span class="dot"></span> Drawings to 3D, in your browser</p>
+    <h1>Your drawing.<br>In 3D.<br><em>In a minute.</em></h1>
+    <p class="h-sub">No waiting for a CAD designer. Tell us who you are and see a sample built in front of you.</p>
+    <div class="pick" role="group" aria-labelledby="pickQ">
+      <p class="pick-q" id="pickQ">Who are you?</p>
+      <div class="pick-row">
+        <div class="pick-c">
+          <b>Builder</b><small>Floor plan to 3D building and walkthrough</small>
+          <span class="pick-sub"><a class="pill pill-dark" href="app/?sample=apartment">Apartment</a><a class="pill pill-light" href="app/?sample=villa">Villa</a></span>
+        </div>
+        <a class="pick-c" href="app/plot.html?sample=1"><b>Plot promoter</b><small>Layout to 3D site, area statement and drone film</small><span class="pick-go">See a sample layout →</span></a>
+        <a class="pick-c" href="app/carve.html?sample=1"><b>Interior designer</b><small>Picture to wood-carving panel for CNC</small><span class="pick-go">See a sample panel →</span></a>
+      </div>
+      <button class="h-watch" type="button" data-play><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch how it works</button>
+    </div>
+  </div>
+  <p class="h-help" id="help">Drag the tiles · tap one to look closer</p>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marq" aria-hidden="true"><div class="marq-t" id="marq"></div></div>
+
+<!-- ============ PROBLEM ============ -->
+<section class="sec" id="problem">
+  <div class="sec-hd rv">
+    <p class="eyebrow">The problem</p>
+    <h2>Today, seeing your plan in 3D means waiting on someone else.</h2>
+    <p>Owners, builders and trusts sign off on drawings they can’t really picture. To see the building, you send the plan to a CAD designer and wait for their calendar to open up.</p>
+  </div>
+  <div class="pains">
+    <article class="pain rv"><span class="pain-i"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h3>You wait days, sometimes weeks</h3><p>Your plan joins the designer’s queue. Walkthrough films alone are typically quoted at <b>7–14 days</b> delivery, after the designer is free to start.</p></article>
+    <article class="pain rv"><span class="pain-i">₹</span><h3>You pay for every view</h3><p>3D floor plans are typically quoted at <b>₹3–12 per sq ft</b>. A basic 30–60 second walkthrough film adds <b>₹15,000–35,000</b>.</p></article>
+    <article class="pain rv"><span class="pain-i">↻</span><h3>Every change starts again</h3><p>Move one wall and the revision goes back into the queue, with another wait and often another invoice.</p></article>
+  </div>
+
+  <div class="calc rv" id="calc">
+    <div class="calc-l">
+      <p class="eyebrow">For a typical home</p>
+      <label class="calc-in">Built-up area <input id="sqft" type="range" min="500" max="6000" step="100" value="1500"><output id="sqftO">1,500 sq ft</output></label>
+      <div class="vs">
+        <div class="vs-c old"><p>CAD designer</p><b id="oldCost">₹19,500 – ₹53,000</b><small>3D plan + basic walkthrough film<br>Days to weeks</small></div>
+        <div class="vs-c new"><p>2-3D</p><b>₹1,499</b><small>3D model, 5 file types, renders, orbit film and walkthrough film<br>About a minute</small></div>
+      </div>
+    </div>
+    <p class="calc-src">Designer cost = area × ₹3–12 per sq ft for a 3D floor plan, plus ₹15,000–35,000 for a basic walkthrough film. Rates published by Indian rendering studios: <a href="https://constructionestimatorindia.com/?p=17056" target="_blank" rel="noopener">2D-to-3D conversion</a>, <a href="https://constructionestimatorindia.com/?p=17092" target="_blank" rel="noopener">walkthrough films</a>.</p>
+  </div>
+</section>
+
+<!-- ============ COMPARISON ============ -->
+<section class="sec sec-tight">
+  <div class="cmp rv">
+    <table>
+      <thead><tr><th></th><th>CAD designer</th><th class="us">2-3D</th></tr></thead>
+      <tbody>
+        <tr><td>Start</td><td>When the designer is free</td><td class="us">Now</td></tr>
+        <tr><td>Time to 3D</td><td>Days to weeks</td><td class="us">About a minute</td></tr>
+        <tr><td>Cost, 1,500 sq ft</td><td>₹19,500 – ₹53,000</td><td class="us">₹1,499</td></tr>
+        <tr><td>Changes</td><td>Back into the queue</td><td class="us">Upload the new plan</td></tr>
+        <tr><td>Walk inside</td><td>A film, if you paid for one</td><td class="us">Walk it yourself, plus a film</td></tr>
+        <tr><td>Files</td><td>What was quoted</td><td class="us">GLB, OBJ, STL, USDZ, PNG, MP4</td></tr>
+        <tr><td>Your drawings</td><td>Emailed to a third party</td><td class="us">Never leave your device</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="sec" id="how">
+  <div class="sec-hd rv">
+    <p class="eyebrow">For builders · How it works</p>
+    <h2>Four questions. One building.</h2>
+  </div>
+  <div class="video rv" id="video">
+    <video id="vid" preload="metadata" playsinline poster="assets/explainer-poster.jpg"><source src="assets/explainer.mp4" type="video/mp4"><track kind="captions" src="assets/explainer.vtt" srclang="en" label="English" default></video>
+    <button class="video-play" type="button" data-play aria-label="Play the explainer video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Watch the guide · 1:26</span></button>
+  </div>
+  <ol class="steps">
+    <li class="step rv"><span class="n">1</span><h3>Upload your plan</h3><p>The ground floor plan, drawn from above. PDF, JPG or PNG. Walls show in red so you can check them first.</p></li>
+    <li class="step rv"><span class="n">2</span><h3>Tell us the size</h3><p>The outer width of the building in feet or metres, plus wall height. Depth fills itself in.</p></li>
+    <li class="step rv"><span class="n">3</span><h3>Pick your outputs</h3><p>3D files, renders, an orbit film and a walkthrough. Choose what you need.</p></li>
+    <li class="step rv"><span class="n">4</span><h3>Walk through it</h3><p>Orbit it, see it from the top, or walk inside room by room at eye height.</p></li>
+  </ol>
+</section>
+
+<!-- ============ BEFORE / AFTER ============ -->
+<section class="sec">
+  <div class="sec-hd rv">
+    <p class="eyebrow">Real output</p>
+    <h2>Same drawing. Now you can stand inside it.</h2>
+    <p>Every image on this page was made by 2-3D from a 2D plan. No artist touched them.</p>
+  </div>
+  <div class="ba-tabs rv" role="tablist" id="baTabs">
+    <button role="tab" aria-selected="true" data-k="temple">Temple hall</button>
+    <button role="tab" aria-selected="false" data-k="villa">Villa</button>
+    <button role="tab" aria-selected="false" data-k="residence">Residence</button>
+    <button role="tab" aria-selected="false" data-k="apartment">2 BHK</button>
+  </div>
+  <div class="ba rv">
+    <figure class="ba-c"><img id="baPlan" src="assets/plans/temple.png" alt="2D floor plan of a temple hall"><figcaption>Your 2D plan</figcaption></figure>
+    <div class="ba-arrow" aria-hidden="true">→</div>
+    <figure class="ba-c"><img id="baModel" src="assets/renders/temple-wide.jpg" alt="3D model of the same temple hall made by 2-3D"><figcaption>2-3D model</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ WALKTHROUGHS ============ -->
+<section class="sec walks">
+  <div class="sec-hd rv">
+    <p class="eyebrow">Walkthroughs</p>
+    <h2>Step through the door before it’s built.</h2>
+  </div>
+  <div class="walk-grid">
+    <figure class="wv rv"><video src="assets/films/temple-walk.mp4" muted loop playsinline preload="none" data-auto></video><figcaption>Temple hall · walkthrough film</figcaption></figure>
+    <figure class="wv rv"><video src="assets/films/temple-orbit.mp4" muted loop playsinline preload="none" data-auto></video><figcaption>Temple hall · orbit film</figcaption></figure>
+    <figure class="wv rv"><video src="assets/films/residence-walk.mp4" muted loop playsinline preload="none" data-auto></video><figcaption>Residence · walkthrough film</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ PLOT PROMOTERS ============ -->
+<section class="sec" id="plots">
+  <div class="sec-hd rv">
+    <p class="eyebrow"><span class="dot"></span> For plot promoters</p>
+    <h2>Your layout, as a site buyers can fly over.</h2>
+    <p>A plotted layout is hard to sell from a drawing. Studios charge ₹12,500 to ₹37,500 for aerial views of a layout and far more for a film. 2-3D reads your layout, numbers every plot, works out the area statement and builds the site in 3D with a drone-style film.</p>
+  </div>
+  <div class="carve-grid">
+    <figure class="cv-c cv-pic rv"><img src="assets/plots/layout.png" alt="Sample plotted layout drawing with 42 plots, roads and a park" loading="lazy" style="object-fit:contain;background:#fff"><figcaption>The layout</figcaption></figure>
+    <figure class="cv-c cv-main rv"><img src="assets/plots/aerial.jpg" alt="The same layout built in 3D with numbered plots, roads and a park with trees" loading="lazy"><figcaption>42 plots, numbered, in 3D</figcaption></figure>
+    <figure class="cv-c rv"><img src="assets/plots/street.jpg" alt="Street-level view down the main road of the layout" loading="lazy"><figcaption>Street view</figcaption></figure>
+    <figure class="cv-c rv"><video src="assets/plots/film.mp4" muted loop playsinline preload="none" data-auto></video><figcaption>Drone-style film</figcaption></figure>
+  </div>
+  <div class="carve-facts">
+    <div class="cf rv"><b>Every plot found</b><p>Plots, roads and parks are read from the drawing and plots are numbered in rows.</p></div>
+    <div class="cf rv"><b>Area statement</b><p>Saleable area, road and open-space percentages, and a CSV with every plot’s area.</p></div>
+    <div class="cf rv"><b>Made for marketing</b><p>Aerial, top and street renders, and a 1080p film for WhatsApp and social media.</p></div>
+    <div class="cf rv"><b>₹4,999 per layout</b><p>First project free to view. A fraction of a studio’s quote, the same day.</p></div>
+  </div>
+  <div class="carve-cta rv"><a class="pill pill-dark big" href="app/plot.html">Build my layout in 3D</a></div>
+</section>
+
+<!-- ============ CARVING PANELS ============ -->
+<section class="sec" id="carving">
+  <div class="sec-hd rv">
+    <p class="eyebrow"><span class="dot"></span> New · For interior designers and carvers</p>
+    <h2>A picture in. A wood-carving panel out.</h2>
+    <p>Carved panels usually wait on a relief modeller who rebuilds the artwork by hand in CNC software. 2-3D reads the picture’s depth with AI and carves it into a panel at your exact size, ready for the router.</p>
+  </div>
+  <div class="carve-grid">
+    <figure class="cv-c cv-pic rv"><img src="assets/carving/picture.jpg" alt="Sample artwork: Gajendra Moksha" loading="lazy"><figcaption>The picture</figcaption></figure>
+    <figure class="cv-c cv-main rv"><img src="assets/carving/raking.jpg" alt="The same scene carved into a 9 by 4.5 foot teak panel, lit from the side" loading="lazy"><figcaption>9 × 4.5 ft teak panel · 1.5 in relief</figcaption></figure>
+    <figure class="cv-c rv"><img src="assets/carving/detail.jpg" alt="Close-up of the carved deity on Garuda" loading="lazy"><figcaption>Detail</figcaption></figure>
+    <figure class="cv-c rv"><video src="assets/carving/film.mp4" muted loop playsinline preload="none" data-auto></video><figcaption>Light sweeping across the carving</figcaption></figure>
+  </div>
+  <div class="carve-facts">
+    <div class="cf rv"><b>Real size</b><p>Panel length, height, relief depth, backing board and a moulded border, in feet, inches or millimetres.</p></div>
+    <div class="cf rv"><b>CNC-ready</b><p>STL in millimetres and a 16-bit heightmap for Vectric Aspire, Carveco or ArtCAM.</p></div>
+    <div class="cf rv"><b>Approve before cutting</b><p>See it in teak, rosewood, sheesham or maple, move the light, and share a film with your client.</p></div>
+    <div class="cf rv"><b>₹449 for 30 days</b><p>Unlimited panels on one pass: ideal for a set of 30 panels. First project free to view.</p></div>
+  </div>
+  <div class="carve-cta rv"><a class="pill pill-dark big" href="app/carve.html">Carve a picture</a></div>
+</section>
+
+<!-- ============ WHO ============ -->
+<section class="sec">
+  <div class="sec-hd rv"><p class="eyebrow">Who it’s for</p><h2>Anyone holding a plan they want to see.</h2></div>
+  <div class="who">
+    <div class="who-c rv"><h3>Home owners</h3><p>See your rooms before you approve the drawing.</p></div>
+    <div class="who-c rv"><h3>Builders</h3><p>Show buyers a walkthrough the same day the plan is final.</p></div>
+    <div class="who-c rv"><h3>Architects</h3><p>A quick massing model and film for the first client meeting.</p></div>
+    <div class="who-c rv"><h3>Temples and trusts</h3><p>Show devotees and donors the hall that their seva will build.</p></div>
+  </div>
+</section>
+
+<!-- ============ TIPS ============ -->
+<section class="sec">
+  <div class="tips rv">
+    <div>
+      <p class="eyebrow">Get the best result</p>
+      <h2>What to upload</h2>
+    </div>
+    <ul>
+      <li><b>A floor plan, drawn from above.</b> Not a photo or a 3D render of the building.</li>
+      <li><b>One floor per upload.</b> The ground floor plan works best.</li>
+      <li><b>Clean is better.</b> A PDF or CAD export beats a phone photo. If you scan, keep it straight and well lit.</li>
+      <li><b>Bigger is better.</b> Send the full-size file, not a WhatsApp-compressed copy.</li>
+      <li><b>Know one measurement.</b> The building’s outer width, left to right. Everything else scales from it.</li>
+      <li><b>Check the red.</b> Red should cover only the walls. If not, use “Fine-tune wall detection”.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="sec" id="pricing">
+  <div class="sec-hd rv center"><p class="eyebrow">Pricing</p><h2>Try free. Pay only to take it home.</h2>
+    <p>Every project is built and shown free. You pay only to download the files.</p></div>
+  <div class="plans plans-4">
+    <article class="plan rv">
+      <h3>Free sample</h3>
+      <p class="price">₹0</p>
+      <p class="per">one project per person</p>
+      <ul><li>Any module, full 3D in your browser</li><li>Walk, orbit, move the light</li><li>Play the films</li><li>Downloads locked</li></ul>
+      <a class="pill pill-light wide" href="#top">Try it free</a>
+    </article>
+    <article class="plan plan-hi rv">
+      <span class="tag">Builders</span>
+      <h3>Floor plan to 3D</h3>
+      <p class="price">₹1,499</p>
+      <p class="per">per plan · apartment or villa</p>
+      <ul><li>GLB, OBJ, STL and USDZ</li><li>Four presentation renders</li><li>Orbit and walkthrough films</li><li>Everything in one zip</li></ul>
+      <a class="pill pill-dark wide" href="app/">Convert a plan</a>
+    </article>
+    <article class="plan rv">
+      <span class="tag">Plot promoters</span>
+      <h3>Layout to 3D site</h3>
+      <p class="price">₹4,999</p>
+      <p class="per">per layout</p>
+      <ul><li>3D site, plots numbered</li><li>Area statement (CSV)</li><li>Aerial, top and street renders</li><li>Drone-style film</li></ul>
+      <a class="pill pill-light wide" href="app/plot.html">Build a layout</a>
+    </article>
+    <article class="plan rv">
+      <span class="tag">Interior designers</span>
+      <h3>Picture to carving</h3>
+      <p class="price">₹449</p>
+      <p class="per">30-day pass · unlimited panels</p>
+      <ul><li>STL in millimetres for CNC</li><li>16-bit heightmap</li><li>Wood renders and film</li><li>As many panels as you need</li></ul>
+      <a class="pill pill-light wide" href="app/carve.html">Carve a picture</a>
+    </article>
+  </div>
+  <p class="plans-note rv">Many projects every month? <a href="https://wa.me/919629843122?text=Hi%2C%20I%27d%20like%20volume%20pricing%20for%202-3D" target="_blank" rel="noopener">WhatsApp us</a> for volume pricing.</p>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="sec" id="faq">
+  <div class="sec-hd rv center"><p class="eyebrow">FAQ</p><h2>Questions, answered.</h2></div>
+  <div class="faq">
+    <details class="rv"><summary>What do I get when I pay?</summary><p>Builders (₹1,499 per plan): every output for one plan in one download: the 3D model as GLB, OBJ, STL and USDZ, four 2400 × 1350 renders, a 1080p orbit film and a 1080p walkthrough film. Plot promoters (₹4,999 per layout): the 3D site, renders, area statement and drone film. Interior designers (₹449 for 30 days): unlimited carving panels, each with STL, heightmap, renders and film.</p></details>
+    <details class="rv"><summary>Is my drawing uploaded anywhere?</summary><p>No. 2-3D reads the plan, builds the model and records the films inside your browser. Your drawing never leaves your device.</p></details>
+    <details class="rv"><summary>Will it work with a photo of my building?</summary><p>No. 2-3D needs a floor plan drawn from above. It warns you if you upload a photo or 3D render instead.</p></details>
+    <details class="rv"><summary>How accurate is the model?</summary><p>Walls, doors, windows and columns come from your drawing and are scaled to the width you enter, in real metres. It is a massing and walkthrough model: no furniture, finishes or roof shapes.</p></details>
+    <details class="rv"><summary>Can I open the files in SketchUp, Revit or Blender?</summary><p>Yes. OBJ opens in SketchUp, 3ds Max, Revit and Rhino. GLB opens in Blender and on the web. USDZ opens in AR on iPhone and iPad. STL goes to 3D printers.</p></details>
+    <details class="rv"><summary>Can it make carving files from a picture?</summary><p>Yes. 2-3D Carving turns artwork into a relief panel at your size and depth, with an STL in millimetres and a 16-bit heightmap for CNC software. Pictures shaped like the panel give the best result: for a 2 : 1 panel, use landscape artwork.</p></details>
+    <details class="rv"><summary>What if my plan comes out wrong?</summary><p>You see the full 3D result before you pay. If the walls don’t look right, use “Fine-tune wall detection” or send us the drawing on WhatsApp.</p></details>
+  </div>
+</section>
+
+<section class="final">
+  <h2 class="rv">See your building today.</h2>
+  <a class="pill pill-dark big rv" href="#top">Choose your workflow</a>
+</section>
+
+<footer class="ftr"><span>2–3D · Plan to space</span><span>An Inraa product · <a href="mailto:noormohammed.j@gmail.com">noormohammed.j@gmail.com</a></span></footer>
+</main>
+
+<!-- tile lightbox -->
+<div class="lb" id="lb" hidden><button class="lb-x" type="button" aria-label="Close">×</button><figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure></div>
+
+<script src="assets/fx.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

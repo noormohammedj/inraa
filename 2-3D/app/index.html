@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2-3D · Plan to space</title>
+<meta name="description" content="Upload a 2D floor plan, answer four questions, and get a 3D model, a film and a walkthrough. Runs in your browser; your drawings never leave your device.">
+<meta name="theme-color" content="#f3eee4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f3eee4'/%3E%3Cpath d='M9 12l7 9 7-9z' fill='%23c8202a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+} }
+</script>
+</head>
+<body data-view="home">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hdr">
+  <a class="logo" href="../" aria-label="2-3D home">
+    <span class="logo-w">2<i>–</i>3D</span><span class="logo-t" aria-hidden="true"></span>
+    <span class="logo-s">Plan to space</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#how">How it works</a><a href="#formats">Formats</a><a href="carve.html">Picture to carving</a>
+  </nav>
+  <button class="btn hdr-cta" type="button" data-pick>Upload plan</button>
+  <button class="btn hdr-new" type="button" data-new hidden>New plan</button>
+</header>
+
+<main id="main">
+<!-- ============ HOME ============ -->
+<section class="view home" data-for="home">
+  <div class="hero">
+    <div class="hero-copy">
+      <p class="kick">2–3D · Plan to space</p>
+      <h1>Turn a 2D plan into a building you can walk through.</h1>
+      <p class="sub">Upload a floor plan, answer four questions, and receive a 3D model, a film of the building and a guided walkthrough. Built in your browser in under a minute.</p>
+      <dl class="facts">
+        <div><dt>4</dt><dd>Questions</dd></div>
+        <div><dt>5</dt><dd>File formats</dd></div>
+        <div><dt>1080p</dt><dd>Films</dd></div>
+        <div><dt>0</dt><dd>Uploads to a server</dd></div>
+      </dl>
+    </div>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload a floor plan">
+      <svg class="drop-art" viewBox="0 0 240 160" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M20 120h90v-60H20zM20 90h40M60 60v30M80 120v-25" />
+          <path class="lift" d="M130 112l45-26 45 26-45 26zM130 112V72l45-26 45 26v40M175 46v40M152 99V59M198 99V59" />
+        </g>
+        <path d="M112 90h14" stroke="#c8202a" stroke-width="1.2" />
+        <path d="M126 86l5 4-5 4z" fill="#c8202a" />
+      </svg>
+      <p class="drop-t">Drop a floor plan here</p>
+      <p class="drop-s">JPG, PNG, WEBP or PDF · line drawings and CAD exports work best</p>
+      <p class="drop-s"><b>Your first project is free to view.</b> Downloads are ₹1,499 per plan.</p>
+      <div class="drop-b">
+        <button class="btn btn-red" type="button" data-pick>Choose file</button>
+        <button class="btn" type="button" id="sampleBtn">Try a sample plan</button>
+      </div>
+      <input id="file" type="file" accept="image/*,.pdf,application/pdf" hidden>
+    </div>
+  </div>
+
+  <section class="sec" id="how">
+    <div class="sec-hd"><h2>How it works</h2><p>A drawing goes in. A building you can open, film and walk through comes out.</p></div>
+    <ol class="steps">
+      <li><b>01</b><h3>Upload</h3><p>A photo, scan, PDF or CAD export of a floor plan. The walls are found automatically and shown to you in red before anything is built.</p></li>
+      <li><b>02</b><h3>Answer</h3><p>The real size of the building, the files you need, whether you want a film and whether you want a walkthrough.</p></li>
+      <li><b>03</b><h3>Build</h3><p>Walls rise to your height on a plinth with a finished floor, in real metres, ready for any 3D tool.</p></li>
+      <li><b>04</b><h3>Walk</h3><p>Step inside at eye height, room by room, or take the guided walkthrough film that visits every room through its doors.</p></li>
+    </ol>
+  </section>
+
+  <section class="sec" id="formats">
+    <div class="sec-hd"><h2>Formats</h2><p>Every file opens in the tools architects, builders and clients already use.</p></div>
+    <table class="ftab">
+      <thead><tr><th>File</th><th>Use it for</th><th>Opens in</th></tr></thead>
+      <tbody>
+        <tr><td>GLB</td><td>Web, AR and presentations</td><td>Blender, Windows 3D Viewer, model-viewer, Unreal, Unity</td></tr>
+        <tr><td>OBJ</td><td>Design and modelling</td><td>SketchUp, 3ds Max, Revit, Rhino, Maya</td></tr>
+        <tr><td>STL</td><td>3D printed scale models</td><td>Cura, PrusaSlicer, Bambu Studio (1:1000 when read in mm)</td></tr>
+        <tr><td>USDZ</td><td>Augmented reality on site</td><td>iPhone and iPad Quick Look, Reality Composer</td></tr>
+        <tr><td>PNG</td><td>Presentation renders</td><td>Four 2400 × 1350 views: perspective, aerial, plan, front</td></tr>
+        <tr><td>MP4 / WebM</td><td>Orbit film and walkthrough film</td><td>Any phone, WhatsApp, YouTube, PowerPoint</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="sec" id="privacy">
+    <div class="sec-hd"><h2>Privacy</h2><p>Your drawings never leave this device. Reading the plan, building the model, rendering films and writing files all happen inside your browser.</p></div>
+  </section>
+
+  <footer class="ftr"><span>2–3D · Plan to space</span><span>An Inraa product</span></footer>
+</section>
+
+<!-- ============ QUESTIONS ============ -->
+<section class="view wiz" data-for="wiz" hidden>
+  <div class="plan">
+    <div class="plan-hd">
+      <div class="seg" role="tablist" aria-label="Plan view">
+        <button type="button" role="tab" data-show="walls" aria-selected="true">Walls found</button>
+        <button type="button" role="tab" data-show="drawing" aria-selected="false">Drawing</button>
+      </div>
+      <span class="plan-name" id="planName"></span>
+    </div>
+    <div class="warn" id="notPlan" role="status" hidden>
+      <b>This looks like a photo or 3D render, not a floor plan.</b>
+      <span>2-3D builds from a plan drawn from above: the architect’s ground floor plan as a PDF, CAD export or a straight scan. Red marks are what will be built as walls; with a photo they will not match the building.</span>
+    </div>
+    <div class="plan-cv"><canvas id="planCv"></canvas></div>
+    <details class="tune">
+      <summary>Fine-tune wall detection</summary>
+      <label>Ink darkness <input type="range" id="tBias" min="0.4" max="1.4" step="0.02" value="1"><output></output></label>
+      <label>Thin-line filter <input type="range" id="tClean" min="0" max="5" step="1" value="1"><output></output></label>
+      <label>Ignore small marks <input type="range" id="tSpeck" min="0" max="4" step="0.1" value="1"><output></output></label>
+      <label class="chk"><input type="checkbox" id="tInvert"> Light lines on a dark drawing (blueprint)</label>
+      <p class="hint">Red should cover the walls only. If text or furniture turns red, raise the thin-line filter. If walls are missing, raise ink darkness.</p>
+    </details>
+  </div>
+
+  <div class="qs">
+    <div class="q-prog" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <form id="qForm" novalidate>
+      <fieldset class="q" data-q="0">
+        <p class="kick">Question 1 of 4</p>
+        <h2 class="qt">What size is the building?</h2>
+        <p class="q-help">Measure across the outer walls of the drawing: width is left to right, depth is top to bottom.</p>
+        <div class="seg unit" role="radiogroup" aria-label="Units">
+          <label><input type="radio" name="unit" value="ft" checked><span>Feet</span></label>
+          <label><input type="radio" name="unit" value="m"><span>Metres</span></label>
+        </div>
+        <div class="grid2">
+          <label class="fld"><span>Width</span><input id="fW" type="number" inputmode="decimal" min="1" step="any" placeholder="e.g. 60" required><em data-u></em></label>
+          <label class="fld"><span>Depth</span><input id="fD" type="number" inputmode="decimal" min="1" step="any" required><em data-u></em></label>
+          <label class="fld"><span>Wall height</span><input id="fH" type="number" inputmode="decimal" min="1" step="any" required><em data-u></em></label>
+          <label class="fld"><span>Plinth height</span><input id="fP" type="number" inputmode="decimal" min="0" step="any" required><em data-u></em></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="fLock" checked> Keep depth in proportion to the drawing</label>
+        <p class="q-err" id="qErr" role="alert"></p>
+      </fieldset>
+
+      <fieldset class="q" data-q="1" hidden>
+        <p class="kick">Question 2 of 4</p>
+        <h2 class="qt">Which files do you need?</h2>
+        <p class="q-help">Choose as many as you like. Models are in real metres.</p>
+        <div class="opts">
+          <label class="opt"><input type="checkbox" name="file" value="glb" checked><span><b>GLB</b><small>Web, AR, Blender, presentations</small></span></label>
+          <label class="opt"><input type="checkbox" name="file" value="obj"><span><b>OBJ</b><small>SketchUp, 3ds Max, Revit, Rhino</small></span></label>
+          <label class="opt"><input type="checkbox" name="file" value="stl"><span><b>STL</b><small>3D printed scale model</small></span></label>
+          <label class="opt"><input type="checkbox" name="file" value="usdz"><span><b>USDZ</b><small>iPhone and iPad augmented reality</small></span></label>
+          <label class="opt"><input type="checkbox" name="file" value="png" checked><span><b>PNG renders</b><small>Four presentation views</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q" data-q="2" hidden>
+        <p class="kick">Question 3 of 4</p>
+        <h2 class="qt">Do you want to see the model as a film?</h2>
+        <p class="q-help">A 14-second 1080p orbit around the building, ready to share.</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="film" value="yes" checked><span><b>Yes, make a film</b><small>MP4 where supported, otherwise WebM</small></span></label>
+          <label class="opt"><input type="radio" name="film" value="no"><span><b>No film</b><small>Model and files only</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q" data-q="3" hidden>
+        <p class="kick">Question 4 of 4</p>
+        <h2 class="qt">Do you want a 3D walkthrough?</h2>
+        <p class="q-help">Walk through the building at eye height. The walkthrough film visits every room it finds, through the doors.</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="walk" value="both" checked><span><b>Walkthrough and film</b><small>Walk it yourself, and get a guided film</small></span></label>
+          <label class="opt"><input type="radio" name="walk" value="live"><span><b>Walkthrough only</b><small>Walk it yourself in the browser</small></span></label>
+          <label class="opt"><input type="radio" name="walk" value="no"><span><b>No walkthrough</b><small>Outside views only</small></span></label>
+        </div>
+      </fieldset>
+
+      <div class="q-ft">
+        <button class="btn" type="button" id="qBack">Back</button>
+        <button class="btn btn-red" type="submit" id="qNext">Next</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ============ STUDIO ============ -->
+<section class="view studio" data-for="studio" hidden>
+  <div class="stage" id="stage">
+    <div class="st-top">
+      <div class="st-title"><p class="kick" id="stKick">3D model</p><h2 id="stName"></h2></div>
+      <div class="seg views" role="tablist" aria-label="View">
+        <button type="button" data-mode="orbit" aria-selected="true">Orbit</button>
+        <button type="button" data-mode="top" aria-selected="false">Top</button>
+        <button type="button" data-mode="walk" aria-selected="false" id="walkTab">Walk</button>
+      </div>
+    </div>
+    <dl class="stats" id="stats"></dl>
+    <p class="st-help" id="stHelp">Drag to orbit · scroll or pinch to zoom</p>
+    <div class="pad" id="pad" aria-hidden="true"><button type="button" data-pad="1">▲</button><button type="button" data-pad="-1">▼</button></div>
+    <div class="recbar" id="recbar" hidden><span class="dot"></span><span id="recT">Recording</span><i><b id="recP"></b></i><button type="button" id="recX">Stop</button></div>
+  </div>
+  <aside class="outs">
+    <p class="kick">Your outputs</p>
+    <ul id="outs"></ul>
+    <button class="btn btn-red wide" type="button" id="zipBtn" disabled>Download all</button>
+    <p class="free-note" id="freeNote" hidden></p>
+    <p class="hint" id="outHint">Files are made on this device. Nothing is uploaded.</p>
+  </aside>
+</section>
+</main>
+
+<dialog class="dlg pay" id="payDlg" aria-labelledby="payT">
+  <button class="dlg-x" type="button" id="payX" aria-label="Close">×</button>
+  <p class="kick" id="payReason"></p>
+  <h2 id="payT">Download your 3D plan</h2>
+  <p class="pay-plan">Plan: <b id="payName"></b></p>
+  <p class="pay-price"><span data-price></span><small data-unit></small></p>
+  <ul class="pay-list">
+    <li>3D model as GLB, OBJ, STL and USDZ</li>
+    <li>Four 2400 × 1350 renders</li>
+    <li>1080p orbit film and walkthrough film</li>
+    <li>Everything in one zip</li>
+  </ul>
+  <button class="btn btn-red wide" type="button" id="payGo">Pay <span data-price></span></button>
+  <a class="btn btn-red wide" id="payWa" target="_blank" rel="noopener">Pay on WhatsApp</a>
+  <button class="btn wide" type="button" id="payTest" hidden>Simulate payment (local test only)</button>
+  <p class="hint" id="payNote"></p>
+  <p class="q-err" id="payErr" role="alert"></p>
+</dialog>
+
+<dialog class="dlg film" id="filmDlg" aria-label="Film preview">
+  <button class="dlg-x" type="button" id="filmX" aria-label="Close">×</button>
+  <video id="filmV" controls playsinline></video>
+  <p class="hint">Preview. Downloads unlock with the ₹1,499 plan download.</p>
+</dialog>
+
+<div class="busy" id="busy" hidden><span></span><p id="busyT">Reading the plan</p></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

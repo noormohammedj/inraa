@@ -12,6 +12,7 @@ Plain HTML, CSS and JavaScript. No build step. Hosted on GitHub Pages.
 | `assets/js/agent.js` | Proposal agent: requirement detection, effort, timeline and pricing model (`RATE` at the top) |
 | `assets/js/site.js` | Page behaviour: product sections, picker, proposal flow, contact links |
 | `assets/css/site.css` | Styles |
+| `2-3D/` | 2-3D: drawings to 3D in the browser for builders (floor plan → building), plot promoters (layout → 3D site) and interior designers (picture → CNC carving panel). Sales page + apps; source repo github.com/noormohammedj/2-3D. `404.html` sends any-case `/2-3d/` addresses here |
 | `fitcheq/` | Redirects to the Fitcheq site (code lives in github.com/noormohammedj/fitcheq; address set by `fitcheqUrl` in config) |
 | `worker/` | Optional Cloudflare Worker that uses Claude to write proposal text |
 | `CNAME` | Custom domain for GitHub Pages |

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2-3D Plots · Layout to 3D site</title>
+<meta name="description" content="Turn a plotted layout drawing into a 3D site with plots, roads and parks, plot numbers, area statement and a drone-style film. Runs in your browser.">
+<meta name="theme-color" content="#f3eee4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f3eee4'/%3E%3Cpath d='M9 12l7 9 7-9z' fill='%23c8202a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+} }
+</script>
+</head>
+<body data-view="home" class="plots">
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+  <a class="logo" href="../" aria-label="2-3D home"><span class="logo-w">2<i>–</i>3D</span><span class="logo-t" aria-hidden="true"></span><span class="logo-s">Plots</span></a>
+  <nav class="nav" aria-label="Workflows"><a href="./">Floor plan to 3D</a><a href="plot.html" aria-current="page">Layout to 3D</a><a href="carve.html">Picture to carving</a></nav>
+  <button class="btn hdr-cta" type="button" data-pick>Upload layout</button>
+  <button class="btn hdr-new" type="button" data-new hidden>New layout</button>
+</header>
+
+<main id="main">
+<!-- ============ HOME ============ -->
+<section class="view home" data-for="home">
+  <div class="hero">
+    <div class="hero-copy">
+      <p class="kick">2–3D Plots · For plot promoters</p>
+      <h1>Turn a layout plan into a 3D site buyers can fly over.</h1>
+      <p class="sub">Upload your approved layout. 2-3D finds every plot, road and park, numbers the plots, works out the area statement and builds the site in 3D with a drone-style film for your marketing.</p>
+      <dl class="facts">
+        <div><dt>Plots</dt><dd>Found and numbered</dd></div>
+        <div><dt>%</dt><dd>Saleable and open space</dd></div>
+        <div><dt>1080p</dt><dd>Drone-style film</dd></div>
+        <div><dt>0</dt><dd>Uploads to a server</dd></div>
+      </dl>
+    </div>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload a layout plan">
+      <svg class="drop-art" viewBox="0 0 240 160" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.2">
+          <rect x="14" y="40" width="96" height="72"/><path d="M14 72h96M58 40v72M14 56h44M76 40v32M94 40v32M76 88v24M94 88v24"/>
+          <path class="lift" d="M134 112l45-24 45 24-45 24zM146 106l16-8 16 8-16 8zM176 100l16-8 16 8-16 8z"/>
+        </g>
+        <path d="M112 76h14" stroke="#c8202a" stroke-width="1.2"/><path d="M126 72l5 4-5 4z" fill="#c8202a"/>
+      </svg>
+      <p class="drop-t">Drop a layout plan here</p>
+      <p class="drop-s">JPG, PNG, WEBP or PDF · a clean layout with plot lines works best</p>
+      <p class="drop-s"><b>Your first project is free to view.</b> Downloads are ₹4,999 per layout.</p>
+      <div class="drop-b">
+        <button class="btn btn-red" type="button" data-pick>Choose layout</button>
+        <button class="btn" type="button" id="sampleBtn">Try a sample layout</button>
+      </div>
+      <input id="file" type="file" accept="image/*,.pdf,application/pdf" hidden>
+    </div>
+  </div>
+  <footer class="ftr"><span>2–3D Plots · Layout to 3D site</span><span>An Inraa product</span></footer>
+</section>
+
+<!-- ============ QUESTIONS ============ -->
+<section class="view wiz" data-for="wiz" hidden>
+  <div class="plan">
+    <div class="plan-hd">
+      <div class="seg" role="tablist" aria-label="Preview">
+        <button type="button" role="tab" data-show="found" aria-selected="true">Plots found</button>
+        <button type="button" role="tab" data-show="drawing" aria-selected="false">Drawing</button>
+      </div>
+      <span class="plan-name" id="picName"></span>
+    </div>
+    <div class="plan-cv"><canvas id="picCv"></canvas></div>
+    <p class="ai-status" id="aiStatus" role="status"></p>
+    <details class="tune">
+      <summary>Fine-tune line detection</summary>
+      <label>Ink darkness <input type="range" id="tBias" min="0.4" max="1.4" step="0.02" value="1"><output></output></label>
+      <label>Ignore small marks <input type="range" id="tSpeck" min="0" max="4" step="0.1" value="1"><output></output></label>
+      <p class="hint">Colours: plots in sand, roads in grey, parks in green. If plots merge, raise ink darkness so faint lines count.</p>
+    </details>
+  </div>
+
+  <div class="qs">
+    <div class="q-prog" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <form id="qForm" novalidate>
+      <fieldset class="q" data-q="0">
+        <p class="kick">Question 1 of 4</p>
+        <h2 class="qt">What size is the site?</h2>
+        <p class="q-help">Measure across the site boundary: width is left to right on the drawing, depth is top to bottom.</p>
+        <div class="seg unit" role="radiogroup" aria-label="Units">
+          <label><input type="radio" name="unit" value="ft" checked><span>Feet</span></label>
+          <label><input type="radio" name="unit" value="m"><span>Metres</span></label>
+        </div>
+        <div class="grid2">
+          <label class="fld"><span>Width</span><input id="sW" type="number" inputmode="decimal" min="1" step="any" placeholder="e.g. 420" required><em data-u></em></label>
+          <label class="fld"><span>Depth</span><input id="sD" type="number" inputmode="decimal" min="1" step="any" required><em data-u></em></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="sLock" checked> Keep depth in proportion to the drawing</label>
+        <p class="q-err" id="qErr" role="alert"></p>
+      </fieldset>
+
+      <fieldset class="q" data-q="1" hidden>
+        <p class="kick">Question 2 of 4</p>
+        <h2 class="qt">What should the site show?</h2>
+        <p class="q-help">Choose the details buyers should see.</p>
+        <div class="opts">
+          <label class="opt"><input type="checkbox" id="oNum" checked><span><b>Plot numbers</b><small>Numbered in rows, top left to bottom right</small></span></label>
+          <label class="opt"><input type="checkbox" id="oTrees" checked><span><b>Trees in parks</b><small>Open spaces planted with trees</small></span></label>
+          <label class="opt"><input type="checkbox" id="oWall" checked><span><b>Compound wall</b><small>A 6 ft wall along the site boundary</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q" data-q="2" hidden>
+        <p class="kick">Question 3 of 4</p>
+        <h2 class="qt">Which files do you need?</h2>
+        <p class="q-help">Models are in real metres.</p>
+        <div class="opts">
+          <label class="opt"><input type="checkbox" name="file" value="png" checked><span><b>Renders</b><small>Aerial, top and eye-level views</small></span></label>
+          <label class="opt"><input type="checkbox" name="file" value="csv" checked><span><b>Area statement</b><small>CSV: every plot with its area, plus roads and open space</small></span></label>
+          <label class="opt"><input type="checkbox" name="file" value="glb"><span><b>GLB</b><small>Web, Blender, presentations</small></span></label>
+          <label class="opt"><input type="checkbox" name="file" value="obj"><span><b>OBJ</b><small>SketchUp, 3ds Max, Revit</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q" data-q="3" hidden>
+        <p class="kick">Question 4 of 4</p>
+        <h2 class="qt">Do you want a drone-style film?</h2>
+        <p class="q-help">A 16-second 1080p fly-around of the whole site, for WhatsApp and social media.</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="film" value="yes" checked><span><b>Yes, make a film</b><small>MP4 where supported, otherwise WebM</small></span></label>
+          <label class="opt"><input type="radio" name="film" value="no"><span><b>No film</b><small>Model, renders and area statement only</small></span></label>
+        </div>
+      </fieldset>
+
+      <div class="q-ft">
+        <button class="btn" type="button" id="qBack">Back</button>
+        <button class="btn btn-red" type="submit" id="qNext">Next</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ============ STUDIO ============ -->
+<section class="view studio" data-for="studio" hidden>
+  <div class="stage" id="stage">
+    <div class="st-top">
+      <div class="st-title"><p class="kick">3D site</p><h2 id="stName"></h2></div>
+      <div class="seg views" role="tablist" aria-label="View">
+        <button type="button" data-mode="aerial" aria-selected="true">Aerial</button>
+        <button type="button" data-mode="top" aria-selected="false">Top</button>
+        <button type="button" data-mode="street" aria-selected="false">Street</button>
+      </div>
+    </div>
+    <dl class="stats" id="stats"></dl>
+    <p class="st-help">Drag to orbit · right-drag to pan · scroll to zoom</p>
+    <div class="recbar" id="recbar" hidden><span class="dot"></span><span id="recT">Recording</span><i><b id="recP"></b></i><button type="button" id="recX">Stop</button></div>
+  </div>
+  <aside class="outs">
+    <p class="kick">Your outputs</p>
+    <ul id="outs"></ul>
+    <button class="btn btn-red wide" type="button" id="zipBtn" disabled>Download all</button>
+    <p class="free-note" id="freeNote" hidden></p>
+    <p class="hint">Files are made on this device. Nothing is uploaded.</p>
+  </aside>
+</section>
+</main>
+
+<dialog class="dlg pay" id="payDlg" aria-labelledby="payT">
+  <button class="dlg-x" type="button" id="payX" aria-label="Close">×</button>
+  <p class="kick" id="payReason"></p>
+  <h2 id="payT">Download your 3D site</h2>
+  <p class="pay-plan">Layout: <b id="payName"></b></p>
+  <p class="pay-price"><span data-price></span><small data-unit></small></p>
+  <ul class="pay-list"></ul>
+  <button class="btn btn-red wide" type="button" id="payGo">Pay <span data-price></span></button>
+  <a class="btn btn-red wide" id="payWa" target="_blank" rel="noopener">Pay on WhatsApp</a>
+  <button class="btn wide" type="button" id="payTest" hidden>Simulate payment (local test only)</button>
+  <p class="hint" id="payNote"></p>
+  <p class="q-err" id="payErr" role="alert"></p>
+</dialog>
+<dialog class="dlg film" id="filmDlg" aria-label="Film preview">
+  <button class="dlg-x" type="button" id="filmX" aria-label="Close">×</button>
+  <video id="filmV" controls playsinline></video>
+  <p class="hint">Preview. Downloads unlock with the ₹4,999 layout download.</p>
+</dialog>
+<div class="busy" id="busy" hidden><span></span><p id="busyT">Working</p></div>
+
+<script type="module" src="plot.js"></script>
+</body>
+</html>
