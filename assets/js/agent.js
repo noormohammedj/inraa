@@ -214,11 +214,11 @@
   function productProposalHTML(key, input) {
     const C = CFG(), p = C.products[key];
     const dt = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
-    const unit = p.yearly ? '/year' : '/month';
+    const unit = p.unit != null ? p.unit : p.yearly ? '/year' : '/month';
     return '<div class="dhead"><div><span class="tag">Result plan</span><h2>' + esc(p.name) + ' for ' + esc(input.biz || 'your business') + '</h2></div><div class="meta">' + dt + '<br>Valid for 30 days</div></div>' +
       '<h3>1. The result for you</h3><ul>' + p.results.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul><h3>How it works</h3><p>' + esc(p.summary) + '</p><ul>' + p.points.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
       '<h3>2. Plans</h3><div class="tbl"><table><thead><tr><th>Plan</th><th>Includes</th><th class="r">Price</th></tr></thead><tbody>' + p.plans.map((x) => '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[2]) + '</td><td class="r">' + (x[1] ? inr(x[1]) + unit : 'Free') + '</td></tr>').join('') + '</tbody></table></div>' +
-      (p.setup ? '<p>One-time setup and data import: ' + inr(p.setup) + '. Prices exclude 18% GST. Paying yearly upfront saves up to 20%.</p>' : '<p>No setup fee and zero commission on bookings. Prices exclude 18% GST.</p>') +
+      (p.terms ? '<p>' + esc(p.terms) + '</p>' : p.setup ? '<p>One-time setup and data import: ' + inr(p.setup) + '. Prices exclude 18% GST. Paying yearly upfront saves up to 20%.</p>' : '<p>No setup fee and zero commission on bookings. Prices exclude 18% GST.</p>') +
       '<h3>3. Need changes?</h3><p>If you need features beyond the standard product, describe them under “Something else” and our agent will cost them separately at our standard day rate of ' + inr(RATE.dayRate) + '.</p>' +
       '<h3>4. Next steps</h3><ol><li>Try it: <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.url.replace(/^https?:\/\//, '')) + '</a></li><li>A short call to set up your account.</li><li>Live the same week.</li></ol>';
   }

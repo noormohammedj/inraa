@@ -55,6 +55,21 @@ window.INRAA = {
       plans: [['Studio', 2999, 'up to 150 members'], ['Club', 5999, 'up to 400 members'], ['Pro', 9999, 'up to 1,000 members']],
       setup: 24999,
     },
+    smartcad: {
+      name: 'SmartCAD',
+      url: '/SmartCAD/',
+      tagline: 'Parking drawings to PTV Vissim models',
+      for: 'Traffic consultants',
+      pick: 'I model car parks in Vissim',
+      price: 'First level free · ₹7,999 per level',
+      summary: 'Send a car park layout as DWG, DXF or PDF. SmartCAD counts and numbers every bay, builds the Vissim links, connectors and conflict areas, and returns an editable .inpx with an Excel inventory whose IDs match the model.',
+      results: ['Days of link and connector clicking become a same-day model', 'Every bay counted, typed and numbered, checked against the drawing', 'Zone and parking IDs that match between the Excel and Vissim'],
+      points: ['Reads stall lines, bay blocks, arrows and ramps', 'Multi-level basements with thousands of bays', 'Conflict areas with priorities', 'Validation report and drawing overlay'],
+      plans: [['Pilot', 0, 'one level, up to 500 bays'], ['Single level', 7999, 'per level, up to 1,500 bays'], ['Project', 24999, 'up to 5 levels, 6,000 bays']],
+      unit: '',
+      terms: 'No setup fee. Each price includes the Vissim model, Excel inventory, overlay and reports. Prices exclude 18% GST.',
+      setup: 0,
+    },
   },
 };
 window.INRAA.products.fitcheq.url = window.INRAA.fitcheqUrl;
