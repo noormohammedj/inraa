@@ -4,3 +4,6 @@ node_modules/
 worker/node_modules/
 worker/.wrangler/
 .env
+__pycache__/
+*.pyc
+.venv/

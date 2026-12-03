@@ -1,0 +1,37 @@
+{
+ "floors": [
+  "B1",
+  "B2",
+  "B3"
+ ],
+ "links": 107,
+ "connectors": 198,
+ "conflict_areas": 360,
+ "conflict_areas_by_kind": {
+  "crossing": 132,
+  "diverge": 114,
+  "merge": 114
+ },
+ "conflict_areas_undetermined": 4,
+ "aisles": 15,
+ "zones": 15,
+ "parking_spaces": 1194,
+ "parking_by_type": {
+  "Standard": 1158,
+  "EV": 6,
+  "Accessible": 12,
+  "VIP": 8,
+  "Reserved": 10
+ },
+ "parking_by_floor": {
+  "B1": 398,
+  "B2": 398,
+  "B3": 398
+ },
+ "parking_without_aisle": 0,
+ "findings": {
+  "review": 11,
+  "info": 7
+ },
+ "seconds": 0.7
+}

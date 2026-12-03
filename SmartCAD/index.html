@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SmartCAD · Parking drawings to Vissim models</title>
+<meta name="description" content="Upload a car park layout (DWG, DXF or PDF). SmartCAD counts every bay, builds Vissim links, connectors and conflict areas, and hands you an editable .inpx with an Excel parking inventory whose IDs match the model.">
+<meta name="theme-color" content="#0E1420">
+<meta property="og:title" content="SmartCAD · Parking drawings to Vissim models">
+<meta property="og:description" content="Every bay counted and numbered. Links, connectors and conflict areas built. An editable .inpx and a matching Excel inventory.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E1420'/%3E%3Cpath d='M8 8v16M13 8v16M18 8v16' stroke='%23F5A524' stroke-width='2.4'/%3E%3Cpath d='M22 24V9l4 4' stroke='%235B8CFF' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0E1420; --ink2:#2B3444; --mute:#5E6878; --line:#DCDFE4; --paper:#F5F5F1; --card:#FFFFFF;
+  --amber:#F5A524; --amber-d:#C97F00; --blue:#2F62E8; --orange:#E5671B; --red:#D63B3B; --green:#1E8E5A;
+  --r:14px; --max:1180px;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img,svg{max-width:100%}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono)}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;padding:8px 12px;z-index:99}
+
+/* header */
+.hdr{position:sticky;top:0;z-index:20;background:rgba(14,20,32,.94);backdrop-filter:blur(10px);color:#fff}
+.hdr .wrap{display:flex;align-items:center;gap:24px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:19px;letter-spacing:-.01em}
+.logo svg{width:30px;height:30px}
+.logo small{font:500 11px var(--mono);color:#9AA3B2;letter-spacing:.08em;text-transform:uppercase;margin-left:2px}
+.nav{display:flex;gap:22px;margin-left:auto;font-size:15px}
+.nav a{text-decoration:none;color:#C9CED8}.nav a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:12px 18px;font:600 15px var(--sans);text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.btn-amber{background:var(--amber);color:var(--ink)}.btn-amber:hover{background:#FFB83D}
+.btn-ghost{border-color:rgba(255,255,255,.28);color:#fff}.btn-ghost:hover{border-color:#fff}
+.btn-ink{background:var(--ink);color:#fff}.btn-ink:hover{background:var(--ink2)}
+.btn-line{border-color:var(--line);background:#fff}.btn-line:hover{border-color:var(--ink)}
+.hdr .btn{padding:9px 14px}
+
+/* hero */
+.hero{background:var(--ink);color:#fff;padding:64px 0 0;overflow:hidden;position:relative}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:32px 32px;pointer-events:none}
+.hero .wrap{position:relative}
+.eyebrow{font:500 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-.025em;margin:14px 0 18px;max-width:14ch}
+.hero h1 em{font-style:normal;color:var(--amber)}
+.lede{font-size:clamp(17px,2vw,20px);color:#C9CED8;max-width:40em;margin:0 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.formats{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.formats span{font:500 12px var(--mono);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:4px 8px;color:#C9CED8}
+
+.sheet{margin-top:48px;background:#fff;border-radius:16px 16px 0 0;color:var(--ink);box-shadow:0 -20px 60px rgba(0,0,0,.35);overflow:hidden}
+.sheet-bar{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);font:500 13px var(--mono);color:var(--mute);flex-wrap:wrap}
+.sheet-bar b{color:var(--ink);font-weight:600}
+.steps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.steps span{padding:3px 8px;border-radius:6px;background:#F0F1F3;transition:background .3s,color .3s}
+.steps span.on{background:var(--ink);color:#fff}
+.stage{position:relative;aspect-ratio:16/8.6;background:#fff}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.stage .L-drawing{opacity:1}
+.stage .L-bays polygon{opacity:0;transition:opacity .35s}
+.stage.s-bays .L-bays polygon{opacity:1}
+.stage .L-ids,.stage .L-links,.stage .L-connectors,.stage .L-conflicts,.stage .L-flags{opacity:0;transition:opacity .6s}
+.stage.s-ids .L-ids,.stage.s-links .L-links,.stage.s-net .L-connectors,.stage.s-ca .L-conflicts{opacity:1}
+.counter{display:flex;align-items:center;gap:8px 36px;flex-wrap:wrap;background:#F0F1F3;border-top:1px solid var(--line);padding:14px 20px;font:500 12px var(--mono);color:var(--mute)}
+.counter b{display:block;font:600 26px var(--mono);color:var(--ink);letter-spacing:-.02em}
+.replay{margin-left:auto;padding:8px 14px}
+
+/* sections */
+section{padding:88px 0}
+.sec-hd{max-width:46em;margin-bottom:40px}
+.sec-hd h2{font-size:clamp(28px,3.6vw,42px);line-height:1.12;letter-spacing:-.02em;margin:10px 0 14px}
+.sec-hd p{color:var(--mute);margin:0;font-size:18px}
+.eyebrow.dk{color:var(--amber-d)}
+
+.pain{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pain article{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.pain .n{font:600 34px var(--mono);color:var(--red);letter-spacing:-.02em}
+.pain h3{margin:6px 0 6px;font-size:18px}.pain p{margin:0;color:var(--mute);font-size:15.5px}
+
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+.how li{list-style:none;padding:26px 22px;border-right:1px solid var(--line);position:relative}
+.how li:last-child{border-right:0}
+.how .k{font:600 13px var(--mono);color:var(--amber-d)}
+.how h3{margin:8px 0;font-size:18px;line-height:1.3}.how p{margin:0;color:var(--mute);font-size:15px}
+.how ul{margin:12px 0 0;padding:0 0 0 18px;color:var(--ink2);font-size:14.5px}
+ol.how{margin:0;padding:0}
+
+.dark{background:var(--ink);color:#fff}
+.dark .sec-hd p{color:#AEB5C2}
+.outs{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.out{border:1px solid rgba(255,255,255,.14);border-radius:var(--r);padding:20px;background:rgba(255,255,255,.03);display:flex;flex-direction:column}
+.out .ext{font:600 13px var(--mono);color:var(--amber)}
+.out h3{margin:10px 0 6px;font-size:17px}.out p{margin:0 0 16px;color:#AEB5C2;font-size:14.5px;flex:1}
+.out a{font:500 13px var(--mono);color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.35);align-self:flex-start}
+.out a:hover{border-color:var(--amber)}
+
+.idtable{margin-top:36px;display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start}
+.tbl{background:#fff;color:var(--ink);border-radius:var(--r);overflow:auto}
+.tbl table{border-collapse:collapse;width:100%;font:14px var(--mono)}
+.tbl th,.tbl td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th{background:#F0F1F3;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.match{border:1px dashed rgba(255,255,255,.3);border-radius:var(--r);padding:22px;font-size:15.5px;color:#C9CED8}
+.match code{font-family:var(--mono);color:var(--amber);font-size:14px}
+.match ul{margin:10px 0 0;padding-left:18px}.match li{margin:6px 0}
+
+.sample{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat b{display:block;font:600 28px var(--mono);letter-spacing:-.02em}
+.stat span{color:var(--mute);font-size:14px}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.shot{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.shot img{display:block;width:100%}
+.shot figcaption{padding:10px 14px;font-size:13.5px;color:var(--mute);border-top:1px solid var(--line)}
+
+.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 28px;margin:0;padding:0}
+.checks li{list-style:none;display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.checks svg{flex:none;width:22px;height:22px;color:var(--green);margin-top:2px}
+.checks b{display:block}.checks span{color:var(--mute);font-size:15px}
+
+.reads{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.box h3{margin:0 0 10px;font-size:18px}
+.box ul{margin:0;padding-left:18px;color:var(--ink2);font-size:15.5px}.box li{margin:7px 0}
+.box.warn{border-color:#F0D9A8;background:#FFFBF2}
+
+.prices{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.price{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column}
+.price.pop{border:2px solid var(--ink);position:relative}
+.price.pop:before{content:"Most projects";position:absolute;top:-12px;left:20px;background:var(--amber);font:600 12px var(--mono);padding:3px 8px;border-radius:6px}
+.price h3{margin:0;font-size:17px}
+.price .amt{font:600 32px var(--mono);letter-spacing:-.02em;margin:12px 0 0}
+.price .per{color:var(--mute);font-size:14px;margin-bottom:14px}
+.price ul{margin:0 0 20px;padding-left:18px;font-size:15px;color:var(--ink2);flex:1}.price li{margin:6px 0}
+.note{color:var(--mute);font-size:14px;margin-top:16px}
+
+.faq{max-width:820px}
+.faq details{border-bottom:1px solid var(--line);padding:18px 0}
+.faq summary{font-weight:600;font-size:18px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";font:500 22px var(--mono);color:var(--mute)}
+.faq details[open] summary:after{content:"–"}
+.faq p{color:var(--ink2);margin:10px 0 0}
+
+.final{background:var(--amber);padding:72px 0}
+.final .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:center}
+.final h2{font-size:clamp(30px,4vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px}
+.final p{margin:0;font-size:18px;color:var(--ink2)}
+.final .cta{justify-content:flex-end}
+footer{background:var(--ink);color:#9AA3B2;padding:28px 0;font-size:14px}
+footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+footer a{color:#C9CED8}
+
+@media (max-width:1000px){
+  .outs{grid-template-columns:repeat(2,1fr)}
+  .how{grid-template-columns:1fr 1fr}.how li:nth-child(2){border-right:0}.how li:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .prices{grid-template-columns:1fr 1fr}
+  .sample,.idtable,.final .wrap{grid-template-columns:1fr}
+  .final .cta{justify-content:flex-start}
+}
+@media (max-width:720px){
+  section{padding:64px 0}
+  .nav{display:none}.hdr .btn{margin-left:auto}.logo small{display:none}
+  .pain,.checks,.reads,.prices,.outs,.how{grid-template-columns:1fr}
+  .how li{border-right:0;border-bottom:1px solid var(--line)}
+  .stage{aspect-ratio:4/3.4}
+  .counter{gap:8px 22px;padding:12px 14px}
+  .counter b{font-size:20px}
+  .steps{display:none}
+  .stats{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="SmartCAD home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1C2535"/><path d="M8 8v16M13 8v16M18 8v16" stroke="#F5A524" stroke-width="2.4"/><path d="M23 24V9l4 4" stroke="#5B8CFF" stroke-width="2.4" fill="none"/></svg>SmartCAD<small>by Inraa</small></a>
+    <nav class="nav" aria-label="Sections"><a href="#how">How it works</a><a href="#outputs">What you get</a><a href="#sample">Sample model</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+    <a class="btn btn-amber" data-wa href="#contact">Send a layout</a>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow">Car park layouts → PTV Vissim</p>
+    <h1>Your parking drawing, as a <em>Vissim model</em>.</h1>
+    <p class="lede">Send a DWG, DXF or PDF. SmartCAD counts and numbers every bay, builds the links, connectors and conflict areas, and returns an editable <span class="mono">.inpx</span> with an Excel inventory whose IDs match the model.</p>
+    <div class="cta">
+      <a class="btn btn-amber" href="#contact">Send your layout</a>
+      <a class="btn btn-ghost" href="sample/report.html">Open the sample model report</a>
+    </div>
+    <div class="formats"><span>DWG</span><span>DXF</span><span>Vector PDF</span><span>Multi-level</span><span>Right- or left-hand traffic</span></div>
+
+    <div class="sheet" aria-label="A three-level sample car park being read by SmartCAD">
+      <div class="sheet-bar"><b>B1.dxf</b> sample basement, level 1 of 3
+        <div class="steps" id="steps"><span data-s="read">1 Read</span><span data-s="bays">2 Count bays</span><span data-s="links">3 Links</span><span data-s="net">4 Connectors</span><span data-s="ca">5 Conflict areas</span></div>
+      </div>
+      <div class="stage" id="stage"></div>
+      <div class="counter" aria-live="polite">
+        <div><b id="cBays">0</b>bays</div><div><b id="cZones">0</b>zones</div><div><b id="cLinks">0</b>links</div><div><b id="cCa">0</b>conflict areas</div>
+        <button class="btn btn-line replay" id="replay" type="button">Replay</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="problem">
+  <div class="wrap">
+    <div class="sec-hd">
+      <p class="eyebrow dk">The problem</p>
+      <h2>Building a big car park in Vissim is days of tracing and clicking.</h2>
+      <p>Every aisle is a pair of links. Every turn is a connector. Every crossing needs a conflict area and a priority. Then someone counts thousands of bays by hand, twice, and the Excel never quite matches the model.</p>
+    </div>
+    <div class="pain">
+      <article><div class="n">2,000+</div><h3>Objects to draw by hand</h3><p>A 3,000-bay basement needs hundreds of links and connectors and a parking lot for every bay. Our 3-level sample alone has 107 links, 198 connectors and 360 conflict areas.</p></article>
+      <article><div class="n">3 counts</div><h3>Counting by hand drifts</h3><p>Counting thousands of bays by eye is slow and easy to get wrong. The client's drawing note, the Excel and the model end up with three different numbers.</p></article>
+      <article><div class="n">No link</div><h3>IDs that don't line up</h3><p>Zone and parking numbers in the inventory rarely match the Vissim parking lots, so every revision means renumbering both.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-hd">
+      <p class="eyebrow dk">How it works</p>
+      <h2>It reads the network, not just the lines.</h2>
+      <p>SmartCAD works out which way each bay faces, which aisle serves it, how the aisles join the circulation roads and ramps, and who gives way where.</p>
+    </div>
+    <ol class="how">
+      <li><span class="k">01 · Read</span><h3>Read the drawing at its true scale</h3><p>Original coordinates kept, units from the file or worked out from bay sizes.</p>
+        <ul><li>Layers, blocks, text and arrows</li><li>Centrelines, kerbs, walls, ramps</li><li>Entry and exit labels</li></ul></li>
+      <li><span class="k">02 · Count</span><h3>Find, type and number every bay</h3><p>Stall lines, bay blocks and outlines, de-duplicated.</p>
+        <ul><li>Standard, accessible, EV, VIP, reserved</li><li>Grouped by the aisle they open onto</li><li>Zone, aisle and parking IDs</li></ul></li>
+      <li><span class="k">03 · Build</span><h3>Build the Vissim network</h3><p>Topology first, geometry second.</p>
+        <ul><li>Two-way roads as offset link pairs</li><li>Curved connectors for every movement</li><li>Conflict areas with priorities</li><li>Ramps joined across levels</li></ul></li>
+      <li><span class="k">04 · Check</span><h3>Check it and flag what needs a person</h3><p>Nothing silent: every guess is listed with its location.</p>
+        <ul><li>Connectivity entry to exit</li><li>Counts against the drawing note</li><li>Overlay on the original layout</li></ul></li>
+    </ol>
+  </div>
+</section>
+
+<section class="dark" id="outputs">
+  <div class="wrap">
+    <div class="sec-hd">
+      <p class="eyebrow">What you get, for every layout</p>
+      <h2>Five deliverables, one set of IDs.</h2>
+      <p>The parking ID, zone and aisle in the spreadsheet are the same numbers on the Vissim parking lots, so a change in one is easy to find in the other.</p>
+    </div>
+    <div class="outs">
+      <div class="out"><span class="ext">.INPX</span><h3>Vissim network</h3><p>Links with lane counts and widths, connectors, conflict areas, one parking lot per bay, one level per floor. Plus a COM build script for your Vissim PC.</p><a href="sample/model.inpx" download>Sample model.inpx</a></div>
+      <div class="out"><span class="ext">.XLSX</span><h3>Parking inventory</h3><p>Zone ID, Aisle ID, Parking ID, type, floor and status for every bay, with totals per aisle, zone, floor and type.</p><a href="sample/parking_inventory.xlsx" download>Sample inventory.xlsx</a></div>
+      <div class="out"><span class="ext">.SVG</span><h3>Drawing overlay</h3><p>Your layout with bays coloured by zone, parking IDs, links, connectors, conflict areas and flags on top.</p><a href="sample/overlay_B1.svg">Sample overlay (B1)</a></div>
+      <div class="out"><span class="ext">SUMMARY</span><h3>Summary report</h3><p>Totals of links, connectors, conflict areas, aisles, zones and spaces, per floor and per type.</p><a href="sample/report.html">Sample report</a></div>
+      <div class="out"><span class="ext">QC</span><h3>Validation report</h3><p>Every error, warning and uncertain element, with its floor and coordinates, so the review takes minutes.</p><a href="sample/validation.csv" download>Sample validation.csv</a></div>
+    </div>
+
+    <div class="idtable">
+      <div class="tbl" role="region" aria-label="Inventory excerpt" tabindex="0">
+        <table>
+          <thead><tr><th>Zone ID</th><th>Aisle ID</th><th>Parking ID</th><th>Type</th><th>Floor</th><th>Status</th><th>Vissim lot</th></tr></thead>
+          <tbody id="invRows"><tr><td colspan="7">Loading sample rows…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="match">
+        <b style="color:#fff">How the IDs tie together</b>
+        <ul>
+          <li>Parking lot number = number in the Parking ID: <code>P0042</code> → lot <code>42</code></li>
+          <li>Parking lot zone = zone number: <code>Z007</code> → zone <code>7</code></li>
+          <li>Each lot's name starts with its Parking ID, zone and aisle</li>
+          <li>Links are named by floor, road type and direction, e.g. <code>B1 AISLE E21 fwd</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sample">
+  <div class="wrap">
+    <div class="sec-hd">
+      <p class="eyebrow dk">Try it on a real output</p>
+      <h2>A 3-level basement, read in under a second.</h2>
+      <p>Three DXFs, each drawn differently on purpose: millimetres with stall lines, metres with no units and every bay a block, metres with per-bay stripes. The drawing notes said 398 cars per level. SmartCAD found 398 on each.</p>
+    </div>
+    <div class="sample">
+      <div>
+        <div class="stats" id="stats">
+          <div class="stat"><b data-k="parking_spaces">1,194</b><span>parking spaces</span></div>
+          <div class="stat"><b data-k="zones">15</b><span>aisles / zones</span></div>
+          <div class="stat"><b data-k="links">107</b><span>links</span></div>
+          <div class="stat"><b data-k="connectors">198</b><span>connectors</span></div>
+          <div class="stat"><b data-k="conflict_areas">360</b><span>conflict areas</span></div>
+          <div class="stat"><b data-k="seconds">0.7 s</b><span>processing time</span></div>
+        </div>
+        <div class="dl">
+          <a class="btn btn-ink" href="sample/report.html">Open the report</a>
+          <a class="btn btn-line" href="engine/samples/basement/B1.dxf" download>B1.dxf</a>
+          <a class="btn btn-line" href="engine/samples/basement/B2.dxf" download>B2.dxf</a>
+          <a class="btn btn-line" href="engine/samples/basement/B3.dxf" download>B3.dxf</a>
+        </div>
+        <p class="note">Also tested on a single 3,184-bay level: counted exactly, about 1.5 seconds.</p>
+      </div>
+      <figure class="shot" style="margin:0">
+        <img src="sample/overlay_B2.svg" alt="Overlay of level B2: bays coloured by zone, blue links, orange connectors, red conflict areas" loading="lazy">
+        <figcaption>B2 overlay: a one-way aisle (arrows in the drawing) became a two-lane link, one lane for each side's bays.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="checks" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-hd">
+      <p class="eyebrow dk">Quality control</p>
+      <h2>Checked before it reaches you.</h2>
+    </div>
+    <ul class="checks">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><div><b>Disconnected links and missing connectors</b><span>Every link must have a way in and a way on, unless it is an entry or exit.</span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><div><b>Circulation from entry to exit</b><span>Every link reachable from an entry, and every link with a route to an exit, across all levels.</span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><div><b>Duplicates and overlaps</b><span>Identical connectors and links lying on top of each other.</span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><div><b>Lane configuration and widths</b><span>Measured from kerbs, walls and bay fronts; anything outside 2.5–4.5 m is flagged.</span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><div><b>Conflict areas</b><span>Merges, diverges and crossings, with priority by road class; equal-class parallel movements are left for the engineer.</span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><div><b>Parking count against the drawing</b><span>Compared with the “parking provided” note, duplicate bay numbers and bays with no aisle.</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<section id="drawings" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-hd">
+      <p class="eyebrow dk">Your drawings</p>
+      <h2>What SmartCAD reads, and what it can't.</h2>
+    </div>
+    <div class="reads">
+      <div class="box">
+        <h3>Reads</h3>
+        <ul>
+          <li>DWG and DXF from AutoCAD, any units, with or without a units header</li>
+          <li>Vector PDFs exported from CAD, at any common paper scale</li>
+          <li>Bays drawn as stall lines, outlines or blocks; straight and angled</li>
+          <li>Bay types from text, symbols, block names or layer names</li>
+          <li>Direction arrows, entry/exit labels, ramps between levels</li>
+          <li>Your own CAD layer standard, set once per client</li>
+        </ul>
+      </div>
+      <div class="box warn">
+        <h3>Needs a person</h3>
+        <ul>
+          <li>Scanned PDFs (pictures with no lines) need the CAD file or a vector PDF</li>
+          <li>Without a centreline layer, roads with no parking along them are inferred and flagged</li>
+          <li>Entries and exits need an ENTRY/EXIT label, or we mark them for you</li>
+          <li>Priorities at equal-class junctions are proposed, not final: your engineer signs them off</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-hd">
+      <p class="eyebrow dk">Pricing</p>
+      <h2>Pay per layout. First level free.</h2>
+      <p>Send one level of a real project. If the model and inventory save you time, send the rest.</p>
+    </div>
+    <div class="prices">
+      <div class="price"><h3>Pilot</h3><div class="amt">₹0</div><div class="per">one level, up to 500 bays</div><ul><li>All five deliverables</li><li>Same-day turnaround</li><li>Call to walk through the model</li></ul><a class="btn btn-line" href="#contact">Send a level</a></div>
+      <div class="price"><h3>Single level</h3><div class="amt">₹7,999</div><div class="per">per level, up to 1,500 bays</div><ul><li>All five deliverables</li><li>One revision round</li><li>Your layer standard set up</li></ul><a class="btn btn-line" href="#contact">Order</a></div>
+      <div class="price pop"><h3>Project</h3><div class="amt">₹24,999</div><div class="per">up to 5 levels, 6,000 bays</div><ul><li>Ramps joined across levels</li><li>Two revision rounds</li><li>Priority review with your engineer</li></ul><a class="btn btn-ink" href="#contact">Order</a></div>
+      <div class="price"><h3>Team licence</h3><div class="amt">Ask</div><div class="per">run SmartCAD in-house</div><ul><li>Engine on your own PCs</li><li>Vissim COM build script</li><li>Updates and support</li></ul><a class="btn btn-line" href="#contact">Talk to us</a></div>
+    </div>
+    <p class="note">Prices exclude GST. Bigger sites, malls and airports are quoted per project.</p>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:0">
+  <div class="wrap faq">
+    <div class="sec-hd"><p class="eyebrow dk">Questions</p><h2>Before you send a drawing</h2></div>
+    <details><summary>Which Vissim versions does the model open in?</summary><p>The .inpx is written for Vissim 2024. You also get build_vissim.py, which builds the same network in your own Vissim (2020 or newer) through the COM interface and saves an .inpx from it, so the model always matches your installed version.</p></details>
+    <details><summary>Is the model editable?</summary><p>Yes. Everything is ordinary Vissim objects: links, connectors, conflict areas and parking lots, with organised numbers and names. Nothing is locked or merged into one object.</p></details>
+    <details><summary>How are zones decided?</summary><p>By default one zone per parking aisle, numbered in reading order on each level. If you work with larger parking groups, tell us the grouping and we number them that way in both the model and the Excel.</p></details>
+    <details><summary>Do you keep my drawings?</summary><p>Drawings are used only to produce your model and are deleted after delivery unless you ask us to keep them for revisions.</p></details>
+    <details><summary>What if a bay is wrong?</summary><p>Every bay on the overlay carries its Parking ID, and anything the reader was unsure about is listed with coordinates. Tell us the IDs and we fix the drawing reading, not just the count.</p></details>
+    <details><summary>Can it do multi-level basements?</summary><p>Yes. Send one file per level, or a multi-page PDF. Ramps are joined where their open ends line up between levels, and each level becomes a Vissim level with the ramps climbing between them.</p></details>
+  </div>
+</section>
+
+<section class="final" id="contact">
+  <div class="wrap">
+    <div>
+      <h2>Send one level. Get a model back.</h2>
+      <p>WhatsApp or email the DWG, DXF or PDF with the traffic side (left or right) and floor names. We reply with the model, the inventory and the report.</p>
+    </div>
+    <div class="cta">
+      <a class="btn btn-ink" data-wa href="#" target="_blank" rel="noopener">WhatsApp the drawing</a>
+      <a class="btn btn-line" data-mail href="#">Email it</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>SmartCAD is a product of <a href="/">Inraa Solution</a>.</span><span>PTV Vissim is a trademark of PTV Planung Transport Verkehr GmbH. SmartCAD is not affiliated with PTV.</span></div></footer>
+
+<script src="../assets/js/config.js"></script>
+<script>
+(function(){
+  var C = window.INRAA || {};
+  var msg = encodeURIComponent('Hi, I would like a Vissim model from my parking layout (SmartCAD). Floors: , traffic side: ');
+  document.querySelectorAll('[data-wa]').forEach(function(a){ if (C.whatsapp) { a.href = 'https://wa.me/' + C.whatsapp + '?text=' + msg; a.target = '_blank'; a.rel = 'noopener'; } });
+  document.querySelectorAll('[data-mail]').forEach(function(a){ if (C.email) a.href = 'mailto:' + C.email + '?subject=' + encodeURIComponent('SmartCAD: parking layout to Vissim'); });
+
+  // live numbers from the sample run
+  fetch('sample/summary.json').then(function(r){return r.json()}).then(function(s){
+    document.querySelectorAll('#stats [data-k]').forEach(function(b){
+      var v = s[b.dataset.k]; if (v == null) return;
+      b.textContent = b.dataset.k === 'seconds' ? v + ' s' : Number(v).toLocaleString('en-IN');
+    });
+  }).catch(function(){});
+
+  // inventory excerpt from the sample network data
+  fetch('sample/network.json').then(function(r){return r.json()}).then(function(n){
+    var lots = n.parking_lots, pick = [0,1,2,3,40,41,80,81,400,401].map(function(i){return lots[i]}).filter(Boolean);
+    var lv = {}; n.links.forEach(function(l){ lv[l.no] = l.level; });
+    var names = {}; n.levels.forEach(function(l){ names[l.no] = l.name; });
+    document.getElementById('invRows').innerHTML = pick.map(function(p){
+      return '<tr><td>'+p.zone_id+'</td><td>'+p.aisle_id+'</td><td>'+p.parking_id+'</td><td>'+p.type+'</td><td>'+(names[lv[p.link]]||'')+'</td><td>Active</td><td>'+p.no+'</td></tr>';
+    }).join('');
+  }).catch(function(){ document.getElementById('invRows').innerHTML = '<tr><td colspan="7"><a href="sample/parking_inventory.xlsx">Download the sample inventory</a></td></tr>'; });
+
+  // hero: the B1 overlay builds itself step by step
+  var stage = document.getElementById('stage'), steps = document.querySelectorAll('#steps span');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var counts = {bays:0, zones:0, links:0, ca:0}, timers = [];
+  function setStep(name){ steps.forEach(function(s){ s.classList.toggle('on', s.dataset.s === name); }); }
+  function tick(el, to, ms){
+    if (reduce) { el.textContent = to.toLocaleString('en-IN'); return; }
+    var t0 = performance.now();
+    (function f(t){ var k = Math.min(1, (t - t0) / ms); el.textContent = Math.round(to * k).toLocaleString('en-IN'); if (k < 1) requestAnimationFrame(f); })(t0);
+  }
+  function play(svg){
+    timers.forEach(clearTimeout); timers = [];
+    stage.className = 'stage';
+    ['cBays','cZones','cLinks','cCa'].forEach(function(id){ document.getElementById(id).textContent = '0'; });
+    var polys = svg.querySelectorAll('.L-bays polygon');
+    var xs = Array.prototype.map.call(polys, function(p){ return parseFloat(p.getAttribute('points')); });
+    var mn = Math.min.apply(null, xs), mx = Math.max.apply(null, xs);
+    polys.forEach(function(p, i){ p.style.transitionDelay = reduce ? '0s' : (((xs[i] - mn) / (mx - mn || 1)) * 1.6).toFixed(2) + 's'; });
+    setStep('read');
+    var at = reduce ? [0,0,0,0,0] : [900, 3000, 4300, 5600, 7000];
+    timers.push(setTimeout(function(){ setStep('bays'); stage.classList.add('s-bays'); tick(document.getElementById('cBays'), counts.bays, 1800); tick(document.getElementById('cZones'), counts.zones, 1800); }, at[0]));
+    timers.push(setTimeout(function(){ stage.classList.add('s-ids'); }, at[1]));
+    timers.push(setTimeout(function(){ setStep('links'); stage.classList.add('s-links'); tick(document.getElementById('cLinks'), counts.links, 900); }, at[2]));
+    timers.push(setTimeout(function(){ setStep('net'); stage.classList.add('s-net'); }, at[3]));
+    timers.push(setTimeout(function(){ setStep('ca'); stage.classList.add('s-ca'); tick(document.getElementById('cCa'), counts.ca, 900); }, at[4]));
+  }
+  fetch('sample/overlay_B1.svg').then(function(r){return r.text()}).then(function(txt){
+    var holder = document.createElement('div'); holder.innerHTML = txt;
+    var svg = holder.querySelector('svg'); svg.removeAttribute('width'); svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+    svg.setAttribute('role','img'); svg.setAttribute('aria-label','Level B1 overlay');
+    svg.querySelectorAll('title').forEach(function(t){ t.remove(); });
+    stage.insertBefore(svg, stage.firstChild);
+    counts.bays = svg.querySelectorAll('.L-bays polygon').length;
+    var z = {}; svg.querySelectorAll('.L-bays polygon').forEach(function(p){ z[p.getAttribute('fill')] = 1; });
+    counts.zones = svg.querySelectorAll('.L-ids text[font-weight="700"]').length;
+    counts.links = svg.querySelectorAll('.L-links polyline').length;
+    counts.ca = svg.querySelectorAll('.L-conflicts circle').length;
+    var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { play(svg); io.disconnect(); } }, {threshold:.3});
+    io.observe(stage);
+    document.getElementById('replay').onclick = function(){ play(svg); };
+  }).catch(function(){ stage.innerHTML = '<img src="sample/overlay_B1.svg" alt="Level B1 overlay" style="width:100%;height:100%;object-fit:contain">'; });
+})();
+</script>
+</body>
+</html>
