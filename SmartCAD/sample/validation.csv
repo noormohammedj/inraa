@@ -6,10 +6,10 @@ review,Lane widths,B1,120.0,76.0,"Edge 18: width not measurable from the drawing
 review,Lane widths,B2,5.85,41.83,"Edge 25: width not measurable from the drawing, default 7.3 m used"
 review,Lane widths,B2,124.15,38.17,"Edge 35: width not measurable from the drawing, default 7.3 m used"
 review,Lane widths,B3,5.85,41.83,"Edge 44: width not measurable from the drawing, default 7.3 m used"
-review,Conflict areas,B1,120.0,39.82,"Conflict area 80 (crossing, connector 10040 x connector 10045): Parallel movements of equal class: set priority by hand"
-review,Conflict areas,B2,9.83,40.97,"Conflict area 153 (crossing, connector 10084 x connector 10088): Parallel movements of equal class: set priority by hand"
-review,Conflict areas,B2,11.64,39.61,"Conflict area 155 (crossing, connector 10085 x connector 10090): Parallel movements of equal class: set priority by hand"
-review,Conflict areas,B3,10.0,40.18,"Conflict area 280 (crossing, connector 10152 x connector 10156): Parallel movements of equal class: set priority by hand"
+review,Conflict areas,B1,120.0,39.82,"Conflict area 79 (crossing, connector 10040 x connector 10045): Parallel movements of equal class: set priority by hand"
+review,Conflict areas,B2,9.83,40.97,"Conflict area 150 (crossing, connector 10084 x connector 10088): Parallel movements of equal class: set priority by hand"
+review,Conflict areas,B2,11.64,39.61,"Conflict area 156 (crossing, connector 10085 x connector 10090): Parallel movements of equal class: set priority by hand"
+review,Conflict areas,B3,9.99,40.18,"Conflict area 277 (crossing, connector 10152 x connector 10156): Parallel movements of equal class: set priority by hand"
 info,Parking count,B1,,,Count matches the drawing note 'B1 PARKING PROVIDED: 398 CARS': 398
 info,Parking count,B2,,,Count matches the drawing note 'B2 PARKING PROVIDED: 398 CARS': 398
 info,Parking count,B3,,,Count matches the drawing note 'B3 PARKING PROVIDED: 398 CARS': 398

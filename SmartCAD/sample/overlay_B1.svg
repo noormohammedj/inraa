@@ -1232,10 +1232,10 @@
 <polyline points="147.00,67.83 147.56,67.72 148.11,67.45 148.61,67.04 149.05,66.54 149.40,66.00 149.64,65.46 149.75,64.96 149.69,64.55 149.45,64.28 149.00,64.17"><title>Connector 10063 · B1 L30&gt;L67 left</title></polyline>
 </g><g class="L-conflicts">
 <circle cx="18.12" cy="99.71" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 3 · diverge · PASSIVE · Both start on the same link</title></circle>
-<circle cx="17.69" cy="96.88" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 4 · crossing · TWOYIELDSONE · Higher road class keeps priority</title></circle>
-<circle cx="17.66" cy="98.98" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 5 · crossing · TWOYIELDSONE · Higher road class keeps priority</title></circle>
-<circle cx="18.10" cy="95.70" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 6 · merge · TWOYIELDSONE · Higher road class keeps priority</title></circle>
-<circle cx="18.49" cy="99.57" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 7 · merge · TWOYIELDSONE · Equal class: give way to traffic from the right</title></circle>
+<circle cx="18.10" cy="95.70" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 4 · merge · TWOYIELDSONE · Higher road class keeps priority</title></circle>
+<circle cx="17.69" cy="96.88" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 5 · crossing · TWOYIELDSONE · Higher road class keeps priority</title></circle>
+<circle cx="17.66" cy="98.98" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 6 · crossing · TWOYIELDSONE · Higher road class keeps priority</title></circle>
+<circle cx="18.48" cy="99.57" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 7 · merge · TWOYIELDSONE · Equal class: give way to traffic from the right</title></circle>
 <circle cx="14.63" cy="98.86" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 8 · merge · TWOYIELDSONE · Higher road class keeps priority</title></circle>
 <circle cx="14.63" cy="96.47" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 9 · diverge · PASSIVE · Both start on the same link</title></circle>
 <circle cx="15.80" cy="97.84" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 10 · crossing · TWOYIELDSONE · Higher road class keeps priority</title></circle>
@@ -1250,13 +1250,13 @@
 <circle cx="15.95" cy="82.00" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 19 · crossing · TWOYIELDSONE · Higher road class keeps priority</title></circle>
 <circle cx="18.59" cy="80.38" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 20 · diverge · PASSIVE · Both start on the same link</title></circle>
 <circle cx="123.88" cy="99.71" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 21 · merge · ONEYIELDSTWO · Higher road class keeps priority</title></circle>
-<circle cx="123.51" cy="99.57" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 22 · diverge · PASSIVE · Both start on the same link</title></circle>
+<circle cx="123.52" cy="99.57" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 22 · diverge · PASSIVE · Both start on the same link</title></circle>
 <circle cx="126.20" cy="97.84" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 23 · crossing · ONEYIELDSTWO · Higher road class keeps priority</title></circle>
 <circle cx="124.34" cy="98.98" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 24 · crossing · ONEYIELDSTWO · Higher road class keeps priority</title></circle>
 <circle cx="127.37" cy="96.47" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 25 · merge · ONEYIELDSTWO · Higher road class keeps priority</title></circle>
 <circle cx="124.31" cy="96.88" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 26 · crossing · ONEYIELDSTWO · Higher road class keeps priority</title></circle>
-<circle cx="123.43" cy="96.36" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 27 · merge · ONEYIELDSTWO · Equal class: give way to traffic from the right</title></circle>
-<circle cx="127.37" cy="98.86" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 28 · diverge · PASSIVE · Both start on the same link</title></circle>
+<circle cx="127.36" cy="98.86" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 27 · diverge · PASSIVE · Both start on the same link</title></circle>
+<circle cx="123.43" cy="96.36" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 28 · merge · ONEYIELDSTWO · Equal class: give way to traffic from the right</title></circle>
 <circle cx="123.90" cy="95.70" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 29 · diverge · PASSIVE · Both start on the same link</title></circle>
 <circle cx="17.66" cy="65.02" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 30 · crossing · TWOYIELDSONE · Higher road class keeps priority</title></circle>
 <circle cx="17.66" cy="66.98" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 31 · crossing · TWOYIELDSONE · Higher road class keeps priority</title></circle>
@@ -1273,19 +1273,19 @@
 <circle cx="124.34" cy="82.98" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 42 · crossing · ONEYIELDSTWO · Higher road class keeps priority</title></circle>
 <circle cx="127.37" cy="80.47" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 43 · merge · ONEYIELDSTWO · Higher road class keeps priority</title></circle>
 <circle cx="124.34" cy="81.02" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 44 · crossing · ONEYIELDSTWO · Higher road class keeps priority</title></circle>
-<circle cx="123.41" cy="80.38" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 45 · merge · ONEYIELDSTWO · Equal class: give way to traffic from the right</title></circle>
-<circle cx="127.37" cy="83.53" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 46 · diverge · PASSIVE · Both start on the same link</title></circle>
+<circle cx="127.37" cy="83.53" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 45 · diverge · PASSIVE · Both start on the same link</title></circle>
+<circle cx="123.41" cy="80.38" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 46 · merge · ONEYIELDSTWO · Equal class: give way to traffic from the right</title></circle>
 <circle cx="123.90" cy="79.70" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 47 · diverge · PASSIVE · Both start on the same link</title></circle>
-<circle cx="17.66" cy="49.02" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 48 · crossing · TWOYIELDSONE · Higher road class keeps priority</title></circle>
-<circle cx="18.10" cy="52.30" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 49 · diverge · PASSIVE · Both start on the same link</title></circle>
-<circle cx="18.10" cy="47.70" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 50 · merge · TWOYIELDSONE · Higher road class keeps priority</title></circle>
+<circle cx="18.10" cy="52.30" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 48 · diverge · PASSIVE · Both start on the same link</title></circle>
+<circle cx="18.10" cy="47.70" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 49 · merge · TWOYIELDSONE · Higher road class keeps priority</title></circle>
+<circle cx="17.66" cy="49.02" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 50 · crossing · TWOYIELDSONE · Higher road class keeps priority</title></circle>
 <circle cx="17.66" cy="50.98" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 51 · crossing · TWOYIELDSONE · Higher road class keeps priority</title></circle>
 <circle cx="18.59" cy="51.62" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 52 · merge · TWOYIELDSONE · Equal class: give way to traffic from the right</title></circle>
 <circle cx="14.63" cy="51.53" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 53 · merge · TWOYIELDSONE · Higher road class keeps priority</title></circle>
 <circle cx="14.63" cy="48.47" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 54 · diverge · PASSIVE · Both start on the same link</title></circle>
 <circle cx="15.95" cy="50.00" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 55 · crossing · TWOYIELDSONE · Higher road class keeps priority</title></circle>
 <circle cx="18.59" cy="48.38" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 56 · diverge · PASSIVE · Both start on the same link</title></circle>
-<circle cx="123.45" cy="67.77" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 57 · diverge · PASSIVE · Both start on the same link</title></circle>
+<circle cx="123.44" cy="67.77" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 57 · diverge · PASSIVE · Both start on the same link</title></circle>
 <circle cx="123.90" cy="68.40" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 58 · merge · ONEYIELDSTWO · Higher road class keeps priority</title></circle>
 <circle cx="123.30" cy="67.62" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 59 · diverge · PASSIVE · Both start on the same link</title></circle>
 <circle cx="124.05" cy="68.55" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 60 · merge · ONEYIELDSTWO · Higher road class keeps priority</title></circle>
@@ -1304,11 +1304,11 @@
 <circle cx="127.75" cy="67.76" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 73 · crossing · ONEYIELDSTWO · Higher road class keeps priority</title></circle>
 <circle cx="127.40" cy="67.55" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 74 · merge · ONEYIELDSTWO · Higher road class keeps priority</title></circle>
 <circle cx="127.76" cy="68.61" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 75 · diverge · PASSIVE · Both start on the same link</title></circle>
-<circle cx="123.30" cy="64.38" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 76 · merge · ONEYIELDSTWO · Equal class: give way to traffic from the right</title></circle>
-<circle cx="124.34" cy="65.07" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 77 · crossing · ONEYIELDSTWO · Higher road class keeps priority</title></circle>
-<circle cx="125.84" cy="65.85" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 78 · crossing · ONEYIELDSTWO · Equal class: give way to traffic from the right</title></circle>
-<circle cx="127.37" cy="67.65" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 79 · diverge · PASSIVE · Both start on the same link</title></circle>
-<circle cx="126.00" cy="66.18" r="0.45" fill="#c026d3" fill-opacity="0.85"><title>Conflict area 80 · crossing · UNDETERMINED · Parallel movements of equal class: set priority by hand</title></circle>
+<circle cx="124.34" cy="65.07" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 76 · crossing · ONEYIELDSTWO · Higher road class keeps priority</title></circle>
+<circle cx="125.84" cy="65.85" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 77 · crossing · ONEYIELDSTWO · Equal class: give way to traffic from the right</title></circle>
+<circle cx="127.37" cy="67.65" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 78 · diverge · PASSIVE · Both start on the same link</title></circle>
+<circle cx="126.00" cy="66.18" r="0.45" fill="#c026d3" fill-opacity="0.85"><title>Conflict area 79 · crossing · UNDETERMINED · Parallel movements of equal class: set priority by hand</title></circle>
+<circle cx="123.30" cy="64.38" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 80 · merge · ONEYIELDSTWO · Equal class: give way to traffic from the right</title></circle>
 <circle cx="124.25" cy="64.70" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 81 · merge · ONEYIELDSTWO · Higher road class keeps priority</title></circle>
 <circle cx="128.02" cy="68.45" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 82 · diverge · PASSIVE · Both start on the same link</title></circle>
 <circle cx="127.62" cy="64.87" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 83 · crossing · TWOYIELDSONE · Higher road class keeps priority</title></circle>
@@ -1318,7 +1318,7 @@
 <circle cx="128.55" cy="67.94" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 87 · merge · TWOYIELDSONE · Equal class: give way to traffic from the right</title></circle>
 <circle cx="123.90" cy="63.60" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 88 · diverge · PASSIVE · Both start on the same link</title></circle>
 <circle cx="124.05" cy="63.45" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 89 · diverge · PASSIVE · Both start on the same link</title></circle>
-<circle cx="123.45" cy="64.23" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 90 · merge · ONEYIELDSTWO · Higher road class keeps priority</title></circle>
+<circle cx="123.44" cy="64.23" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 90 · merge · ONEYIELDSTWO · Higher road class keeps priority</title></circle>
 <circle cx="124.55" cy="67.45" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 91 · merge · TWOYIELDSONE · Higher road class keeps priority</title></circle>
 <circle cx="124.55" cy="64.55" r="0.45" fill="#9ca3af" fill-opacity="0.85"><title>Conflict area 92 · diverge · PASSIVE · Both start on the same link</title></circle>
 <circle cx="124.25" cy="64.44" r="0.45" fill="#dc2626" fill-opacity="0.85"><title>Conflict area 93 · crossing · TWOYIELDSONE · Equal class: give way to traffic from the right</title></circle>
@@ -1348,5 +1348,5 @@
 <circle cx="16.00" cy="6.00" r="1.6" stroke="#c026d3"><title>Edge 10: width not measurable from the drawing, default 6.5 m used</title></circle>
 <circle cx="130.15" cy="67.83" r="1.6" stroke="#c026d3"><title>Edge 16: width not measurable from the drawing, default 7.3 m used</title></circle>
 <circle cx="126.00" cy="30.00" r="1.6" stroke="#c026d3"><title>Edge 18: width not measurable from the drawing, default 6.5 m used</title></circle>
-<circle cx="126.00" cy="66.18" r="1.6" stroke="#c026d3"><title>Conflict area 80 (crossing, connector 10040 x connector 10045): Parallel movements of equal class: set priority by hand</title></circle>
+<circle cx="126.00" cy="66.18" r="1.6" stroke="#c026d3"><title>Conflict area 79 (crossing, connector 10040 x connector 10045): Parallel movements of equal class: set priority by hand</title></circle>
 </g></svg>

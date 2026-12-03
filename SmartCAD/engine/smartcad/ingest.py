@@ -287,17 +287,41 @@ def read_pdf(path: str, floors: list[str] | None, cfg: Config) -> list[Drawing]:
         for w in page.get_text("words"):
             x0, y0, x1, y1, word = w[:5]
             drw.texts.append(Text(((x0 + x1) / 2, H - (y0 + y1) / 2), word, "PDF", y1 - y0))
-        if not drw.paths:
-            drw.notes.append("Page has no vector linework (scanned image). It needs a vector PDF or DXF; flagged for manual work.")
-        if cfg.pdf_scale:
-            drw.apply_scale(cfg.pdf_scale); drw.scale_source = "given"
-        else:
-            # metres per point for common drawing scales 1:N on paper (1 pt = 0.3528 mm)
-            cands = [0.0003528 * n for n in (50, 100, 150, 200, 250, 300, 400, 500, 750, 1000)]
-            s = guess_scale(drw, cfg, cands)
-            drw.apply_scale(s)
-            drw.scale_source = f"auto 1:{round(s / 0.0003528)}"
-            drw.notes.append(f"PDF scale guessed as 1:{round(s / 0.0003528)} from bay sizes; confirm against a dimension.")
+        _finish_pdf(drw, cfg)
+        out.append(drw)
+    return out
+
+
+def _finish_pdf(drw: Drawing, cfg: Config):
+    if not drw.paths:
+        drw.notes.append("Page has no vector linework (scanned image). It needs a vector PDF or DXF; flagged for manual work.")
+    if cfg.pdf_scale:
+        drw.apply_scale(cfg.pdf_scale); drw.scale_source = "given"
+    else:
+        # metres per point for common drawing scales 1:N on paper (1 pt = 0.3528 mm)
+        cands = [0.0003528 * n for n in (50, 100, 150, 200, 250, 300, 400, 500, 750, 1000)]
+        s = guess_scale(drw, cfg, cands)
+        drw.apply_scale(s)
+        drw.scale_source = f"auto 1:{round(s / 0.0003528)}"
+        drw.notes.append(f"PDF scale guessed as 1:{round(s / 0.0003528)} from bay sizes; confirm against a dimension.")
+
+
+def read_pdfjson(path: str, floors: list[str] | None, cfg: Config) -> list[Drawing]:
+    """PDF linework already extracted in the browser by pdf.js (PDF points, y up)."""
+    import json
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    out = []
+    for i, pg in enumerate(data["pages"]):
+        floor = floors[i] if floors and i < len(floors) else f"L{i + 1:02d}"
+        drw = Drawing(floor, f"{data.get('name', os.path.basename(path))} p{i + 1}", has_layers=False)
+        for p in pg["paths"]:
+            pts = [(float(x), float(y)) for x, y in p["pts"]]
+            if len(pts) >= 2:
+                drw.paths.append(Path(pts, bool(p.get("closed")), "PDF", None, False, "pdf"))
+        for t in pg.get("texts", []):
+            drw.texts.append(Text((float(t["x"]), float(t["y"])), t["s"], "PDF", float(t.get("h", 0))))
+        _finish_pdf(drw, cfg)
         out.append(drw)
     return out
 
@@ -328,6 +352,9 @@ def guess_scale(drw: Drawing, cfg: Config, candidates: list[float]) -> float:
 
 def read_any(path: str, floor: str | None, cfg: Config) -> list[Drawing]:
     ext = path.lower().rsplit(".", 1)[-1]
+    if ext == "pdfjson":
+        floors = [f.strip() for f in floor.split(",")] if floor else None
+        return read_pdfjson(path, floors, cfg)
     if ext == "pdf":
         floors = [f.strip() for f in floor.split(",")] if floor else None
         return read_pdf(path, floors, cfg)

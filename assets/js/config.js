@@ -7,6 +7,10 @@ window.INRAA = {
   whatsapp: '919629843122',      // country code + number, used for wa.me links
   hours: 'Mon–Sat, 10:00–19:00 IST',
 
+  // Razorpay key ID (rzp_live_… or rzp_test_…) for SmartCAD app payments. Public key ID only, never the secret.
+  // Empty: buyers pay on WhatsApp and get an unlock code from /SmartCAD/app/code.html.
+  razorpayKey: '',
+
   // Optional: URL of the AI proposal worker (see /worker/README.md).
   // Leave empty to use the built-in proposal engine, which works offline.
   aiEndpoint: '',
@@ -62,7 +66,7 @@ window.INRAA = {
       for: 'Traffic consultants',
       pick: 'I model car parks in Vissim',
       price: 'First level free · ₹7,999 per level',
-      summary: 'Send a car park layout as DWG, DXF or PDF. SmartCAD counts and numbers every bay, builds the Vissim links, connectors and conflict areas, and returns an editable .inpx with an Excel inventory whose IDs match the model.',
+      summary: 'Drop a car park layout (DXF or PDF) into the SmartCAD app and test it free in your browser. It counts and numbers every bay, builds the Vissim links, connectors and conflict areas, and returns an editable .inpx with an Excel inventory whose IDs match the model.',
       results: ['Days of link and connector clicking become a same-day model', 'Every bay counted, typed and numbered, checked against the drawing', 'Zone and parking IDs that match between the Excel and Vissim'],
       points: ['Reads stall lines, bay blocks, arrows and ramps', 'Multi-level basements with thousands of bays', 'Conflict areas with priorities', 'Validation report and drawing overlay'],
       plans: [['Pilot', 0, 'one level, up to 500 bays'], ['Single level', 7999, 'per level, up to 1,500 bays'], ['Project', 24999, 'up to 5 levels, 6,000 bays']],

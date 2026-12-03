@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SmartCAD app · Test your parking layout</title>
+<meta name="description" content="Upload your car park layout (DXF or PDF) and get a Vissim model, parking inventory and validation report. Runs in your browser: your drawing never leaves your computer.">
+<meta name="theme-color" content="#0E1420">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E1420'/%3E%3Cpath d='M8 8v16M13 8v16M18 8v16' stroke='%23F5A524' stroke-width='2.4'/%3E%3Cpath d='M22 24V9l4 4' stroke='%235B8CFF' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<header class="hdr">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="SmartCAD home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1C2535"/><path d="M8 8v16M13 8v16M18 8v16" stroke="#F5A524" stroke-width="2.4"/><path d="M23 24V9l4 4" stroke="#5B8CFF" stroke-width="2.4" fill="none"/></svg>SmartCAD<small>App</small></a>
+    <span class="eng" id="eng"><i></i><span>Engine loading</span></span>
+    <a class="btn btn-ghost" href="../#pricing">Pricing</a>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <section class="intro">
+    <p class="eyebrow">Free pilot · one level up to 500 bays</p>
+    <h1>Test SmartCAD on your own layout.</h1>
+    <p class="lede">Add your drawing, press <b>Build model</b>, and see every bay, aisle, link and conflict area SmartCAD finds. Everything runs in this browser tab: your drawing is not uploaded anywhere.</p>
+  </section>
+
+  <!-- 1. drawings -->
+  <section class="card" id="s1">
+    <div class="card-hd"><span class="num">1</span><div><h2>Add your drawings</h2><p>One file per level, top level first. DXF or vector PDF. A multi-page PDF gives one level per page.</p></div></div>
+    <label class="drop" id="drop" tabindex="0">
+      <input type="file" id="file" accept=".dxf,.pdf,.dwg" multiple hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>Drop DXF or PDF files here</b><span>or click to choose · nothing leaves your computer</span>
+    </label>
+    <p class="or">No drawing at hand? <button type="button" class="link" id="sample">Load our 3-level sample basement</button></p>
+    <p class="err" id="fileErr" role="alert" hidden></p>
+    <ol class="floors" id="floors"></ol>
+  </section>
+
+  <!-- 2. options -->
+  <section class="card" id="s2">
+    <div class="card-hd"><span class="num">2</span><div><h2>Project settings</h2><p>The defaults suit most basements. Change the traffic side for left-hand-drive countries.</p></div></div>
+    <div class="grid">
+      <label>Project name<input id="project" type="text" placeholder="e.g. City Mall basement" maxlength="80"></label>
+      <label>Traffic side
+        <select id="drive"><option value="right">Right-hand traffic (UAE, Saudi Arabia, Qatar, USA, Europe)</option><option value="left">Left-hand traffic (India, UK, Singapore, Australia)</option></select></label>
+      <label>Floor-to-floor height (m)<input id="fh" type="number" min="2" max="8" step="0.1" value="3.5"></label>
+      <label>Drawing units
+        <select id="units"><option value="">Detect automatically</option><option value="mm">Millimetres</option><option value="cm">Centimetres</option><option value="m">Metres</option><option value="ft">Feet</option></select></label>
+    </div>
+    <details class="tips"><summary>How to get the best result from your drawing</summary>
+      <ul>
+        <li><b>DWG files:</b> open in AutoCAD and use <span class="mono">SAVEAS → AutoCAD DXF</span>. The browser cannot read DWG.</li>
+        <li><b>Bays</b> can be stall lines, closed outlines or blocks. Text or symbols inside a bay (EV, wheelchair, VIP, RESERVED) set its type.</li>
+        <li><b>Road centrelines</b> on a layer named like <span class="mono">C-ROAD-CL</span> or <span class="mono">RAMP-CL</span> give the best circulation. Without them, aisles are worked out from the bay rows.</li>
+        <li><b>Entries and exits:</b> put the words ENTRY / EXIT (or IN / OUT) near the open end of the access road.</li>
+        <li><b>One-way aisles:</b> arrow blocks or arrow triangles along the aisle.</li>
+        <li><b>Ramps between levels:</b> draw each level's half of the ramp on a RAMP layer; ends that line up within 8 m are joined.</li>
+        <li><b>PDFs</b> must be exported from CAD (vector), not scanned. The scale is worked out from the bay sizes.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- 3. run -->
+  <section class="card" id="s3">
+    <div class="card-hd"><span class="num">3</span><div><h2>Build the model</h2><p>The first run downloads the engine (about 25 MB). After that, a typical basement takes a few seconds.</p></div></div>
+    <button type="button" class="btn btn-amber big" id="run" disabled>Build model</button>
+    <div class="prog" id="prog" hidden><div class="bar"><i id="bar"></i></div><p id="status">Starting…</p>
+      <details><summary>Details</summary><pre id="log"></pre></details></div>
+    <p class="err" id="runErr" role="alert" hidden></p>
+  </section>
+
+  <!-- results -->
+  <section class="card results" id="res" hidden>
+    <div class="card-hd"><span class="num ok">✓</span><div><h2 id="resT">Your model is ready</h2><p id="resP"></p></div></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="sev" id="sev"></div>
+
+    <div class="buy" id="buy"></div>
+
+    <h3 class="sub">Files</h3>
+    <ul class="files" id="files"></ul>
+
+    <h3 class="sub">Preview: overlay and validation</h3>
+    <p class="hint">Scroll inside the drawing to zoom, drag to pan, hover a bay for its Parking ID. Check the bays and roads against your drawing before you buy.</p>
+    <iframe id="preview" title="SmartCAD report preview" sandbox="allow-scripts"></iframe>
+  </section>
+
+  <p class="foot">Need help or a bigger project? <a data-wa href="#" target="_blank" rel="noopener">WhatsApp us</a> or <a data-mail href="#">email</a>. Prices exclude GST.</p>
+</main>
+
+<!-- paywall -->
+<dialog id="pay" aria-labelledby="payT">
+  <form method="dialog" class="pay">
+    <button class="x" value="cancel" aria-label="Close">×</button>
+    <p class="eyebrow dk" id="payPlan">Project</p>
+    <h2 id="payT">Download your model</h2>
+    <p class="price" id="payPrice">₹24,999</p>
+    <p id="payWhat" class="muted"></p>
+    <ul class="incl"><li>Vissim model (.inpx) and COM build script</li><li>Excel parking inventory with matching IDs</li><li>Drawing overlays, summary and validation report</li><li>Help on WhatsApp if a bay or road reads wrong</li></ul>
+    <button type="button" class="btn btn-amber big" id="payGo">Pay securely</button>
+    <a class="btn btn-ink big" id="payWa" target="_blank" rel="noopener">Pay on WhatsApp</a>
+    <p class="muted small" id="payNote"></p>
+    <div class="code"><label for="codeIn">Got an unlock code?</label><div><input id="codeIn" type="text" autocomplete="off" spellcheck="false" placeholder="8 characters"><button type="button" class="btn btn-line" id="codeGo">Unlock</button></div></div>
+    <button type="button" class="btn btn-line" id="payTest" hidden>Unlock (local test only)</button>
+    <p class="err" id="payErr" role="alert"></p>
+    <p class="muted small">Run ID <span class="mono" id="payRun"></span></p>
+  </form>
+</dialog>
+
+<script src="../../assets/js/config.js?v=20261203b"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

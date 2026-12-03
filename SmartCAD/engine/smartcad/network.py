@@ -7,7 +7,8 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 import numpy as np
-from shapely import unary_union
+from shapely import unary_union, set_precision
+from shapely import intersection as shp_intersection
 from shapely.geometry import LineString, Point, MultiLineString
 from shapely.strtree import STRtree
 
@@ -16,6 +17,7 @@ from .geom import unit, turn_angle
 from .ingest import Drawing
 
 RANK = {"road": 3, "ramp": 3, "aisle": 1}
+TRACE = lambda *a: None
 
 
 @dataclass
@@ -279,16 +281,25 @@ def build_graph(drw: Drawing, bays, cfg: Config, fl_flags):
     if not cls:
         fl_flags.append((floor, "warning", "No centreline layer found: circulation roads are derived from bay rows only. Add a centreline layer (e.g. C-ROAD-CL) for ramps and roads without parking."))
     # 2. aisles from bays
+    TRACE("derive")
     aisles = derive_aisles(bays, cls, cfg)
     lines = cls + [{"geom": a["geom"], "kind": "aisle", "width": a["width"]} for a in aisles]
     if not lines:
         return []
     if not cls and len(aisles) > 1:
         lines += _cross_circulation(aisles, floor, fl_flags)
+    TRACE("snap")
     lines = _extend_and_snap(lines, cfg)
     # 3. node everything
-    merged = unary_union([l["geom"] for l in lines])
+    TRACE("union")
+    geoms = [l["geom"] for l in lines if l["geom"].length > 0.01]
+    try:
+        merged = unary_union(geoms, grid_size=0.001)
+    except Exception:
+        from shapely import set_precision
+        merged = unary_union([set_precision(g, 0.01) for g in geoms])
     pieces = list(merged.geoms) if hasattr(merged, "geoms") else [merged]
+    TRACE("typed")
     src_tree = STRtree([l["geom"] for l in lines])
     typed = []
     for pc in pieces:
@@ -407,15 +418,21 @@ def build_network(floors, cfg: Config) -> Network:
             e = Edge(eid, drw.floor, kind, geom)
             e.hint = hint
             fe.append(e)
+        TRACE("arrows")
         _apply_arrows(fe, arrows, flags, drw.floor)
         for e in fe:
+            TRACE("width")
             e.width, e.width_src = estimate_width(e, drw, bt, bay_polys, nt, bnd, cfg, e.hint)
         _find_gates(fe, drw, cfg)
         edges.extend(fe)
+    TRACE("nodes")
     nodes = _unify_nodes(edges, levels, cfg, flags)
     _ramp_z(edges, nodes, levels)
+    TRACE("links")
     links = _make_links(edges, nodes, cfg, levels)
+    TRACE("cons")
     connectors = _make_connectors(links, nodes, edges, cfg)
+    TRACE("conf")
     conflicts = _make_conflicts(links, connectors, cfg, flags)
     net = Network(edges, links, connectors, conflicts, nodes, flags, levels)
     net.drive_side = cfg.drive_side
@@ -694,7 +711,7 @@ def _make_conflicts(links, cons, cfg, flags):
     polys = []
     for o in objs:
         w = (o.lanes * o.lane_width) if isinstance(o, Link) else o.nlanes * o.lane_width
-        polys.append(o.line.buffer(w / 2, cap_style="flat"))
+        polys.append(set_precision(o.line.buffer(w / 2, cap_style="flat"), 0.001))
     tree = STRtree(polys)
     out = []
     no = 0
@@ -714,7 +731,7 @@ def _make_conflicts(links, cons, cfg, flags):
                 continue
             if isinstance(o, Link) and isinstance(p, Link) and o.edge is p.edge:
                 continue
-            inter = polys[i].intersection(polys[j])
+            inter = shp_intersection(polys[i], polys[j], grid_size=0.001)
             if inter.area < 1.0:
                 continue
             key = (id(o), id(p))

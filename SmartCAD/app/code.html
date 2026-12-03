@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SmartCAD unlock codes</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F5F5F1;font:16px/1.5 system-ui,sans-serif;color:#0E1420}
+main{background:#fff;border:1px solid #DCDFE4;border-radius:14px;padding:28px;width:min(420px,calc(100% - 32px))}
+h1{font-size:20px;margin:0 0 6px}p{color:#5E6878;margin:0 0 16px;font-size:14.5px}
+input{width:100%;font:600 18px ui-monospace,Menlo,monospace;padding:10px;border:1px solid #DCDFE4;border-radius:9px;text-transform:uppercase;box-sizing:border-box}
+output{display:block;margin-top:16px;font:600 30px ui-monospace,Menlo,monospace;letter-spacing:.08em;min-height:40px}</style></head>
+<body><main>
+<h1>SmartCAD unlock code</h1>
+<p>After a customer has paid on WhatsApp, paste the Run ID from their message. Send them the code; it unlocks the files for that run only.</p>
+<label for="r">Run ID</label><input id="r" maxlength="12" placeholder="12 characters" autocomplete="off">
+<output id="o"></output>
+</main>
+<script>
+const SALT = 'inraa-smartcad-2026';
+document.getElementById('r').addEventListener('input', async (e) => {
+  const id = e.target.value.trim().toUpperCase(), o = document.getElementById('o');
+  if (id.length !== 12) { o.textContent = ''; return; }
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('smartcad-unlock|' + id + '|' + SALT));
+  o.textContent = [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 8).toUpperCase();
+});
+</script></body></html>

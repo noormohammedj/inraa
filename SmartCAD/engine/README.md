@@ -81,3 +81,15 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m smartcad samples/basement/B1.dxf samples/basement/B2.dxf samples/basement/B3.dxf -o ../sample
 .venv/bin/python samples/make_sample.py /tmp/big --big 8   # ~3,200-bay stress test
 ```
+
+## Browser app (`../app/`)
+
+The self-serve app at `/SmartCAD/app/` runs this same package in the visitor's browser with Pyodide
+(`app/worker.js` fetches `engine/smartcad/*.py`), so drawings are never uploaded. PDFs are turned into
+linework by pdf.js in the page and passed to the engine as `.pdfjson`. DWG is not readable in a browser.
+
+- Free pilot: one level up to 500 bays, once per browser. Larger runs preview free and unlock on payment.
+- Payment: set `razorpayKey` in `assets/js/config.js` for Razorpay Checkout. While it is empty, buyers pay on
+  WhatsApp and you send an unlock code from `app/code.html` (paste their Run ID).
+- The lock lives in the browser (no backend on GitHub Pages); it is not server-verified.
+- After changing engine files, bump `worker.js?v=` in `app/app.js` so browsers fetch the new code.

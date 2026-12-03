@@ -13688,6 +13688,16 @@
   {
    "no": 4,
    "link1": 10001,
+   "link2": 10006,
+   "kind": "merge",
+   "status": "TWOYIELDSONE",
+   "reason": "Higher road class keeps priority",
+   "x": 12.1,
+   "y": 10.3
+  },
+  {
+   "no": 5,
+   "link1": 10001,
    "link2": 10005,
    "kind": "crossing",
    "status": "TWOYIELDSONE",
@@ -13696,7 +13706,7 @@
    "y": 9.12
   },
   {
-   "no": 5,
+   "no": 6,
    "link1": 10001,
    "link2": 10004,
    "kind": "crossing",
@@ -13706,23 +13716,13 @@
    "y": 7.02
   },
   {
-   "no": 6,
-   "link1": 10001,
-   "link2": 10006,
-   "kind": "merge",
-   "status": "TWOYIELDSONE",
-   "reason": "Higher road class keeps priority",
-   "x": 12.1,
-   "y": 10.3
-  },
-  {
    "no": 7,
    "link1": 10002,
    "link2": 10004,
    "kind": "merge",
    "status": "TWOYIELDSONE",
    "reason": "Equal class: give way to traffic from the right",
-   "x": 12.49,
+   "x": 12.48,
    "y": 6.43
   },
   {
@@ -13753,7 +13753,7 @@
    "status": "TWOYIELDSONE",
    "reason": "Higher road class keeps priority",
    "x": 9.8,
-   "y": 8.16
+   "y": 8.15
   },
   {
    "no": 11,
@@ -13872,7 +13872,7 @@
    "kind": "diverge",
    "status": "PASSIVE",
    "reason": "Both start on the same link",
-   "x": 117.51,
+   "x": 117.52,
    "y": 6.43
   },
   {
@@ -13883,7 +13883,7 @@
    "status": "ONEYIELDSTWO",
    "reason": "Higher road class keeps priority",
    "x": 120.2,
-   "y": 8.16
+   "y": 8.15
   },
   {
    "no": 24,
@@ -13918,22 +13918,22 @@
   {
    "no": 27,
    "link1": 10015,
+   "link2": 10016,
+   "kind": "diverge",
+   "status": "PASSIVE",
+   "reason": "Both start on the same link",
+   "x": 121.36,
+   "y": 7.14
+  },
+  {
+   "no": 28,
+   "link1": 10015,
    "link2": 10017,
    "kind": "merge",
    "status": "ONEYIELDSTWO",
    "reason": "Equal class: give way to traffic from the right",
    "x": 117.43,
    "y": 9.64
-  },
-  {
-   "no": 28,
-   "link1": 10015,
-   "link2": 10016,
-   "kind": "diverge",
-   "status": "PASSIVE",
-   "reason": "Both start on the same link",
-   "x": 121.37,
-   "y": 7.14
   },
   {
    "no": 29,
@@ -14098,22 +14098,22 @@
   {
    "no": 45,
    "link1": 10027,
-   "link2": 10029,
-   "kind": "merge",
-   "status": "ONEYIELDSTWO",
-   "reason": "Equal class: give way to traffic from the right",
-   "x": 117.41,
-   "y": 25.62
-  },
-  {
-   "no": 46,
-   "link1": 10027,
    "link2": 10028,
    "kind": "diverge",
    "status": "PASSIVE",
    "reason": "Both start on the same link",
    "x": 121.37,
    "y": 22.47
+  },
+  {
+   "no": 46,
+   "link1": 10027,
+   "link2": 10029,
+   "kind": "merge",
+   "status": "ONEYIELDSTWO",
+   "reason": "Equal class: give way to traffic from the right",
+   "x": 117.41,
+   "y": 25.62
   },
   {
    "no": 47,
@@ -14128,16 +14128,6 @@
   {
    "no": 48,
    "link1": 10031,
-   "link2": 10035,
-   "kind": "crossing",
-   "status": "TWOYIELDSONE",
-   "reason": "Higher road class keeps priority",
-   "x": 11.66,
-   "y": 56.98
-  },
-  {
-   "no": 49,
-   "link1": 10031,
    "link2": 10032,
    "kind": "diverge",
    "status": "PASSIVE",
@@ -14146,7 +14136,7 @@
    "y": 53.7
   },
   {
-   "no": 50,
+   "no": 49,
    "link1": 10031,
    "link2": 10036,
    "kind": "merge",
@@ -14154,6 +14144,16 @@
    "reason": "Higher road class keeps priority",
    "x": 12.1,
    "y": 58.3
+  },
+  {
+   "no": 50,
+   "link1": 10031,
+   "link2": 10035,
+   "kind": "crossing",
+   "status": "TWOYIELDSONE",
+   "reason": "Higher road class keeps priority",
+   "x": 11.66,
+   "y": 56.98
   },
   {
    "no": 51,
@@ -14222,7 +14222,7 @@
    "kind": "diverge",
    "status": "PASSIVE",
    "reason": "Both start on the same link",
-   "x": 117.45,
+   "x": 117.44,
    "y": 38.23
   },
   {
@@ -14408,16 +14408,6 @@
   {
    "no": 76,
    "link1": 10040,
-   "link2": 10043,
-   "kind": "merge",
-   "status": "ONEYIELDSTWO",
-   "reason": "Equal class: give way to traffic from the right",
-   "x": 117.3,
-   "y": 41.62
-  },
-  {
-   "no": 77,
-   "link1": 10040,
    "link2": 10044,
    "kind": "crossing",
    "status": "ONEYIELDSTWO",
@@ -14426,7 +14416,7 @@
    "y": 40.93
   },
   {
-   "no": 78,
+   "no": 77,
    "link1": 10040,
    "link2": 10047,
    "kind": "crossing",
@@ -14436,7 +14426,7 @@
    "y": 40.15
   },
   {
-   "no": 79,
+   "no": 78,
    "link1": 10040,
    "link2": 10041,
    "kind": "diverge",
@@ -14446,7 +14436,7 @@
    "y": 38.35
   },
   {
-   "no": 80,
+   "no": 79,
    "link1": 10040,
    "link2": 10045,
    "kind": "crossing",
@@ -14454,6 +14444,16 @@
    "reason": "Parallel movements of equal class: set priority by hand",
    "x": 120.0,
    "y": 39.82
+  },
+  {
+   "no": 80,
+   "link1": 10040,
+   "link2": 10043,
+   "kind": "merge",
+   "status": "ONEYIELDSTWO",
+   "reason": "Equal class: give way to traffic from the right",
+   "x": 117.3,
+   "y": 41.62
   },
   {
    "no": 81,
@@ -14552,7 +14552,7 @@
    "kind": "merge",
    "status": "ONEYIELDSTWO",
    "reason": "Higher road class keeps priority",
-   "x": 117.45,
+   "x": 117.44,
    "y": 41.77
   },
   {
@@ -14852,7 +14852,7 @@
    "kind": "merge",
    "status": "TWOYIELDSONE",
    "reason": "Equal class: give way to traffic from the right",
-   "x": 12.49,
+   "x": 12.48,
    "y": 6.43
   },
   {
@@ -14883,7 +14883,7 @@
    "status": "TWOYIELDSONE",
    "reason": "Higher road class keeps priority",
    "x": 9.8,
-   "y": 8.16
+   "y": 8.15
   },
   {
    "no": 124,
@@ -14908,6 +14908,16 @@
   {
    "no": 126,
    "link1": 10071,
+   "link2": 10076,
+   "kind": "merge",
+   "status": "TWOYIELDSONE",
+   "reason": "Higher road class keeps priority",
+   "x": 12.1,
+   "y": 26.3
+  },
+  {
+   "no": 127,
+   "link1": 10071,
    "link2": 10075,
    "kind": "crossing",
    "status": "TWOYIELDSONE",
@@ -14916,7 +14926,7 @@
    "y": 24.98
   },
   {
-   "no": 127,
+   "no": 128,
    "link1": 10071,
    "link2": 10074,
    "kind": "crossing",
@@ -14924,16 +14934,6 @@
    "reason": "Higher road class keeps priority",
    "x": 11.66,
    "y": 23.02
-  },
-  {
-   "no": 128,
-   "link1": 10071,
-   "link2": 10076,
-   "kind": "merge",
-   "status": "TWOYIELDSONE",
-   "reason": "Higher road class keeps priority",
-   "x": 12.1,
-   "y": 26.3
   },
   {
    "no": 129,
@@ -14988,16 +14988,6 @@
   {
    "no": 134,
    "link1": 10077,
-   "link2": 10078,
-   "kind": "diverge",
-   "status": "PASSIVE",
-   "reason": "Both start on the same link",
-   "x": 117.51,
-   "y": 6.43
-  },
-  {
-   "no": 135,
-   "link1": 10077,
    "link2": 10082,
    "kind": "merge",
    "status": "ONEYIELDSTWO",
@@ -15006,17 +14996,17 @@
    "y": 6.29
   },
   {
-   "no": 136,
-   "link1": 10078,
-   "link2": 10079,
-   "kind": "crossing",
-   "status": "ONEYIELDSTWO",
-   "reason": "Higher road class keeps priority",
-   "x": 120.2,
-   "y": 8.16
+   "no": 135,
+   "link1": 10077,
+   "link2": 10078,
+   "kind": "diverge",
+   "status": "PASSIVE",
+   "reason": "Both start on the same link",
+   "x": 117.52,
+   "y": 6.43
   },
   {
-   "no": 137,
+   "no": 136,
    "link1": 10078,
    "link2": 10082,
    "kind": "crossing",
@@ -15024,6 +15014,16 @@
    "reason": "Higher road class keeps priority",
    "x": 118.34,
    "y": 7.02
+  },
+  {
+   "no": 137,
+   "link1": 10078,
+   "link2": 10079,
+   "kind": "crossing",
+   "status": "ONEYIELDSTWO",
+   "reason": "Higher road class keeps priority",
+   "x": 120.2,
+   "y": 8.15
   },
   {
    "no": 138,
@@ -15062,7 +15062,7 @@
    "kind": "diverge",
    "status": "PASSIVE",
    "reason": "Both start on the same link",
-   "x": 121.37,
+   "x": 121.36,
    "y": 7.14
   },
   {
@@ -15078,25 +15078,15 @@
   {
    "no": 143,
    "link1": 10083,
-   "link2": 10085,
-   "kind": "diverge",
-   "status": "PASSIVE",
-   "reason": "Both start on the same link",
-   "x": 12.04,
-   "y": 38.3
-  },
-  {
-   "no": 144,
-   "link1": 10083,
    "link2": 10091,
    "kind": "crossing",
    "status": "TWOYIELDSONE",
    "reason": "Equal class: give way to traffic from the right",
-   "x": 11.73,
+   "x": 11.72,
    "y": 39.63
   },
   {
-   "no": 145,
+   "no": 144,
    "link1": 10083,
    "link2": 10084,
    "kind": "diverge",
@@ -15106,17 +15096,7 @@
    "y": 38.55
   },
   {
-   "no": 146,
-   "link1": 10083,
-   "link2": 10090,
-   "kind": "merge",
-   "status": "TWOYIELDSONE",
-   "reason": "Higher road class keeps priority",
-   "x": 11.45,
-   "y": 41.45
-  },
-  {
-   "no": 147,
+   "no": 145,
    "link1": 10083,
    "link2": 10088,
    "kind": "crossing",
@@ -15126,17 +15106,27 @@
    "y": 40.33
   },
   {
-   "no": 148,
-   "link1": 10084,
+   "no": 146,
+   "link1": 10083,
    "link2": 10085,
    "kind": "diverge",
    "status": "PASSIVE",
    "reason": "Both start on the same link",
-   "x": 11.8,
-   "y": 37.9
+   "x": 12.04,
+   "y": 38.3
   },
   {
-   "no": 149,
+   "no": 147,
+   "link1": 10083,
+   "link2": 10090,
+   "kind": "merge",
+   "status": "TWOYIELDSONE",
+   "reason": "Higher road class keeps priority",
+   "x": 11.45,
+   "y": 41.45
+  },
+  {
+   "no": 148,
    "link1": 10084,
    "link2": 10091,
    "kind": "crossing",
@@ -15146,7 +15136,7 @@
    "y": 39.39
   },
   {
-   "no": 150,
+   "no": 149,
    "link1": 10084,
    "link2": 10086,
    "kind": "crossing",
@@ -15156,7 +15146,27 @@
    "y": 41.13
   },
   {
+   "no": 150,
+   "link1": 10084,
+   "link2": 10088,
+   "kind": "crossing",
+   "status": "UNDETERMINED",
+   "reason": "Parallel movements of equal class: set priority by hand",
+   "x": 9.83,
+   "y": 40.97
+  },
+  {
    "no": 151,
+   "link1": 10084,
+   "link2": 10085,
+   "kind": "diverge",
+   "status": "PASSIVE",
+   "reason": "Both start on the same link",
+   "x": 11.8,
+   "y": 37.9
+  },
+  {
+   "no": 152,
    "link1": 10084,
    "link2": 10090,
    "kind": "crossing",
@@ -15166,7 +15176,7 @@
    "y": 40.0
   },
   {
-   "no": 152,
+   "no": 153,
    "link1": 10084,
    "link2": 10087,
    "kind": "merge",
@@ -15174,16 +15184,6 @@
    "reason": "Equal class: give way to traffic from the right",
    "x": 7.45,
    "y": 41.94
-  },
-  {
-   "no": 153,
-   "link1": 10084,
-   "link2": 10088,
-   "kind": "crossing",
-   "status": "UNDETERMINED",
-   "reason": "Parallel movements of equal class: set priority by hand",
-   "x": 9.83,
-   "y": 40.97
   },
   {
    "no": 154,
@@ -15198,22 +15198,22 @@
   {
    "no": 155,
    "link1": 10085,
-   "link2": 10090,
-   "kind": "crossing",
-   "status": "UNDETERMINED",
-   "reason": "Parallel movements of equal class: set priority by hand",
-   "x": 11.64,
-   "y": 39.61
-  },
-  {
-   "no": 156,
-   "link1": 10085,
    "link2": 10088,
    "kind": "merge",
    "status": "TWOYIELDSONE",
    "reason": "Equal class: give way to traffic from the right",
    "x": 12.71,
    "y": 39.83
+  },
+  {
+   "no": 156,
+   "link1": 10085,
+   "link2": 10090,
+   "kind": "crossing",
+   "status": "UNDETERMINED",
+   "reason": "Parallel movements of equal class: set priority by hand",
+   "x": 11.64,
+   "y": 39.61
   },
   {
    "no": 157,
@@ -15232,31 +15232,11 @@
    "kind": "crossing",
    "status": "ONEYIELDSTWO",
    "reason": "Equal class: give way to traffic from the right",
-   "x": 8.27,
+   "x": 8.28,
    "y": 38.55
   },
   {
    "no": 159,
-   "link1": 10086,
-   "link2": 10090,
-   "kind": "crossing",
-   "status": "TWOYIELDSONE",
-   "reason": "Higher road class keeps priority",
-   "x": 8.38,
-   "y": 38.87
-  },
-  {
-   "no": 160,
-   "link1": 10086,
-   "link2": 10087,
-   "kind": "diverge",
-   "status": "PASSIVE",
-   "reason": "Both start on the same link",
-   "x": 7.98,
-   "y": 42.45
-  },
-  {
-   "no": 161,
    "link1": 10086,
    "link2": 10088,
    "kind": "diverge",
@@ -15266,13 +15246,33 @@
    "y": 42.12
   },
   {
+   "no": 160,
+   "link1": 10086,
+   "link2": 10090,
+   "kind": "crossing",
+   "status": "TWOYIELDSONE",
+   "reason": "Higher road class keeps priority",
+   "x": 8.38,
+   "y": 38.87
+  },
+  {
+   "no": 161,
+   "link1": 10086,
+   "link2": 10087,
+   "kind": "diverge",
+   "status": "PASSIVE",
+   "reason": "Both start on the same link",
+   "x": 7.98,
+   "y": 42.45
+  },
+  {
    "no": 162,
    "link1": 10087,
    "link2": 10088,
    "kind": "diverge",
    "status": "PASSIVE",
    "reason": "Both start on the same link",
-   "x": 8.31,
+   "x": 8.3,
    "y": 42.69
   },
   {
@@ -15292,7 +15292,7 @@
    "kind": "crossing",
    "status": "ONEYIELDSTWO",
    "reason": "Equal class: give way to traffic from the right",
-   "x": 10.76,
+   "x": 10.77,
    "y": 40.6
   },
   {
@@ -15328,22 +15328,22 @@
   {
    "no": 168,
    "link1": 10092,
-   "link2": 10093,
-   "kind": "diverge",
-   "status": "PASSIVE",
-   "reason": "Both start on the same link",
-   "x": 117.41,
-   "y": 22.38
-  },
-  {
-   "no": 169,
-   "link1": 10092,
    "link2": 10097,
    "kind": "merge",
    "status": "ONEYIELDSTWO",
    "reason": "Higher road class keeps priority",
    "x": 117.9,
    "y": 21.7
+  },
+  {
+   "no": 169,
+   "link1": 10092,
+   "link2": 10093,
+   "kind": "diverge",
+   "status": "PASSIVE",
+   "reason": "Both start on the same link",
+   "x": 117.41,
+   "y": 22.38
   },
   {
    "no": 170,
@@ -15358,22 +15358,22 @@
   {
    "no": 171,
    "link1": 10093,
-   "link2": 10094,
-   "kind": "crossing",
-   "status": "ONEYIELDSTWO",
-   "reason": "Higher road class keeps priority",
-   "x": 120.05,
-   "y": 24.0
-  },
-  {
-   "no": 172,
-   "link1": 10093,
    "link2": 10097,
    "kind": "crossing",
    "status": "ONEYIELDSTWO",
    "reason": "Higher road class keeps priority",
    "x": 118.34,
    "y": 23.02
+  },
+  {
+   "no": 172,
+   "link1": 10093,
+   "link2": 10094,
+   "kind": "crossing",
+   "status": "ONEYIELDSTWO",
+   "reason": "Higher road class keeps priority",
+   "x": 120.05,
+   "y": 24.0
   },
   {
    "no": 173,
@@ -15418,26 +15418,6 @@
   {
    "no": 177,
    "link1": 10098,
-   "link2": 10102,
-   "kind": "crossing",
-   "status": "TWOYIELDSONE",
-   "reason": "Higher road class keeps priority",
-   "x": 11.66,
-   "y": 56.98
-  },
-  {
-   "no": 178,
-   "link1": 10098,
-   "link2": 10101,
-   "kind": "crossing",
-   "status": "TWOYIELDSONE",
-   "reason": "Higher road class keeps priority",
-   "x": 11.66,
-   "y": 55.02
-  },
-  {
-   "no": 179,
-   "link1": 10098,
    "link2": 10099,
    "kind": "diverge",
    "status": "PASSIVE",
@@ -15446,7 +15426,7 @@
    "y": 53.7
   },
   {
-   "no": 180,
+   "no": 178,
    "link1": 10098,
    "link2": 10103,
    "kind": "merge",
@@ -15454,6 +15434,26 @@
    "reason": "Higher road class keeps priority",
    "x": 12.1,
    "y": 58.3
+  },
+  {
+   "no": 179,
+   "link1": 10098,
+   "link2": 10102,
+   "kind": "crossing",
+   "status": "TWOYIELDSONE",
+   "reason": "Higher road class keeps priority",
+   "x": 11.66,
+   "y": 56.98
+  },
+  {
+   "no": 180,
+   "link1": 10098,
+   "link2": 10101,
+   "kind": "crossing",
+   "status": "TWOYIELDSONE",
+   "reason": "Higher road class keeps priority",
+   "x": 11.66,
+   "y": 55.02
   },
   {
    "no": 181,
@@ -15602,7 +15602,7 @@
    "kind": "crossing",
    "status": "ONEYIELDSTWO",
    "reason": "Higher road class keeps priority",
-   "x": 119.24,
+   "x": 119.23,
    "y": 40.6
   },
   {
@@ -15632,7 +15632,7 @@
    "kind": "crossing",
    "status": "ONEYIELDSTWO",
    "reason": "Higher road class keeps priority",
-   "x": 118.27,
+   "x": 118.28,
    "y": 39.63
   },
   {
@@ -15652,7 +15652,7 @@
    "kind": "crossing",
    "status": "ONEYIELDSTWO",
    "reason": "Higher road class keeps priority",
-   "x": 121.73,
+   "x": 121.72,
    "y": 38.55
   },
   {
@@ -15758,26 +15758,6 @@
   {
    "no": 211,
    "link1": 10115,
-   "link2": 10119,
-   "kind": "crossing",
-   "status": "TWOYIELDSONE",
-   "reason": "Higher road class keeps priority",
-   "x": 11.66,
-   "y": 72.98
-  },
-  {
-   "no": 212,
-   "link1": 10115,
-   "link2": 10118,
-   "kind": "crossing",
-   "status": "TWOYIELDSONE",
-   "reason": "Higher road class keeps priority",
-   "x": 11.69,
-   "y": 70.88
-  },
-  {
-   "no": 213,
-   "link1": 10115,
    "link2": 10116,
    "kind": "diverge",
    "status": "PASSIVE",
@@ -15786,7 +15766,7 @@
    "y": 69.7
   },
   {
-   "no": 214,
+   "no": 212,
    "link1": 10115,
    "link2": 10120,
    "kind": "merge",
@@ -15794,6 +15774,26 @@
    "reason": "Higher road class keeps priority",
    "x": 12.12,
    "y": 73.71
+  },
+  {
+   "no": 213,
+   "link1": 10115,
+   "link2": 10119,
+   "kind": "crossing",
+   "status": "TWOYIELDSONE",
+   "reason": "Higher road class keeps priority",
+   "x": 11.66,
+   "y": 72.98
+  },
+  {
+   "no": 214,
+   "link1": 10115,
+   "link2": 10118,
+   "kind": "crossing",
+   "status": "TWOYIELDSONE",
+   "reason": "Higher road class keeps priority",
+   "x": 11.69,
+   "y": 70.88
   },
   {
    "no": 215,
@@ -15842,7 +15842,7 @@
    "kind": "diverge",
    "status": "PASSIVE",
    "reason": "Both start on the same link",
-   "x": 12.49,
+   "x": 12.48,
    "y": 73.57
   },
   {
@@ -15982,7 +15982,7 @@
    "kind": "merge",
    "status": "ONEYIELDSTWO",
    "reason": "Higher road class keeps priority",
-   "x": 121.37,
+   "x": 121.36,
    "y": 72.86
   },
   {
@@ -16002,7 +16002,7 @@
    "kind": "merge",
    "status": "ONEYIELDSTWO",
    "reason": "Equal class: give way to traffic from the right",
-   "x": 117.51,
+   "x": 117.52,
    "y": 73.57
   },
   {
@@ -16038,12 +16038,12 @@
   {
    "no": 239,
    "link1": 10133,
-   "link2": 10136,
-   "kind": "crossing",
+   "link2": 10138,
+   "kind": "merge",
    "status": "TWOYIELDSONE",
    "reason": "Higher road class keeps priority",
-   "x": 11.66,
-   "y": 7.02
+   "x": 12.1,
+   "y": 10.3
   },
   {
    "no": 240,
@@ -16058,12 +16058,12 @@
   {
    "no": 241,
    "link1": 10133,
-   "link2": 10138,
-   "kind": "merge",
+   "link2": 10136,
+   "kind": "crossing",
    "status": "TWOYIELDSONE",
    "reason": "Higher road class keeps priority",
-   "x": 12.1,
-   "y": 10.3
+   "x": 11.66,
+   "y": 7.02
   },
   {
    "no": 242,
@@ -16072,21 +16072,11 @@
    "kind": "merge",
    "status": "TWOYIELDSONE",
    "reason": "Equal class: give way to traffic from the right",
-   "x": 12.49,
+   "x": 12.48,
    "y": 6.43
   },
   {
    "no": 243,
-   "link1": 10135,
-   "link2": 10136,
-   "kind": "diverge",
-   "status": "PASSIVE",
-   "reason": "Both start on the same link",
-   "x": 8.63,
-   "y": 9.53
-  },
-  {
-   "no": 244,
    "link1": 10135,
    "link2": 10137,
    "kind": "merge",
@@ -16096,6 +16086,16 @@
    "y": 7.14
   },
   {
+   "no": 244,
+   "link1": 10135,
+   "link2": 10136,
+   "kind": "diverge",
+   "status": "PASSIVE",
+   "reason": "Both start on the same link",
+   "x": 8.63,
+   "y": 9.53
+  },
+  {
    "no": 245,
    "link1": 10136,
    "link2": 10137,
@@ -16103,7 +16103,7 @@
    "status": "TWOYIELDSONE",
    "reason": "Higher road class keeps priority",
    "x": 9.8,
-   "y": 8.16
+   "y": 8.15
   },
   {
    "no": 246,
@@ -16222,7 +16222,7 @@
    "kind": "diverge",
    "status": "PASSIVE",
    "reason": "Both start on the same link",
-   "x": 117.51,
+   "x": 117.52,
    "y": 6.43
   },
   {
@@ -16233,7 +16233,7 @@
    "status": "ONEYIELDSTWO",
    "reason": "Higher road class keeps priority",
    "x": 120.2,
-   "y": 8.16
+   "y": 8.15
   },
   {
    "no": 259,
@@ -16268,22 +16268,22 @@
   {
    "no": 262,
    "link1": 10147,
+   "link2": 10148,
+   "kind": "diverge",
+   "status": "PASSIVE",
+   "reason": "Both start on the same link",
+   "x": 121.36,
+   "y": 7.14
+  },
+  {
+   "no": 263,
+   "link1": 10147,
    "link2": 10149,
    "kind": "merge",
    "status": "ONEYIELDSTWO",
    "reason": "Equal class: give way to traffic from the right",
    "x": 117.43,
    "y": 9.64
-  },
-  {
-   "no": 263,
-   "link1": 10147,
-   "link2": 10148,
-   "kind": "diverge",
-   "status": "PASSIVE",
-   "reason": "Both start on the same link",
-   "x": 121.37,
-   "y": 7.14
   },
   {
    "no": 264,
@@ -16298,36 +16298,6 @@
   {
    "no": 265,
    "link1": 10151,
-   "link2": 10160,
-   "kind": "crossing",
-   "status": "TWOYIELDSONE",
-   "reason": "Higher road class keeps priority",
-   "x": 11.66,
-   "y": 40.93
-  },
-  {
-   "no": 266,
-   "link1": 10151,
-   "link2": 10153,
-   "kind": "diverge",
-   "status": "PASSIVE",
-   "reason": "Both start on the same link",
-   "x": 12.1,
-   "y": 37.6
-  },
-  {
-   "no": 267,
-   "link1": 10151,
-   "link2": 10161,
-   "kind": "merge",
-   "status": "TWOYIELDSONE",
-   "reason": "Higher road class keeps priority",
-   "x": 12.1,
-   "y": 42.4
-  },
-  {
-   "no": 268,
-   "link1": 10151,
    "link2": 10159,
    "kind": "crossing",
    "status": "TWOYIELDSONE",
@@ -16336,7 +16306,7 @@
    "y": 38.44
   },
   {
-   "no": 269,
+   "no": 266,
    "link1": 10151,
    "link2": 10152,
    "kind": "diverge",
@@ -16346,7 +16316,7 @@
    "y": 38.55
   },
   {
-   "no": 270,
+   "no": 267,
    "link1": 10151,
    "link2": 10158,
    "kind": "merge",
@@ -16356,7 +16326,47 @@
    "y": 41.45
   },
   {
+   "no": 268,
+   "link1": 10151,
+   "link2": 10160,
+   "kind": "crossing",
+   "status": "TWOYIELDSONE",
+   "reason": "Higher road class keeps priority",
+   "x": 11.65,
+   "y": 40.93
+  },
+  {
+   "no": 269,
+   "link1": 10151,
+   "link2": 10156,
+   "kind": "crossing",
+   "status": "TWOYIELDSONE",
+   "reason": "Higher road class keeps priority",
+   "x": 11.65,
+   "y": 39.07
+  },
+  {
+   "no": 270,
+   "link1": 10151,
+   "link2": 10153,
+   "kind": "diverge",
+   "status": "PASSIVE",
+   "reason": "Both start on the same link",
+   "x": 12.1,
+   "y": 37.6
+  },
+  {
    "no": 271,
+   "link1": 10151,
+   "link2": 10161,
+   "kind": "merge",
+   "status": "TWOYIELDSONE",
+   "reason": "Higher road class keeps priority",
+   "x": 12.1,
+   "y": 42.4
+  },
+  {
+   "no": 272,
    "link1": 10151,
    "link2": 10162,
    "kind": "crossing",
@@ -16366,37 +16376,7 @@
    "y": 41.56
   },
   {
-   "no": 272,
-   "link1": 10151,
-   "link2": 10156,
-   "kind": "crossing",
-   "status": "TWOYIELDSONE",
-   "reason": "Higher road class keeps priority",
-   "x": 11.66,
-   "y": 39.07
-  },
-  {
    "no": 273,
-   "link1": 10152,
-   "link2": 10160,
-   "kind": "crossing",
-   "status": "TWOYIELDSONE",
-   "reason": "Higher road class keeps priority",
-   "x": 10.16,
-   "y": 40.15
-  },
-  {
-   "no": 274,
-   "link1": 10152,
-   "link2": 10153,
-   "kind": "diverge",
-   "status": "PASSIVE",
-   "reason": "Both start on the same link",
-   "x": 11.95,
-   "y": 37.45
-  },
-  {
-   "no": 275,
    "link1": 10152,
    "link2": 10159,
    "kind": "crossing",
@@ -16406,7 +16386,7 @@
    "y": 38.47
   },
   {
-   "no": 276,
+   "no": 274,
    "link1": 10152,
    "link2": 10154,
    "kind": "crossing",
@@ -16416,7 +16396,7 @@
    "y": 41.13
   },
   {
-   "no": 277,
+   "no": 275,
    "link1": 10152,
    "link2": 10158,
    "kind": "crossing",
@@ -16426,7 +16406,37 @@
    "y": 40.0
   },
   {
+   "no": 276,
+   "link1": 10152,
+   "link2": 10160,
+   "kind": "crossing",
+   "status": "TWOYIELDSONE",
+   "reason": "Higher road class keeps priority",
+   "x": 10.15,
+   "y": 40.15
+  },
+  {
+   "no": 277,
+   "link1": 10152,
+   "link2": 10156,
+   "kind": "crossing",
+   "status": "UNDETERMINED",
+   "reason": "Parallel movements of equal class: set priority by hand",
+   "x": 9.99,
+   "y": 40.18
+  },
+  {
    "no": 278,
+   "link1": 10152,
+   "link2": 10153,
+   "kind": "diverge",
+   "status": "PASSIVE",
+   "reason": "Both start on the same link",
+   "x": 11.95,
+   "y": 37.45
+  },
+  {
+   "no": 279,
    "link1": 10152,
    "link2": 10162,
    "kind": "merge",
@@ -16436,7 +16446,7 @@
    "y": 41.55
   },
   {
-   "no": 279,
+   "no": 280,
    "link1": 10152,
    "link2": 10155,
    "kind": "merge",
@@ -16444,16 +16454,6 @@
    "reason": "Equal class: give way to traffic from the right",
    "x": 7.45,
    "y": 41.94
-  },
-  {
-   "no": 280,
-   "link1": 10152,
-   "link2": 10156,
-   "kind": "crossing",
-   "status": "UNDETERMINED",
-   "reason": "Parallel movements of equal class: set priority by hand",
-   "x": 10.0,
-   "y": 40.18
   },
   {
    "no": 281,
@@ -16488,16 +16488,6 @@
   {
    "no": 284,
    "link1": 10154,
-   "link2": 10160,
-   "kind": "merge",
-   "status": "TWOYIELDSONE",
-   "reason": "Higher road class keeps priority",
-   "x": 8.63,
-   "y": 38.35
-  },
-  {
-   "no": 285,
-   "link1": 10154,
    "link2": 10159,
    "kind": "crossing",
    "status": "ONEYIELDSTWO",
@@ -16506,7 +16496,7 @@
    "y": 38.24
   },
   {
-   "no": 286,
+   "no": 285,
    "link1": 10154,
    "link2": 10158,
    "kind": "crossing",
@@ -16516,27 +16506,17 @@
    "y": 38.87
   },
   {
-   "no": 287,
+   "no": 286,
    "link1": 10154,
-   "link2": 10162,
-   "kind": "crossing",
+   "link2": 10160,
+   "kind": "merge",
    "status": "TWOYIELDSONE",
    "reason": "Higher road class keeps priority",
-   "x": 8.25,
-   "y": 41.76
+   "x": 8.63,
+   "y": 38.35
   },
   {
-   "no": 288,
-   "link1": 10154,
-   "link2": 10155,
-   "kind": "diverge",
-   "status": "PASSIVE",
-   "reason": "Both start on the same link",
-   "x": 7.98,
-   "y": 42.45
-  },
-  {
-   "no": 289,
+   "no": 287,
    "link1": 10154,
    "link2": 10156,
    "kind": "diverge",
@@ -16546,17 +16526,27 @@
    "y": 41.65
   },
   {
-   "no": 290,
-   "link1": 10155,
+   "no": 288,
+   "link1": 10154,
    "link2": 10162,
-   "kind": "merge",
+   "kind": "crossing",
    "status": "TWOYIELDSONE",
    "reason": "Higher road class keeps priority",
-   "x": 7.56,
-   "y": 41.97
+   "x": 8.25,
+   "y": 41.76
   },
   {
-   "no": 291,
+   "no": 289,
+   "link1": 10154,
+   "link2": 10155,
+   "kind": "diverge",
+   "status": "PASSIVE",
+   "reason": "Both start on the same link",
+   "x": 7.98,
+   "y": 42.45
+  },
+  {
+   "no": 290,
    "link1": 10155,
    "link2": 10156,
    "kind": "diverge",
@@ -16566,17 +16556,17 @@
    "y": 42.61
   },
   {
-   "no": 292,
-   "link1": 10156,
-   "link2": 10160,
-   "kind": "crossing",
+   "no": 291,
+   "link1": 10155,
+   "link2": 10162,
+   "kind": "merge",
    "status": "TWOYIELDSONE",
    "reason": "Higher road class keeps priority",
-   "x": 10.04,
-   "y": 40.0
+   "x": 7.56,
+   "y": 41.97
   },
   {
-   "no": 293,
+   "no": 292,
    "link1": 10156,
    "link2": 10159,
    "kind": "merge",
@@ -16586,14 +16576,24 @@
    "y": 38.7
   },
   {
-   "no": 294,
+   "no": 293,
    "link1": 10156,
    "link2": 10158,
    "kind": "crossing",
    "status": "ONEYIELDSTWO",
    "reason": "Equal class: give way to traffic from the right",
-   "x": 10.16,
+   "x": 10.15,
    "y": 39.85
+  },
+  {
+   "no": 294,
+   "link1": 10156,
+   "link2": 10160,
+   "kind": "crossing",
+   "status": "TWOYIELDSONE",
+   "reason": "Higher road class keeps priority",
+   "x": 10.04,
+   "y": 40.0
   },
   {
    "no": 295,
@@ -16608,16 +16608,6 @@
   {
    "no": 296,
    "link1": 10157,
-   "link2": 10160,
-   "kind": "merge",
-   "status": "TWOYIELDSONE",
-   "reason": "Higher road class keeps priority",
-   "x": 8.24,
-   "y": 37.39
-  },
-  {
-   "no": 297,
-   "link1": 10157,
    "link2": 10159,
    "kind": "diverge",
    "status": "PASSIVE",
@@ -16626,7 +16616,7 @@
    "y": 38.03
   },
   {
-   "no": 298,
+   "no": 297,
    "link1": 10157,
    "link2": 10158,
    "kind": "diverge",
@@ -16636,27 +16626,17 @@
    "y": 38.06
   },
   {
-   "no": 299,
-   "link1": 10158,
+   "no": 298,
+   "link1": 10157,
    "link2": 10160,
-   "kind": "crossing",
-   "status": "TWOYIELDSONE",
-   "reason": "Higher road class keeps priority",
-   "x": 10.0,
-   "y": 39.82
-  },
-  {
-   "no": 300,
-   "link1": 10158,
-   "link2": 10161,
    "kind": "merge",
    "status": "TWOYIELDSONE",
    "reason": "Higher road class keeps priority",
-   "x": 11.95,
-   "y": 42.55
+   "x": 8.24,
+   "y": 37.39
   },
   {
-   "no": 301,
+   "no": 299,
    "link1": 10158,
    "link2": 10159,
    "kind": "diverge",
@@ -16664,6 +16644,26 @@
    "reason": "Both start on the same link",
    "x": 8.6,
    "y": 38.45
+  },
+  {
+   "no": 300,
+   "link1": 10158,
+   "link2": 10160,
+   "kind": "crossing",
+   "status": "TWOYIELDSONE",
+   "reason": "Higher road class keeps priority",
+   "x": 9.99,
+   "y": 39.82
+  },
+  {
+   "no": 301,
+   "link1": 10158,
+   "link2": 10161,
+   "kind": "merge",
+   "status": "TWOYIELDSONE",
+   "reason": "Higher road class keeps priority",
+   "x": 11.95,
+   "y": 42.55
   },
   {
    "no": 302,
@@ -16718,16 +16718,6 @@
   {
    "no": 307,
    "link1": 10163,
-   "link2": 10164,
-   "kind": "diverge",
-   "status": "PASSIVE",
-   "reason": "Both start on the same link",
-   "x": 117.41,
-   "y": 22.38
-  },
-  {
-   "no": 308,
-   "link1": 10163,
    "link2": 10168,
    "kind": "merge",
    "status": "ONEYIELDSTWO",
@@ -16736,17 +16726,17 @@
    "y": 21.7
   },
   {
-   "no": 309,
-   "link1": 10164,
-   "link2": 10165,
-   "kind": "crossing",
-   "status": "ONEYIELDSTWO",
-   "reason": "Higher road class keeps priority",
-   "x": 120.05,
-   "y": 24.0
+   "no": 308,
+   "link1": 10163,
+   "link2": 10164,
+   "kind": "diverge",
+   "status": "PASSIVE",
+   "reason": "Both start on the same link",
+   "x": 117.41,
+   "y": 22.38
   },
   {
-   "no": 310,
+   "no": 309,
    "link1": 10164,
    "link2": 10168,
    "kind": "crossing",
@@ -16754,6 +16744,16 @@
    "reason": "Higher road class keeps priority",
    "x": 118.34,
    "y": 23.02
+  },
+  {
+   "no": 310,
+   "link1": 10164,
+   "link2": 10165,
+   "kind": "crossing",
+   "status": "ONEYIELDSTWO",
+   "reason": "Higher road class keeps priority",
+   "x": 120.05,
+   "y": 24.0
   },
   {
    "no": 311,
@@ -16778,22 +16778,22 @@
   {
    "no": 313,
    "link1": 10165,
-   "link2": 10167,
-   "kind": "merge",
-   "status": "ONEYIELDSTWO",
-   "reason": "Equal class: give way to traffic from the right",
-   "x": 117.41,
-   "y": 25.62
-  },
-  {
-   "no": 314,
-   "link1": 10165,
    "link2": 10166,
    "kind": "diverge",
    "status": "PASSIVE",
    "reason": "Both start on the same link",
    "x": 121.37,
    "y": 22.47
+  },
+  {
+   "no": 314,
+   "link1": 10165,
+   "link2": 10167,
+   "kind": "merge",
+   "status": "ONEYIELDSTWO",
+   "reason": "Equal class: give way to traffic from the right",
+   "x": 117.41,
+   "y": 25.62
   },
   {
    "no": 315,
@@ -16808,6 +16808,16 @@
   {
    "no": 316,
    "link1": 10169,
+   "link2": 10170,
+   "kind": "diverge",
+   "status": "PASSIVE",
+   "reason": "Both start on the same link",
+   "x": 12.1,
+   "y": 53.7
+  },
+  {
+   "no": 317,
+   "link1": 10169,
    "link2": 10173,
    "kind": "crossing",
    "status": "TWOYIELDSONE",
@@ -16816,7 +16826,7 @@
    "y": 56.98
   },
   {
-   "no": 317,
+   "no": 318,
    "link1": 10169,
    "link2": 10172,
    "kind": "crossing",
@@ -16824,16 +16834,6 @@
    "reason": "Higher road class keeps priority",
    "x": 11.66,
    "y": 55.02
-  },
-  {
-   "no": 318,
-   "link1": 10169,
-   "link2": 10170,
-   "kind": "diverge",
-   "status": "PASSIVE",
-   "reason": "Both start on the same link",
-   "x": 12.1,
-   "y": 53.7
   },
   {
    "no": 319,
@@ -16948,16 +16948,6 @@
   {
    "no": 330,
    "link1": 10177,
-   "link2": 10179,
-   "kind": "merge",
-   "status": "ONEYIELDSTWO",
-   "reason": "Equal class: give way to traffic from the right",
-   "x": 117.41,
-   "y": 41.62
-  },
-  {
-   "no": 331,
-   "link1": 10177,
    "link2": 10180,
    "kind": "crossing",
    "status": "ONEYIELDSTWO",
@@ -16966,7 +16956,7 @@
    "y": 40.98
   },
   {
-   "no": 332,
+   "no": 331,
    "link1": 10177,
    "link2": 10178,
    "kind": "diverge",
@@ -16974,6 +16964,16 @@
    "reason": "Both start on the same link",
    "x": 121.37,
    "y": 38.47
+  },
+  {
+   "no": 332,
+   "link1": 10177,
+   "link2": 10179,
+   "kind": "merge",
+   "status": "ONEYIELDSTWO",
+   "reason": "Equal class: give way to traffic from the right",
+   "x": 117.41,
+   "y": 41.62
   },
   {
    "no": 333,
@@ -16988,6 +16988,16 @@
   {
    "no": 334,
    "link1": 10181,
+   "link2": 10182,
+   "kind": "diverge",
+   "status": "PASSIVE",
+   "reason": "Both start on the same link",
+   "x": 12.1,
+   "y": 69.7
+  },
+  {
+   "no": 335,
+   "link1": 10181,
    "link2": 10185,
    "kind": "crossing",
    "status": "TWOYIELDSONE",
@@ -16996,7 +17006,7 @@
    "y": 72.98
   },
   {
-   "no": 335,
+   "no": 336,
    "link1": 10181,
    "link2": 10184,
    "kind": "crossing",
@@ -17004,16 +17014,6 @@
    "reason": "Higher road class keeps priority",
    "x": 11.69,
    "y": 70.88
-  },
-  {
-   "no": 336,
-   "link1": 10181,
-   "link2": 10182,
-   "kind": "diverge",
-   "status": "PASSIVE",
-   "reason": "Both start on the same link",
-   "x": 12.1,
-   "y": 69.7
   },
   {
    "no": 337,
@@ -17072,7 +17072,7 @@
    "kind": "diverge",
    "status": "PASSIVE",
    "reason": "Both start on the same link",
-   "x": 12.49,
+   "x": 12.48,
    "y": 73.57
   },
   {
@@ -17212,7 +17212,7 @@
    "kind": "merge",
    "status": "ONEYIELDSTWO",
    "reason": "Higher road class keeps priority",
-   "x": 121.37,
+   "x": 121.36,
    "y": 72.86
   },
   {
@@ -17232,7 +17232,7 @@
    "kind": "merge",
    "status": "ONEYIELDSTWO",
    "reason": "Equal class: give way to traffic from the right",
-   "x": 117.51,
+   "x": 117.52,
    "y": 73.57
   },
   {
