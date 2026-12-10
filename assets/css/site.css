@@ -306,3 +306,20 @@ footer .copy { border-top: 1px solid var(--z-line); margin-top: 32px; padding-to
 .scad-bar, .scad-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; font: 500 12.5px ui-monospace, Menlo, monospace; color: #5e6878; }
 .scad-bar { border-bottom: 1px solid #e6e8ec; } .scad-bar b { color: #0e1420; }
 .scad-foot { background: #0e1420; color: #f5a524; }
+
+/* mobile menu (assets/js/menu.js): round button, full-screen yellow panel with large links */
+.mm-btn { display: none; width: 42px; height: 42px; flex: none; border: 1.5px solid var(--z-ink); border-radius: 50%; background: #fff; cursor: pointer; padding: 0; position: relative; }
+.mm-btn span { position: absolute; left: 12px; right: 12px; height: 1.8px; background: var(--z-ink); border-radius: 2px; transition: transform .2s, opacity .2s; }
+.mm-btn span:nth-child(1) { top: 14px; } .mm-btn span:nth-child(2) { top: 19.5px; } .mm-btn span:nth-child(3) { top: 25px; }
+.mm-btn[aria-expanded="true"] span:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
+.mm-btn[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.mm-btn[aria-expanded="true"] span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
+.mm-panel { position: fixed; inset: calc(65px + env(safe-area-inset-top, 0px)) 0 0; z-index: 49; background: var(--z-yellow); overflow-y: auto; padding: 28px max(20px, env(safe-area-inset-left, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)); }
+.mm-panel[hidden] { display: none; }
+.mm-panel nav { display: flex; flex-direction: column; gap: 6px; }
+.mm-panel nav a { color: var(--z-ink); font-size: clamp(30px, 8.4vw, 40px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; padding: 4px 0; text-decoration: none !important; }
+.mm-panel nav a:active { color: var(--z-red); }
+.mm-cta { display: inline-flex; align-items: center; height: 52px; padding: 0 26px; margin-top: 30px; border-radius: 99px; background: var(--z-ink); color: #fff !important; font-size: 16px; font-weight: 600; text-decoration: none !important; }
+body.mm-open { overflow: hidden; }
+@media (max-width: 1000px) { .mm-btn { display: block; } }
+@media (min-width: 1001px) { .mm-panel { display: none !important; } }
