@@ -1,14 +1,11 @@
 /* Inraa site settings. Change contact details, product links and prices here; the whole site reads from this file. */
 window.INRAA = {
   company: 'Inraa Solution',
-  phone: '9629843122',           // digits only, Indian mobile
-  phoneDisplay: '+91 96298 43122',
-  email: 'noormohammed.j@gmail.com',
-  whatsapp: '919629843122',      // country code + number, used for wa.me links
+  email: 'hello@inraasolution.com',  // the only contact channel shown on the site
   hours: 'Mon–Sat, 10:00–19:00 IST',
 
   // Razorpay key ID (rzp_live_… or rzp_test_…) for SmartCAD app payments. Public key ID only, never the secret.
-  // Empty: buyers pay on WhatsApp and get an unlock code from /SmartCAD/app/code.html.
+  // Empty: buyers email us to pay and get an unlock code from /SmartCAD/app/code.html.
   razorpayKey: '',
 
   // Optional: URL of the AI proposal worker (see /worker/README.md).

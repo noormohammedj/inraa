@@ -15,9 +15,9 @@ export const CONFIG = {
     carving: { price: 449, unit: '30-day pass, unlimited panels', pass: true, days: 30 },
   },
   // Razorpay key ID (starts with rzp_live_ or rzp_test_). Leave empty until the Razorpay account is ready:
-  // buyers are then sent to WhatsApp to pay instead. The key ID is public; never put the key SECRET here.
+  // buyers are then asked to email us to pay instead. The key ID is public; never put the key SECRET here.
   razorpayKey: '',
-  whatsapp: '919629843122',   // country code + number, for wa.me links
+  email: 'hello@inraasolution.com',   // the only contact channel
   brand: '2-3D',
 };
 export const price = m => CONFIG.modules[m].price;

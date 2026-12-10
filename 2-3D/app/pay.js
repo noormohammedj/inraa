@@ -46,11 +46,11 @@ export function paywall({ module, name, reason, items, title }) {
   dlg.querySelectorAll('[data-unit]').forEach(e => (e.textContent = m.unit));
   const go = dlg.querySelector('#payGo'), wa = dlg.querySelector('#payWa'), test = dlg.querySelector('#payTest'), err = dlg.querySelector('#payErr');
   const what = m.pass ? `a ${m.days}-day 2-3D Carving pass (${inr(amount)})` : `the 2-3D download (${inr(amount)}) for "${name}"`;
-  wa.href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(`Hi, I'd like to buy ${what}.`)}`;
+  wa.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent('2-3D purchase')}&body=${encodeURIComponent(`Hi, I'd like to buy ${what}.`)}`;
   go.hidden = !CONFIG.razorpayKey; wa.hidden = !!CONFIG.razorpayKey;
   dlg.querySelector('#payNote').textContent = CONFIG.razorpayKey
     ? 'UPI, cards and netbanking. Secure payment by Razorpay.'
-    : 'Online payment opens soon. For now, message us on WhatsApp and we will send a UPI link.';
+    : `Online payment opens soon. For now, email ${CONFIG.email} and we will send a UPI link.`;
   test.hidden = !local; err.textContent = '';
   dlg.showModal();
   return new Promise(resolve => {

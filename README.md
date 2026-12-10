@@ -8,7 +8,7 @@ Plain HTML, CSS and JavaScript. No build step. Hosted on GitHub Pages.
 | Path | What it is |
 | --- | --- |
 | `index.html` | Home page |
-| `assets/js/config.js` | **Edit here:** phone, email, WhatsApp number, product links and prices |
+| `assets/js/config.js` | **Edit here:** contact email, product links and prices |
 | `assets/js/agent.js` | Proposal agent: requirement detection, effort, timeline and pricing model (`RATE` at the top) |
 | `assets/js/site.js` | Page behaviour: product sections, picker, proposal flow, contact links |
 | `assets/css/site.css` | Styles |
@@ -18,7 +18,7 @@ Plain HTML, CSS and JavaScript. No build step. Hosted on GitHub Pages.
 | `CNAME` | Custom domain for GitHub Pages |
 
 ## Change contact details
-Edit `phone`, `phoneDisplay`, `whatsapp` and `email` in `assets/js/config.js`, then commit and push.
+The site's only contact channel is the email address. Edit `email` in `assets/js/config.js`, then commit and push.
 
 ## Run locally
 ```bash

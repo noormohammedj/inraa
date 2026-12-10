@@ -89,7 +89,7 @@ The self-serve app at `/SmartCAD/app/` runs this same package in the visitor's b
 linework by pdf.js in the page and passed to the engine as `.pdfjson`. DWG is not readable in a browser.
 
 - Free pilot: one level up to 500 bays, once per browser. Larger runs preview free and unlock on payment.
-- Payment: set `razorpayKey` in `assets/js/config.js` for Razorpay Checkout. While it is empty, buyers pay on
-  WhatsApp and you send an unlock code from `app/code.html` (paste their Run ID).
+- Payment: set `razorpayKey` in `assets/js/config.js` for Razorpay Checkout. While it is empty, buyers email
+  hello@inraasolution.com to pay and you send an unlock code from `app/code.html` (paste their Run ID).
 - The lock lives in the browser (no backend on GitHub Pages); it is not server-verified.
 - After changing engine files, bump `worker.js?v=` in `app/app.js` so browsers fetch the new code.

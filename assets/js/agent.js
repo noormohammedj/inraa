@@ -176,7 +176,7 @@
     if (e.ai) stack.push('<b>AI:</b> Anthropic Claude (primary) or OpenAI ChatGPT through their business APIs. No model is trained on your data.');
     const plan = [['Discovery and design', p1, 'Workshops, screen designs in Figma, final scope signed off'], ['Build', p2, 'Weekly demos on a test link; you try features as they land'], ['Testing (UAT)', p3, 'Your team tests with real data; we fix what you find'], ['Go-live', 1, 'Store submission, data migration, staff training']];
     return '<div class="dhead"><div><span class="tag">Result plan · technical and commercial proposal</span><h2>' + esc(rfp.biz) + '</h2></div><div class="meta">Ref ' + rfp.id + '-P<br>' + dt + '<br>Valid until ' + valid + '</div></div>' +
-      '<p><b>From:</b> ' + esc(C.company) + ' · ' + esc(C.phoneDisplay) + ' · ' + esc(C.email) + (rfp.name ? '<br><b>To:</b> ' + esc(rfp.name) + ', ' + esc(rfp.biz) : '') + '</p>' +
+      '<p><b>From:</b> ' + esc(C.company) + ' · ' + esc(C.email) + (rfp.name ? '<br><b>To:</b> ' + esc(rfp.name) + ', ' + esc(rfp.biz) : '') + '</p>' +
 
       '<h3>1. Summary</h3><p>Inraa works as Result as a Service: we build, run and improve the system, and report the result to you every month. We propose a ' + (rfp.modules.includes('mobile') ? 'web and mobile' : 'web') + ' system for ' + esc(rfp.biz) + ' (' + esc(rfp.industry.toLowerCase()) + ') covering ' + mods.length + ' modules. It replaces manual work with one shared system for ' + rfp.roles.map((r) => r.toLowerCase()).join(', ') + '. Delivery takes about <b>' + w + ' weeks</b> for a fixed price of <b>' + inr(e.price) + '</b> plus GST, or <b>' + inr(e.subMonthly) + ' a month</b> with no upfront payment.</p>' +
 
@@ -252,7 +252,7 @@
     const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
       business: rfp.biz, contact: rfp.name, industry: rfp.industry, problem: rfp.problem,
       modules: e.build.map((x) => ({ name: x.m.name, days: x.days })), totals: { days: e.days, price: e.price, weeks: e.weeks, monthly: e.monthly, subscription: e.subMonthly, dayRate: RATE.dayRate },
-      company: { name: CFG().company, phone: CFG().phoneDisplay, email: CFG().email },
+      company: { name: CFG().company, email: CFG().email },
     }) });
     if (!res.ok) throw new Error('AI service returned ' + res.status);
     const j = await res.json();

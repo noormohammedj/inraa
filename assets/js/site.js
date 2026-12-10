@@ -6,14 +6,9 @@
   const ICON = { plotskart: 'i-plot', mandapkart: 'i-hall', fitcheq: 'i-gym', smartcad: 'i-park' };
 
   // ---------- contact details ----------
-  const tel = 'tel:+91' + C.phone;
-  const wa = (text) => 'https://wa.me/' + C.whatsapp + (text ? '?text=' + encodeURIComponent(text) : '');
   const mail = (subject, body) => 'mailto:' + C.email + '?subject=' + encodeURIComponent(subject || 'Enquiry from inraasolution.com') + (body ? '&body=' + encodeURIComponent(body.slice(0, 1600)) : '');
-  $$('[data-tel]').forEach((a) => { a.href = tel; if (!a.textContent.trim()) a.textContent = C.phoneDisplay; });
-  $$('[data-tel-text]').forEach((s) => (s.textContent = C.phoneDisplay));
   $$('[data-email-text]').forEach((s) => (s.textContent = C.email));
   $$('[data-hours]').forEach((s) => (s.textContent = C.hours));
-  $$('[data-wa]').forEach((a) => (a.href = wa('Hi Inraa team, I would like to discuss a solution for my business.')));
   $$('[data-mail]').forEach((a) => (a.href = mail()));
   $$('[data-plink]').forEach((a) => { const p = C.products[a.dataset.plink]; a.href = p.url; a.target = '_blank'; a.rel = 'noopener'; });
   $('#yr').textContent = new Date().getFullYear();
@@ -148,8 +143,8 @@
   function showProposal(html, subject, oneLine) {
     $('#prop-out').innerHTML = '<div class="doc" id="proposal">' + html + '</div>' +
       '<div class="docbar"><button type="button" class="btn out" id="pr-copy">Copy text</button><button type="button" class="btn out" id="pr-print">Download PDF</button></div>' +
-      '<div class="closing"><div><h3>Like this result plan? Let’s talk.</h3><p>Call or message ' + esc(C.phoneDisplay) + ', or email ' + esc(C.email) + '. Quote ' + esc(subject.split(' for ')[0]) + ' and we’ll have it open.</p></div>' +
-      '<div class="acts"><a class="btn red" href="' + tel + '">Call the team</a><a class="btn green" href="' + wa('Hi Inraa team. ' + oneLine + ' Can we schedule a call?') + '" target="_blank" rel="noopener">WhatsApp</a><a class="btn out" style="background:transparent;color:#fff;border-color:#fff" id="pr-mail" href="#">Email us</a></div></div>';
+      '<div class="closing"><div><h3>Like this result plan? Let’s talk.</h3><p>Email ' + esc(C.email) + ' and quote ' + esc(subject.split(' for ')[0]) + ' and we’ll have it open.</p></div>' +
+      '<div class="acts"><a class="btn red" id="pr-mail" href="#">Email us</a></div></div>';
     const text = A.plainText(html);
     $('#pr-mail').href = mail(subject, 'Hi Inraa team,\n\n' + oneLine + '\n\nPlease get in touch to discuss.\n\n' + (rfp && current === 'custom' ? 'My description:\n' + rfp.problem + '\n\n' : '') + 'Thanks');
     $('#pr-copy').addEventListener('click', async (ev) => {

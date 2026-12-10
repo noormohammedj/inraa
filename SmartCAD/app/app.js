@@ -5,7 +5,7 @@
  *   - free for one pilot: a single level of up to PILOT_BAYS bays (once per browser),
  *   - otherwise paid: per level, or the project price, whichever is lower (prices from config.js).
  *
- * Payment: Razorpay Checkout when INRAA.razorpayKey is set; otherwise the buyer pays on WhatsApp and we
+ * Payment: Razorpay Checkout when INRAA.razorpayKey is set; otherwise the buyer emails us to pay and we
  * send an unlock code made with code.html for their Run ID. This is a browser-side lock: it stops normal
  * use, but it is not server-verified (no backend on GitHub Pages).
  */
@@ -28,8 +28,7 @@
   };
 
   // contact links
-  const waMsg = (t) => 'https://wa.me/' + (C.whatsapp || '') + '?text=' + encodeURIComponent(t);
-  document.querySelectorAll('[data-wa]').forEach((a) => (a.href = waMsg('Hi, I am testing SmartCAD and need help with my parking layout.')));
+  const mailMsg = (t) => 'mailto:' + (C.email || '') + '?subject=' + encodeURIComponent('SmartCAD') + '&body=' + encodeURIComponent(t);
   document.querySelectorAll('[data-mail]').forEach((a) => (a.href = 'mailto:' + (C.email || '') + '?subject=' + encodeURIComponent('SmartCAD layout')));
 
   // ------------------------------------------------------------------ engine worker
@@ -216,7 +215,7 @@
       showResult(opts);
     } catch (e) {
       progress(0, 'Stopped');
-      showErr($('#runErr'), 'SmartCAD could not finish: ' + e.message + ' If the drawing is correct, WhatsApp it to us and we will look at it.');
+      showErr($('#runErr'), 'SmartCAD could not finish: ' + e.message + ' If the drawing is correct, email it to us and we will look at it.');
     } finally {
       $('#run').textContent = 'Build model'; render();
     }
@@ -271,7 +270,7 @@
     box.className = 'buy paid';
     if (q.price == null) {
       box.innerHTML = '<div><h3>Large project</h3><p>' + s.parking_spaces.toLocaleString('en-IN') + ' bays on ' + s.floors.length + ' levels is above our standard plans. Message us for a quote; the preview below is yours to check meanwhile.</p></div>' +
-        '<a class="btn btn-ink big" target="_blank" rel="noopener" href="' + waMsg(buyText(q)) + '">Get a quote</a>';
+        '<a class="btn btn-ink big" href="' + mailMsg(buyText(q)) + '">Get a quote</a>';
       return;
     }
     const why = s.floors.length === 1 && s.parking_spaces <= PILOT_BAYS ? 'Your free pilot has been used in this browser.' : (s.floors.length > 1 ? s.floors.length + ' levels' : s.parking_spaces.toLocaleString('en-IN') + ' bays') + ' is beyond the free pilot (one level, ' + PILOT_BAYS + ' bays).';
@@ -330,9 +329,9 @@
     $('#payRun').textContent = runId;
     const key = C.razorpayKey;
     $('#payGo').hidden = !key; $('#payWa').hidden = !!key;
-    $('#payWa').href = waMsg(buyText(q));
+    $('#payWa').href = mailMsg(buyText(q));
     $('#payNote').textContent = key ? 'UPI, cards and netbanking through Razorpay. Files unlock as soon as the payment goes through.'
-      : 'Message us on WhatsApp: we send a UPI link, and after payment an unlock code for this Run ID.';
+      : 'Email us: we send a UPI link, and after payment an unlock code for this Run ID.';
     $('#payTest').hidden = !local; $('#payErr').textContent = ''; $('#codeIn').value = '';
     $('#payTest').onclick = () => done('local-test');
     $('#codeGo').onclick = async () => {
