@@ -8,6 +8,12 @@
    Voice uses the browser's own speech engine, so there is no server or API cost. Browsers without
    speech recognition (Firefox) get the same conversation by typing.
 
+   Languages: English, Norwegian, Swedish, Danish, Finnish, Polish, Afrikaans, Arabic (right to left) and Tamil.
+   The language is guessed in the browser from navigator.languages and the time zone (no IP lookup, nothing
+   is sent anywhere to decide it). The visitor can change it in the panel; the choice is kept in localStorage
+   ('iva-lang'). If the device has no voice for the language, the text stays in it and the robot speaks English.
+   Every line is in the STR dictionary below.
+
    Add to a page:  <script src="/assets/js/config.js"></script>  <script src="/assets/js/voice-agent.js" defer></script>  */
 (function () {
   if (window.__inraaVA) return;
@@ -18,6 +24,789 @@
   var CAREERS_URL = '/careers/';
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var TTS = 'speechSynthesis' in window;
+
+  // ------------------------------------------------------------------ every scripted line, by language
+  // Written by hand: no machine translation at runtime and no API keys. {name}, {mail}, {email}, {url},
+  // {title}, {time}, {tz} and {x} are filled in when the line is said. A key missing in a language falls back to English.
+  var STR = {
+    en: {
+      fab: 'Talk to Inraa’s voice assistant', tipTitle: 'Hi! Need help?', tipText: 'Tap me and just talk, I’ll answer your questions.', dismiss: 'Dismiss',
+      dialog: 'Inraa voice assistant', title: 'Inraa Assistant', subTalk: 'Talk or type', subType: 'Type your answers',
+      mute: 'Mute voice', unmute: 'Unmute voice', close: 'Close', mic: 'Speak', answer: 'Your answer', phTalk: 'Speak, or type here…', phType: 'Type here…', send: 'Send', lang: 'Language',
+      micBlocked: 'Microphone is blocked, so please type your answers.', listening: 'Listening… speak now',
+      noVoice: '', emailSpoken: 'hello at inraa solution dot com',
+      greet: 'Hi, I’m the Inraa Assistant. 👋\nI can tell you about our products, help you start a project, or tell you about jobs at Inraa.\n\nFirst, what’s your name?',
+      niceMeet: 'Nice to meet you, {name}. Where are you connecting from? (City and country)',
+      whatBrings: 'Thanks! What brings you to Inraa today?',
+      intJob: 'Looking for a job or internship', intBuild: 'I want an app or software built', intExplore: 'Just exploring your products',
+      intentRetry: 'Sorry, I didn’t catch that. Are you looking for a job, do you want something built, or are you exploring our products?',
+      relocNo: 'Thanks for being upfront. The role is in our Coimbatore office, five days a week, so do keep that in mind.', relocYes: 'Great.',
+      bestAt: 'What are you best at?',
+      sk1: 'App development (mobile or web apps)', sk2: 'Front-end / UI', sk3: 'Backend / databases', sk4: 'Data or AI', sk5: 'Testing / QA', sk6: 'Design', sk7: 'Something else',
+      builtApp: 'That’s exactly what we’re looking for. Tell me briefly about an app you’ve built: what it does and what you used to build it.',
+      builtOther: 'Thanks. Right now we’re specifically looking for people who are good at application development. Have you built any apps, even small or college projects? Tell me briefly.',
+      askEmailJob: 'Thanks for sharing. What’s your email address, so our team can reply to you?',
+      emailRetry: 'I couldn’t quite get that email. Could you type it in the box below?',
+      hiring: 'Here’s what we’re hiring for right now:', readMore: 'You can read the full details on our <a href="{url}">careers page</a>.',
+      hiringSpoken: 'Right now we’re hiring for {title}.',
+      noOpenings: 'There are no open positions listed right now, but we’re always happy to meet good developers.',
+      relocAsk: 'The role is in person at our Coimbatore office, five days a week. Are you willing to move to Coimbatore and work from the office?',
+      rlYes: 'Yes, I can', rlHere: 'I’m already in Coimbatore', rlNo: 'No', yesWord: 'Yes', noWord: 'No',
+      clientGreat: 'Great, we’d love to help. Which of these fits best?',
+      ckWeb: 'Convert my website into an app', ckIdea: 'I have an app idea', ckExplore: 'Explore your products', kindRetry: 'Which of these fits best?',
+      askUrl: 'Got it. What’s your website address?',
+      askIdea: 'Exciting! Describe your idea in a sentence or two: what should the app do, and who will use it?',
+      askReq: 'Thanks. What should the app do? Tell me the must-have features, for example online orders, payments, bookings or notifications.',
+      platformWho: 'Who should it run on?', platformWhich: 'Which platforms do you need?',
+      plBoth: 'Android and iPhone', plAndroid: 'Android only', plIos: 'iPhone only', plWeb: 'Web', plUnsure: 'Not sure yet',
+      whenAsk: 'When would you like it to go live?', wh1: 'Within 1 month', wh2: '1–3 months', wh3: '3–6 months', wh4: 'No fixed date',
+      offerIntro: 'Here’s what we offer. Each one is run by us and judged on the result it delivers for your business:',
+      tapMore: 'Tap any of them to learn more.', offerSpoken: 'Here’s what we offer:',
+      offerAsk: 'We also build custom apps and software.\n\nWould you like our team to contact you for a demo or a chat?',
+      wcYes: 'Yes, please contact me', wcNo: 'No, just browsing',
+      interestAsk: 'Which product interests you most, or what would you like to talk about?', custom: 'Something custom', interestedIn: 'Interested in: {x}',
+      noThanks: 'No problem. You can browse everything on this site, or write to us any time at {mail}. Have a great day, {name}!',
+      startOver: 'Start over',
+      howContact: 'Thanks, {name}. How would you like us to contact you?', mEmail: 'Email', mPhone: 'Phone call',
+      callTimeAsk: 'What’s a good time to call you? (Your local time)', tm1: 'Morning (9–12)', tm2: 'Afternoon (12–4)', tm3: 'Evening (4–7)', tm4: 'Any time',
+      phoneAsk: 'What’s your phone number, with country code?',
+      phoneRetry: 'I couldn’t get the full number. Could you type it below, with the country code?',
+      emailAskThanks: 'Thanks. And your email address?', emailAsk: 'And your email address?',
+      phoneOpt: 'Would you like to share a phone number too? Say the number, or say “skip”.', skip: 'Skip',
+      needWeb: 'Convert an existing website into an app', needIdea: 'Build an app from an idea', needExplore: 'Exploring products', needProducts: 'Interested in our products',
+      checkDetails: 'Please check your details',
+      fName: 'Name', fLocJob: 'Current location', fRelocate: 'Willing to work from Coimbatore, 5 days a week', fSkill: 'Best at', fProjects: 'Apps you’ve built', fEmail: 'Email',
+      fLoc: 'Country / city', fNeed: 'What you need', fWebsite: 'Website (if any)', fReq: 'Requirement', fPlatform: 'Platforms', fTimeline: 'Timeline', fMode: 'Contact me by',
+      fCallTime: 'Best time to call ({tz})', localTime: 'your local time', fPhone: 'Phone (with country code)', optPhone: 'Phone',
+      sendJob: 'Send my details', sendClient: 'Send to Inraa',
+      formNote: 'Your details go only to Inraa’s team at {email}, so we can reply to you.',
+      formMsgJob: 'Almost done. Please check your details below and fix anything I misheard, then tap Send.',
+      formMsgClient: 'Here’s a summary of your request. Please check it, fix anything I misheard, and tap Send.',
+      errName: 'Please add your name.', errEmail: 'Please check your email address.', errPhone: 'Please add a phone number so we can call you.',
+      sending: 'Sending…', tryAgain: 'Try again', sendFail: 'Sorry, that didn’t send. Please try again, or email us at {mail}.',
+      thanksJobApp: 'Thank you, {name}! Your details are with our team.\n\nYour next step: email your portfolio and resume to {mail}, with links to the apps you’ve built.',
+      thanksJob: 'Thank you, {name}! Your details are with our team.\n\nPlease email your portfolio and resume to {mail}. Include any apps you’ve built; that’s what we look at first.',
+      goodLuck: 'Good luck!',
+      thanksClient: 'Thank you, {name}! Your request is with our team.',
+      willCall: 'We’ll call you, usually within one working day.', willCallAt: 'We’ll call you within one working day, at the time you asked for: {time}.', willEmail: 'We’ll email you within one working day.',
+      book: 'To book a call, email {mail} with a time that suits you. We take early-morning calls (India time), so Australia, New Zealand and the Gulf are easy to fit.',
+      p_plotskart: 'Plot and flat sales for real-estate developers', p_mandapkart: 'Online bookings for mahals and wedding venues', p_fitcheq: 'Diet, workouts and progress for gyms',
+      p_smartcad: 'Parking drawings to PTV Vissim models', p_23d: 'Drawings to 3D in the browser for builders, plot promoters and interior designers',
+    },
+    nb: {
+      fab: 'Snakk med Inraas taleassistent', tipTitle: 'Hei! Trenger du hjelp?', tipText: 'Trykk på meg og bare snakk, så svarer jeg på spørsmålene dine.', dismiss: 'Lukk',
+      dialog: 'Inraas taleassistent', title: 'Inraa-assistenten', subTalk: 'Snakk eller skriv', subType: 'Skriv svarene dine',
+      mute: 'Slå av lyd', unmute: 'Slå på lyd', close: 'Lukk', mic: 'Snakk', answer: 'Svaret ditt', phTalk: 'Snakk, eller skriv her…', phType: 'Skriv her…', send: 'Send', lang: 'Språk',
+      micBlocked: 'Mikrofonen er blokkert, så skriv svarene dine.', listening: 'Lytter… snakk nå',
+      noVoice: 'Denne enheten har ingen norsk stemme, så jeg snakker engelsk. Teksten blir stående på norsk.', emailSpoken: 'hello krøllalfa inraasolution punktum com',
+      greet: 'Hei, jeg er Inraa-assistenten. 👋\nJeg kan fortelle om produktene våre, hjelpe deg i gang med et prosjekt eller fortelle om jobber hos Inraa.\n\nFørst: hva heter du?',
+      niceMeet: 'Hyggelig å treffe deg, {name}. Hvor kobler du deg til fra? (By og land)',
+      whatBrings: 'Takk! Hva bringer deg til Inraa i dag?',
+      intJob: 'Jeg ser etter jobb eller praksisplass', intBuild: 'Jeg vil få laget en app eller programvare', intExplore: 'Jeg vil bare se på produktene',
+      intentRetry: 'Beklager, det fikk jeg ikke med meg. Ser du etter jobb, vil du få laget noe, eller vil du se på produktene våre?',
+      relocNo: 'Takk for at du er ærlig. Stillingen er på kontoret vårt i Coimbatore, fem dager i uka, så ha det i bakhodet.', relocYes: 'Flott.',
+      bestAt: 'Hva er du best på?',
+      sk1: 'Apputvikling (mobil- eller webapper)', sk2: 'Frontend / UI', sk3: 'Backend / databaser', sk4: 'Data eller KI', sk5: 'Testing / QA', sk6: 'Design', sk7: 'Noe annet',
+      builtApp: 'Det er akkurat det vi ser etter. Fortell kort om en app du har laget: hva den gjør og hva du brukte for å lage den.',
+      builtOther: 'Takk. Akkurat nå ser vi spesielt etter folk som er gode på applikasjonsutvikling. Har du laget noen apper, også små apper eller studieprosjekter? Fortell kort.',
+      askEmailJob: 'Takk for at du delte. Hva er e-postadressen din, så teamet vårt kan svare deg?',
+      emailRetry: 'Jeg fikk ikke helt med meg e-postadressen. Kan du skrive den i feltet nedenfor?',
+      hiring: 'Dette ansetter vi til akkurat nå:', readMore: 'Du finner alle detaljene på <a href="{url}">karrieresiden</a> vår.',
+      hiringSpoken: 'Akkurat nå ansetter vi til {title}.',
+      noOpenings: 'Vi har ingen ledige stillinger ute akkurat nå, men vi møter alltid gjerne dyktige utviklere.',
+      relocAsk: 'Stillingen er på kontoret vårt i Coimbatore, fem dager i uka. Er du villig til å flytte til Coimbatore og jobbe fra kontoret?',
+      rlYes: 'Ja, det kan jeg', rlHere: 'Jeg er allerede i Coimbatore', rlNo: 'Nei', yesWord: 'Ja', noWord: 'Nei',
+      clientGreat: 'Flott, vi hjelper gjerne. Hva av dette passer best?',
+      ckWeb: 'Gjøre nettsiden min om til en app', ckIdea: 'Jeg har en app-idé', ckExplore: 'Se på produktene deres', kindRetry: 'Hva av dette passer best?',
+      askUrl: 'Skjønner. Hva er adressen til nettsiden din?',
+      askIdea: 'Spennende! Beskriv ideen med en setning eller to: hva skal appen gjøre, og hvem skal bruke den?',
+      askReq: 'Takk. Hva skal appen gjøre? Fortell meg hvilke funksjoner som må være med, for eksempel nettbestilling, betaling, booking eller varsler.',
+      platformWho: 'Hva skal den kjøre på?', platformWhich: 'Hvilke plattformer trenger du?',
+      plBoth: 'Android og iPhone', plAndroid: 'Bare Android', plIos: 'Bare iPhone', plWeb: 'Web', plUnsure: 'Vet ikke ennå',
+      whenAsk: 'Når ønsker du at den skal lanseres?', wh1: 'Innen 1 måned', wh2: '1–3 måneder', wh3: '3–6 måneder', wh4: 'Ingen fast dato',
+      offerIntro: 'Dette tilbyr vi. Hvert produkt drives av oss og måles på resultatene det gir bedriften din:',
+      tapMore: 'Trykk på et av dem for å lese mer.', offerSpoken: 'Dette tilbyr vi:',
+      offerAsk: 'Vi lager også skreddersydde apper og programvare.\n\nVil du at teamet vårt tar kontakt for en demo eller en prat?',
+      wcYes: 'Ja, ta kontakt med meg', wcNo: 'Nei, jeg bare ser meg rundt',
+      interestAsk: 'Hvilket produkt er du mest interessert i, eller hva vil du snakke om?', custom: 'Noe skreddersydd', interestedIn: 'Interessert i: {x}',
+      noThanks: 'Helt i orden. Du kan se alt på denne siden, eller skrive til oss når som helst på {mail}. Ha en fin dag, {name}!',
+      startOver: 'Start på nytt',
+      howContact: 'Takk, {name}. Hvordan vil du at vi skal kontakte deg?', mEmail: 'E-post', mPhone: 'Telefonsamtale',
+      callTimeAsk: 'Når passer det å ringe deg? (Din lokale tid)', tm1: 'Formiddag (9–12)', tm2: 'Ettermiddag (12–16)', tm3: 'Kveld (16–19)', tm4: 'Når som helst',
+      phoneAsk: 'Hva er telefonnummeret ditt, med landskode?',
+      phoneRetry: 'Jeg fikk ikke med meg hele nummeret. Kan du skrive det nedenfor, med landskode?',
+      emailAskThanks: 'Takk. Og e-postadressen din?', emailAsk: 'Og e-postadressen din?',
+      phoneOpt: 'Vil du oppgi et telefonnummer også? Si nummeret, eller si «hopp over».', skip: 'Hopp over',
+      needWeb: 'Gjøre en eksisterende nettside om til en app', needIdea: 'Lage en app fra en idé', needExplore: 'Ser på produkter', needProducts: 'Interessert i produktene våre',
+      checkDetails: 'Sjekk opplysningene dine',
+      fName: 'Navn', fLocJob: 'Nåværende bosted', fRelocate: 'Villig til å jobbe fra Coimbatore, 5 dager i uka', fSkill: 'Best på', fProjects: 'Apper du har laget', fEmail: 'E-post',
+      fLoc: 'Land / by', fNeed: 'Hva du trenger', fWebsite: 'Nettside (hvis du har)', fReq: 'Behov', fPlatform: 'Plattformer', fTimeline: 'Tidsplan', fMode: 'Kontakt meg via',
+      fCallTime: 'Beste tid å ringe ({tz})', localTime: 'din lokale tid', fPhone: 'Telefon (med landskode)', optPhone: 'Telefon',
+      sendJob: 'Send opplysningene mine', sendClient: 'Send til Inraa',
+      formNote: 'Opplysningene dine går bare til Inraas team på {email}, slik at vi kan svare deg.',
+      formMsgJob: 'Nesten ferdig. Sjekk opplysningene nedenfor, rett opp noe jeg kan ha hørt feil, og trykk Send.',
+      formMsgClient: 'Her er et sammendrag av forespørselen din. Sjekk den, rett opp noe jeg kan ha hørt feil, og trykk Send.',
+      errName: 'Skriv inn navnet ditt.', errEmail: 'Sjekk e-postadressen din.', errPhone: 'Legg inn et telefonnummer så vi kan ringe deg.',
+      sending: 'Sender…', tryAgain: 'Prøv igjen', sendFail: 'Beklager, det ble ikke sendt. Prøv igjen, eller send oss en e-post på {mail}.',
+      thanksJobApp: 'Takk, {name}! Teamet vårt har fått opplysningene dine.\n\nNeste steg: send porteføljen og CV-en din til {mail}, med lenker til appene du har laget.',
+      thanksJob: 'Takk, {name}! Teamet vårt har fått opplysningene dine.\n\nSend porteføljen og CV-en din til {mail}. Ta med apper du har laget; det er det vi ser på først.',
+      goodLuck: 'Lykke til!',
+      thanksClient: 'Takk, {name}! Teamet vårt har fått forespørselen din.',
+      willCall: 'Vi ringer deg, vanligvis innen én arbeidsdag.', willCallAt: 'Vi ringer deg innen én arbeidsdag, på tidspunktet du ba om: {time}.', willEmail: 'Vi sender deg en e-post innen én arbeidsdag.',
+      book: 'For å avtale en samtale, send en e-post til {mail} med et tidspunkt som passer deg. Vi tar samtaler tidlig om morgenen (indisk tid), så Australia, New Zealand og Gulfstatene er enkle å få til.',
+      p_plotskart: 'Salg av tomter og leiligheter for eiendomsutviklere', p_mandapkart: 'Nettbooking for festsaler og bryllupslokaler', p_fitcheq: 'Kosthold, trening og fremgang for treningssentre',
+      p_smartcad: 'Parkeringstegninger til PTV Vissim-modeller', p_23d: 'Tegninger til 3D i nettleseren for utbyggere, tomteselgere og interiørarkitekter',
+    },
+    sv: {
+      fab: 'Prata med Inraas röstassistent', tipTitle: 'Hej! Behöver du hjälp?', tipText: 'Tryck på mig och prata bara, så svarar jag på dina frågor.', dismiss: 'Stäng',
+      dialog: 'Inraas röstassistent', title: 'Inraa-assistenten', subTalk: 'Prata eller skriv', subType: 'Skriv dina svar',
+      mute: 'Stäng av ljud', unmute: 'Slå på ljud', close: 'Stäng', mic: 'Prata', answer: 'Ditt svar', phTalk: 'Prata, eller skriv här…', phType: 'Skriv här…', send: 'Skicka', lang: 'Språk',
+      micBlocked: 'Mikrofonen är blockerad, så skriv gärna dina svar.', listening: 'Lyssnar… prata nu',
+      noVoice: 'Den här enheten har ingen svensk röst, så jag pratar engelska. Texten står kvar på svenska.', emailSpoken: 'hello snabel-a inraasolution punkt com',
+      greet: 'Hej, jag är Inraa-assistenten. 👋\nJag kan berätta om våra produkter, hjälpa dig att starta ett projekt eller berätta om jobb på Inraa.\n\nFörst, vad heter du?',
+      niceMeet: 'Trevligt att träffas, {name}. Var ansluter du ifrån? (Stad och land)',
+      whatBrings: 'Tack! Vad för dig till Inraa i dag?',
+      intJob: 'Jag söker jobb eller praktik', intBuild: 'Jag vill få en app eller programvara byggd', intExplore: 'Jag vill bara titta på era produkter',
+      intentRetry: 'Förlåt, det uppfattade jag inte. Söker du jobb, vill du få något byggt, eller tittar du på våra produkter?',
+      relocNo: 'Tack för att du är ärlig. Tjänsten är på vårt kontor i Coimbatore, fem dagar i veckan, så ha det i åtanke.', relocYes: 'Toppen.',
+      bestAt: 'Vad är du bäst på?',
+      sk1: 'Apputveckling (mobil- eller webbappar)', sk2: 'Frontend / UI', sk3: 'Backend / databaser', sk4: 'Data eller AI', sk5: 'Testning / QA', sk6: 'Design', sk7: 'Något annat',
+      builtApp: 'Det är precis det vi letar efter. Berätta kort om en app du har byggt: vad den gör och vad du använde för att bygga den.',
+      builtOther: 'Tack. Just nu letar vi särskilt efter personer som är duktiga på applikationsutveckling. Har du byggt några appar, även små appar eller skolprojekt? Berätta kort.',
+      askEmailJob: 'Tack för att du berättade. Vilken är din e-postadress, så att vårt team kan svara dig?',
+      emailRetry: 'Jag uppfattade inte riktigt e-postadressen. Kan du skriva den i rutan nedan?',
+      hiring: 'Det här rekryterar vi till just nu:', readMore: 'Du hittar alla detaljer på vår <a href="{url}">karriärsida</a>.',
+      hiringSpoken: 'Just nu rekryterar vi till {title}.',
+      noOpenings: 'Vi har inga lediga tjänster ute just nu, men vi träffar alltid gärna duktiga utvecklare.',
+      relocAsk: 'Tjänsten är på plats på vårt kontor i Coimbatore, fem dagar i veckan. Är du beredd att flytta till Coimbatore och arbeta från kontoret?',
+      rlYes: 'Ja, det kan jag', rlHere: 'Jag bor redan i Coimbatore', rlNo: 'Nej', yesWord: 'Ja', noWord: 'Nej',
+      clientGreat: 'Toppen, vi hjälper gärna till. Vilket av de här passar bäst?',
+      ckWeb: 'Göra om min webbplats till en app', ckIdea: 'Jag har en appidé', ckExplore: 'Titta på era produkter', kindRetry: 'Vilket av de här passar bäst?',
+      askUrl: 'Uppfattat. Vilken adress har din webbplats?',
+      askIdea: 'Spännande! Beskriv din idé med en eller två meningar: vad ska appen göra, och vem ska använda den?',
+      askReq: 'Tack. Vad ska appen göra? Berätta vilka funktioner som är ett måste, till exempel onlinebeställningar, betalningar, bokningar eller notiser.',
+      platformWho: 'Vad ska den fungera på?', platformWhich: 'Vilka plattformar behöver du?',
+      plBoth: 'Android och iPhone', plAndroid: 'Bara Android', plIos: 'Bara iPhone', plWeb: 'Webb', plUnsure: 'Vet inte än',
+      whenAsk: 'När vill du att den ska lanseras?', wh1: 'Inom 1 månad', wh2: '1–3 månader', wh3: '3–6 månader', wh4: 'Inget fast datum',
+      offerIntro: 'Det här erbjuder vi. Varje produkt drivs av oss och bedöms efter resultatet den ger ditt företag:',
+      tapMore: 'Tryck på någon av dem för att läsa mer.', offerSpoken: 'Det här erbjuder vi:',
+      offerAsk: 'Vi bygger också skräddarsydda appar och programvara.\n\nVill du att vårt team kontaktar dig för en demo eller ett samtal?',
+      wcYes: 'Ja, kontakta mig', wcNo: 'Nej, jag tittar bara',
+      interestAsk: 'Vilken produkt är du mest intresserad av, eller vad vill du prata om?', custom: 'Något skräddarsytt', interestedIn: 'Intresserad av: {x}',
+      noThanks: 'Inga problem. Du kan titta på allt på den här webbplatsen, eller skriva till oss när som helst på {mail}. Ha en fin dag, {name}!',
+      startOver: 'Börja om',
+      howContact: 'Tack, {name}. Hur vill du att vi kontaktar dig?', mEmail: 'E-post', mPhone: 'Telefonsamtal',
+      callTimeAsk: 'När passar det att vi ringer dig? (Din lokala tid)', tm1: 'Förmiddag (9–12)', tm2: 'Eftermiddag (12–16)', tm3: 'Kväll (16–19)', tm4: 'När som helst',
+      phoneAsk: 'Vilket är ditt telefonnummer, med landsnummer?',
+      phoneRetry: 'Jag fick inte med hela numret. Kan du skriva det nedan, med landsnummer?',
+      emailAskThanks: 'Tack. Och din e-postadress?', emailAsk: 'Och din e-postadress?',
+      phoneOpt: 'Vill du lämna ett telefonnummer också? Säg numret, eller säg ”hoppa över”.', skip: 'Hoppa över',
+      needWeb: 'Göra om en befintlig webbplats till en app', needIdea: 'Bygga en app utifrån en idé', needExplore: 'Tittar på produkter', needProducts: 'Intresserad av våra produkter',
+      checkDetails: 'Kontrollera dina uppgifter',
+      fName: 'Namn', fLocJob: 'Nuvarande ort', fRelocate: 'Beredd att arbeta från Coimbatore, 5 dagar i veckan', fSkill: 'Bäst på', fProjects: 'Appar du har byggt', fEmail: 'E-post',
+      fLoc: 'Land / stad', fNeed: 'Vad du behöver', fWebsite: 'Webbplats (om du har en)', fReq: 'Behov', fPlatform: 'Plattformar', fTimeline: 'Tidsplan', fMode: 'Kontakta mig via',
+      fCallTime: 'Bästa tid att ringa ({tz})', localTime: 'din lokala tid', fPhone: 'Telefon (med landsnummer)', optPhone: 'Telefon',
+      sendJob: 'Skicka mina uppgifter', sendClient: 'Skicka till Inraa',
+      formNote: 'Dina uppgifter går bara till Inraas team på {email}, så att vi kan svara dig.',
+      formMsgJob: 'Nästan klart. Kontrollera dina uppgifter nedan, rätta det jag kan ha hört fel och tryck på Skicka.',
+      formMsgClient: 'Här är en sammanfattning av din förfrågan. Kontrollera den, rätta det jag kan ha hört fel och tryck på Skicka.',
+      errName: 'Fyll i ditt namn.', errEmail: 'Kontrollera din e-postadress.', errPhone: 'Fyll i ett telefonnummer så att vi kan ringa dig.',
+      sending: 'Skickar…', tryAgain: 'Försök igen', sendFail: 'Tyvärr skickades det inte. Försök igen, eller mejla oss på {mail}.',
+      thanksJobApp: 'Tack, {name}! Vårt team har fått dina uppgifter.\n\nNästa steg: mejla din portfolio och ditt CV till {mail}, med länkar till apparna du har byggt.',
+      thanksJob: 'Tack, {name}! Vårt team har fått dina uppgifter.\n\nMejla din portfolio och ditt CV till {mail}. Ta med appar du har byggt; det är det vi tittar på först.',
+      goodLuck: 'Lycka till!',
+      thanksClient: 'Tack, {name}! Vårt team har fått din förfrågan.',
+      willCall: 'Vi ringer dig, oftast inom en arbetsdag.', willCallAt: 'Vi ringer dig inom en arbetsdag, vid den tid du bad om: {time}.', willEmail: 'Vi mejlar dig inom en arbetsdag.',
+      book: 'Mejla {mail} med en tid som passar dig för att boka ett samtal. Vi tar samtal tidigt på morgonen (indisk tid), så Australien, Nya Zeeland och Gulfstaterna är lätta att passa in.',
+      p_plotskart: 'Försäljning av tomter och lägenheter för fastighetsutvecklare', p_mandapkart: 'Onlinebokning för festlokaler och bröllopslokaler', p_fitcheq: 'Kost, träning och framsteg för gym',
+      p_smartcad: 'Parkeringsritningar till PTV Vissim-modeller', p_23d: 'Ritningar till 3D i webbläsaren för byggföretag, tomtsäljare och inredningsarkitekter',
+    },
+    da: {
+      fab: 'Tal med Inraas stemmeassistent', tipTitle: 'Hej! Brug for hjælp?', tipText: 'Tryk på mig og tal bare, så svarer jeg på dine spørgsmål.', dismiss: 'Luk',
+      dialog: 'Inraas stemmeassistent', title: 'Inraa-assistenten', subTalk: 'Tal eller skriv', subType: 'Skriv dine svar',
+      mute: 'Slå lyd fra', unmute: 'Slå lyd til', close: 'Luk', mic: 'Tal', answer: 'Dit svar', phTalk: 'Tal, eller skriv her…', phType: 'Skriv her…', send: 'Send', lang: 'Sprog',
+      micBlocked: 'Mikrofonen er blokeret, så skriv venligst dine svar.', listening: 'Lytter… tal nu',
+      noVoice: 'Denne enhed har ingen dansk stemme, så jeg taler engelsk. Teksten forbliver på dansk.', emailSpoken: 'hello snabel-a inraasolution punktum com',
+      greet: 'Hej, jeg er Inraa-assistenten. 👋\nJeg kan fortælle om vores produkter, hjælpe dig i gang med et projekt eller fortælle om job hos Inraa.\n\nFørst: hvad hedder du?',
+      niceMeet: 'Rart at møde dig, {name}. Hvor forbinder du fra? (By og land)',
+      whatBrings: 'Tak! Hvad bringer dig til Inraa i dag?',
+      intJob: 'Jeg søger job eller praktik', intBuild: 'Jeg vil have bygget en app eller software', intExplore: 'Jeg kigger bare på jeres produkter',
+      intentRetry: 'Undskyld, det fangede jeg ikke. Søger du job, vil du have bygget noget, eller kigger du på vores produkter?',
+      relocNo: 'Tak, fordi du er ærlig. Stillingen er på vores kontor i Coimbatore, fem dage om ugen, så husk det.', relocYes: 'Super.',
+      bestAt: 'Hvad er du bedst til?',
+      sk1: 'Appudvikling (mobil- eller webapps)', sk2: 'Frontend / UI', sk3: 'Backend / databaser', sk4: 'Data eller AI', sk5: 'Test / QA', sk6: 'Design', sk7: 'Noget andet',
+      builtApp: 'Det er præcis det, vi leder efter. Fortæl kort om en app, du har bygget: hvad den gør, og hvad du brugte til at bygge den.',
+      builtOther: 'Tak. Lige nu leder vi især efter folk, der er dygtige til applikationsudvikling. Har du bygget nogen apps, også små apps eller studieprojekter? Fortæl kort.',
+      askEmailJob: 'Tak, fordi du delte det. Hvad er din e-mailadresse, så vores team kan svare dig?',
+      emailRetry: 'Jeg fangede ikke helt e-mailadressen. Kan du skrive den i feltet nedenfor?',
+      hiring: 'Det her ansætter vi til lige nu:', readMore: 'Du kan læse alle detaljer på vores <a href="{url}">karriereside</a>.',
+      hiringSpoken: 'Lige nu ansætter vi til {title}.',
+      noOpenings: 'Der er ingen ledige stillinger slået op lige nu, men vi møder altid gerne dygtige udviklere.',
+      relocAsk: 'Stillingen er med fremmøde på vores kontor i Coimbatore, fem dage om ugen. Er du villig til at flytte til Coimbatore og arbejde fra kontoret?',
+      rlYes: 'Ja, det kan jeg', rlHere: 'Jeg bor allerede i Coimbatore', rlNo: 'Nej', yesWord: 'Ja', noWord: 'Nej',
+      clientGreat: 'Super, vi hjælper gerne. Hvilken af disse passer bedst?',
+      ckWeb: 'Lave min hjemmeside om til en app', ckIdea: 'Jeg har en app-idé', ckExplore: 'Se jeres produkter', kindRetry: 'Hvilken af disse passer bedst?',
+      askUrl: 'Forstået. Hvad er adressen på din hjemmeside?',
+      askIdea: 'Spændende! Beskriv din idé med en sætning eller to: hvad skal appen kunne, og hvem skal bruge den?',
+      askReq: 'Tak. Hvad skal appen kunne? Fortæl mig de funktioner, der skal være med, for eksempel onlinebestilling, betaling, booking eller notifikationer.',
+      platformWho: 'Hvad skal den køre på?', platformWhich: 'Hvilke platforme har du brug for?',
+      plBoth: 'Android og iPhone', plAndroid: 'Kun Android', plIos: 'Kun iPhone', plWeb: 'Web', plUnsure: 'Ved ikke endnu',
+      whenAsk: 'Hvornår skal den gerne gå i luften?', wh1: 'Inden for 1 måned', wh2: '1–3 måneder', wh3: '3–6 måneder', wh4: 'Ingen fast dato',
+      offerIntro: 'Det her tilbyder vi. Hvert produkt drives af os og måles på det resultat, det giver din virksomhed:',
+      tapMore: 'Tryk på et af dem for at læse mere.', offerSpoken: 'Det her tilbyder vi:',
+      offerAsk: 'Vi bygger også skræddersyede apps og software.\n\nVil du have, at vores team kontakter dig for en demo eller en snak?',
+      wcYes: 'Ja, kontakt mig gerne', wcNo: 'Nej, jeg kigger bare',
+      interestAsk: 'Hvilket produkt er du mest interesseret i, eller hvad vil du gerne tale om?', custom: 'Noget skræddersyet', interestedIn: 'Interesseret i: {x}',
+      noThanks: 'Intet problem. Du kan se alt på denne side, eller skrive til os når som helst på {mail}. Hav en god dag, {name}!',
+      startOver: 'Start forfra',
+      howContact: 'Tak, {name}. Hvordan vil du gerne kontaktes?', mEmail: 'E-mail', mPhone: 'Telefonopkald',
+      callTimeAsk: 'Hvornår passer det at ringe til dig? (Din lokale tid)', tm1: 'Formiddag (9–12)', tm2: 'Eftermiddag (12–16)', tm3: 'Aften (16–19)', tm4: 'Når som helst',
+      phoneAsk: 'Hvad er dit telefonnummer, med landekode?',
+      phoneRetry: 'Jeg fik ikke hele nummeret. Kan du skrive det nedenfor, med landekode?',
+      emailAskThanks: 'Tak. Og din e-mailadresse?', emailAsk: 'Og din e-mailadresse?',
+      phoneOpt: 'Vil du også give et telefonnummer? Sig nummeret, eller sig »spring over«.', skip: 'Spring over',
+      needWeb: 'Lave en eksisterende hjemmeside om til en app', needIdea: 'Bygge en app ud fra en idé', needExplore: 'Kigger på produkter', needProducts: 'Interesseret i vores produkter',
+      checkDetails: 'Tjek dine oplysninger',
+      fName: 'Navn', fLocJob: 'Nuværende bopæl', fRelocate: 'Villig til at arbejde fra Coimbatore, 5 dage om ugen', fSkill: 'Bedst til', fProjects: 'Apps, du har bygget', fEmail: 'E-mail',
+      fLoc: 'Land / by', fNeed: 'Hvad du har brug for', fWebsite: 'Hjemmeside (hvis du har en)', fReq: 'Behov', fPlatform: 'Platforme', fTimeline: 'Tidsplan', fMode: 'Kontakt mig via',
+      fCallTime: 'Bedste tidspunkt at ringe ({tz})', localTime: 'din lokale tid', fPhone: 'Telefon (med landekode)', optPhone: 'Telefon',
+      sendJob: 'Send mine oplysninger', sendClient: 'Send til Inraa',
+      formNote: 'Dine oplysninger går kun til Inraas team på {email}, så vi kan svare dig.',
+      formMsgJob: 'Næsten færdig. Tjek dine oplysninger nedenfor, ret det, jeg måske har hørt forkert, og tryk Send.',
+      formMsgClient: 'Her er et resumé af din forespørgsel. Tjek det, ret det, jeg måske har hørt forkert, og tryk Send.',
+      errName: 'Skriv dit navn.', errEmail: 'Tjek din e-mailadresse.', errPhone: 'Skriv et telefonnummer, så vi kan ringe til dig.',
+      sending: 'Sender…', tryAgain: 'Prøv igen', sendFail: 'Beklager, det blev ikke sendt. Prøv igen, eller skriv til os på {mail}.',
+      thanksJobApp: 'Tak, {name}! Vores team har fået dine oplysninger.\n\nNæste skridt: send din portfolio og dit CV til {mail}, med links til de apps, du har bygget.',
+      thanksJob: 'Tak, {name}! Vores team har fået dine oplysninger.\n\nSend din portfolio og dit CV til {mail}. Tag de apps med, du har bygget; det er det, vi kigger på først.',
+      goodLuck: 'Held og lykke!',
+      thanksClient: 'Tak, {name}! Vores team har fået din forespørgsel.',
+      willCall: 'Vi ringer til dig, normalt inden for én arbejdsdag.', willCallAt: 'Vi ringer til dig inden for én arbejdsdag, på det tidspunkt, du bad om: {time}.', willEmail: 'Vi skriver til dig inden for én arbejdsdag.',
+      book: 'Book et opkald ved at skrive til {mail} med et tidspunkt, der passer dig. Vi tager opkald tidligt om morgenen (indisk tid), så Australien, New Zealand og Golfstaterne er nemme at passe ind.',
+      p_plotskart: 'Salg af grunde og lejligheder for ejendomsudviklere', p_mandapkart: 'Onlinebooking af festsale og bryllupslokaler', p_fitcheq: 'Kost, træning og fremskridt for fitnesscentre',
+      p_smartcad: 'Parkeringstegninger til PTV Vissim-modeller', p_23d: 'Tegninger til 3D i browseren for bygherrer, grundsælgere og indretningsarkitekter',
+    },
+    fi: {
+      fab: 'Puhu Inraan ääniavustajalle', tipTitle: 'Hei! Tarvitsetko apua?', tipText: 'Napauta minua ja puhu, niin vastaan kysymyksiisi.', dismiss: 'Sulje',
+      dialog: 'Inraan ääniavustaja', title: 'Inraa-avustaja', subTalk: 'Puhu tai kirjoita', subType: 'Kirjoita vastauksesi',
+      mute: 'Mykistä ääni', unmute: 'Ota ääni käyttöön', close: 'Sulje', mic: 'Puhu', answer: 'Vastauksesi', phTalk: 'Puhu tai kirjoita tähän…', phType: 'Kirjoita tähän…', send: 'Lähetä', lang: 'Kieli',
+      micBlocked: 'Mikrofoni on estetty, joten kirjoita vastauksesi.', listening: 'Kuuntelen… puhu nyt',
+      noVoice: 'Tässä laitteessa ei ole suomenkielistä ääntä, joten puhun englantia. Teksti pysyy suomeksi.', emailSpoken: 'hello ät inraasolution piste com',
+      greet: 'Hei, olen Inraa-avustaja. 👋\nVoin kertoa tuotteistamme, auttaa sinua aloittamaan projektin tai kertoa työpaikoista Inraalla.\n\nEnsin: mikä sinun nimesi on?',
+      niceMeet: 'Hauska tutustua, {name}. Mistä olet yhteydessä? (Kaupunki ja maa)',
+      whatBrings: 'Kiitos! Mitä asiaa sinulla on Inraalle tänään?',
+      intJob: 'Etsin työ- tai harjoittelupaikkaa', intBuild: 'Haluan teettää sovelluksen tai ohjelmiston', intExplore: 'Tutustun vain tuotteisiinne',
+      intentRetry: 'Anteeksi, en saanut selvää. Etsitkö työtä, haluatko teettää jotain vai tutustutko tuotteisiimme?',
+      relocNo: 'Kiitos rehellisyydestä. Tehtävä on Coimbatoren toimistollamme viitenä päivänä viikossa, joten pidäthän sen mielessä.', relocYes: 'Hienoa.',
+      bestAt: 'Missä olet parhaimmillasi?',
+      sk1: 'Sovelluskehitys (mobiili- tai verkkosovellukset)', sk2: 'Frontend / käyttöliittymät', sk3: 'Backend / tietokannat', sk4: 'Data tai tekoäly', sk5: 'Testaus / QA', sk6: 'Suunnittelu', sk7: 'Jokin muu',
+      builtApp: 'Juuri tällaista haemme. Kerro lyhyesti sovelluksesta, jonka olet tehnyt: mitä se tekee ja millä teit sen.',
+      builtOther: 'Kiitos. Juuri nyt etsimme erityisesti ihmisiä, jotka osaavat sovelluskehitystä. Oletko tehnyt sovelluksia, vaikka pieniä tai opiskeluprojekteja? Kerro lyhyesti.',
+      askEmailJob: 'Kiitos, kun kerroit. Mikä on sähköpostiosoitteesi, jotta tiimimme voi vastata sinulle?',
+      emailRetry: 'En saanut sähköpostiosoitetta aivan selville. Voisitko kirjoittaa sen alla olevaan kenttään?',
+      hiring: 'Tähän rekrytoimme juuri nyt:', readMore: 'Kaikki tiedot löydät <a href="{url}">urasivultamme</a>.',
+      hiringSpoken: 'Juuri nyt rekrytoimme tehtävään {title}.',
+      noOpenings: 'Avoimia paikkoja ei ole juuri nyt, mutta tapaamme aina mielellämme hyviä kehittäjiä.',
+      relocAsk: 'Tehtävä tehdään paikan päällä Coimbatoren toimistollamme viitenä päivänä viikossa. Oletko valmis muuttamaan Coimbatoreen ja työskentelemään toimistolta?',
+      rlYes: 'Kyllä, voin', rlHere: 'Asun jo Coimbatoressa', rlNo: 'En', yesWord: 'Kyllä', noWord: 'Ei',
+      clientGreat: 'Hienoa, autamme mielellämme. Mikä näistä sopii parhaiten?',
+      ckWeb: 'Verkkosivustoni muuttaminen sovellukseksi', ckIdea: 'Minulla on sovellusidea', ckExplore: 'Tutustun tuotteisiinne', kindRetry: 'Mikä näistä sopii parhaiten?',
+      askUrl: 'Selvä. Mikä on verkkosivustosi osoite?',
+      askIdea: 'Jännittävää! Kuvaile ideasi parilla lauseella: mitä sovelluksen pitäisi tehdä ja kuka sitä käyttää?',
+      askReq: 'Kiitos. Mitä sovelluksen pitäisi tehdä? Kerro välttämättömät ominaisuudet, esimerkiksi verkkotilaukset, maksut, varaukset tai ilmoitukset.',
+      platformWho: 'Millä laitteilla sen pitäisi toimia?', platformWhich: 'Mitä alustoja tarvitset?',
+      plBoth: 'Android ja iPhone', plAndroid: 'Vain Android', plIos: 'Vain iPhone', plWeb: 'Verkko', plUnsure: 'En tiedä vielä',
+      whenAsk: 'Milloin haluaisit sen olevan käytössä?', wh1: 'Kuukauden sisällä', wh2: '1–3 kuukautta', wh3: '3–6 kuukautta', wh4: 'Ei kiinteää päivää',
+      offerIntro: 'Tätä tarjoamme. Ylläpidämme jokaista itse, ja niitä arvioidaan sen mukaan, mitä tuloksia ne tuovat yrityksellesi:',
+      tapMore: 'Napauta mitä tahansa lukeaksesi lisää.', offerSpoken: 'Tätä tarjoamme:',
+      offerAsk: 'Teemme myös räätälöityjä sovelluksia ja ohjelmistoja.\n\nHaluatko, että tiimimme ottaa sinuun yhteyttä esittelyä tai keskustelua varten?',
+      wcYes: 'Kyllä, ottakaa yhteyttä', wcNo: 'Ei, katselen vain',
+      interestAsk: 'Mikä tuote kiinnostaa sinua eniten, tai mistä haluaisit keskustella?', custom: 'Jotain räätälöityä', interestedIn: 'Kiinnostuksen kohde: {x}',
+      noThanks: 'Ei hätää. Voit selata kaikkea tällä sivustolla tai kirjoittaa meille milloin tahansa osoitteeseen {mail}. Mukavaa päivää, {name}!',
+      startOver: 'Aloita alusta',
+      howContact: 'Kiitos, {name}. Miten haluat meidän ottavan yhteyttä?', mEmail: 'Sähköposti', mPhone: 'Puhelu',
+      callTimeAsk: 'Mihin aikaan sinulle voi soittaa? (Paikallista aikaa)', tm1: 'Aamupäivä (9–12)', tm2: 'Iltapäivä (12–16)', tm3: 'Ilta (16–19)', tm4: 'Milloin tahansa',
+      phoneAsk: 'Mikä on puhelinnumerosi maatunnuksen kanssa?',
+      phoneRetry: 'En saanut koko numeroa. Voisitko kirjoittaa sen alle maatunnuksen kanssa?',
+      emailAskThanks: 'Kiitos. Entä sähköpostiosoitteesi?', emailAsk: 'Entä sähköpostiosoitteesi?',
+      phoneOpt: 'Haluatko antaa myös puhelinnumeron? Sano numero tai sano ”ohita”.', skip: 'Ohita',
+      needWeb: 'Olemassa olevan verkkosivuston muuttaminen sovellukseksi', needIdea: 'Sovelluksen rakentaminen ideasta', needExplore: 'Tutustuu tuotteisiin', needProducts: 'Kiinnostunut tuotteistamme',
+      checkDetails: 'Tarkista tietosi',
+      fName: 'Nimi', fLocJob: 'Nykyinen sijainti', fRelocate: 'Valmis työskentelemään Coimbatoressa 5 päivää viikossa', fSkill: 'Paras osaaminen', fProjects: 'Tekemäsi sovellukset', fEmail: 'Sähköposti',
+      fLoc: 'Maa / kaupunki', fNeed: 'Mitä tarvitset', fWebsite: 'Verkkosivusto (jos on)', fReq: 'Tarve', fPlatform: 'Alustat', fTimeline: 'Aikataulu', fMode: 'Yhteydenottotapa',
+      fCallTime: 'Paras aika soittaa ({tz})', localTime: 'paikallista aikaa', fPhone: 'Puhelin (maatunnuksen kanssa)', optPhone: 'Puhelin',
+      sendJob: 'Lähetä tietoni', sendClient: 'Lähetä Inraalle',
+      formNote: 'Tietosi menevät vain Inraan tiimille osoitteeseen {email}, jotta voimme vastata sinulle.',
+      formMsgJob: 'Melkein valmista. Tarkista tietosi alta, korjaa kohdat, jotka kuulin väärin, ja napauta Lähetä.',
+      formMsgClient: 'Tässä on yhteenveto pyynnöstäsi. Tarkista se, korjaa kohdat, jotka kuulin väärin, ja napauta Lähetä.',
+      errName: 'Lisää nimesi.', errEmail: 'Tarkista sähköpostiosoitteesi.', errPhone: 'Lisää puhelinnumero, jotta voimme soittaa sinulle.',
+      sending: 'Lähetetään…', tryAgain: 'Yritä uudelleen', sendFail: 'Valitettavasti lähetys epäonnistui. Yritä uudelleen tai lähetä meille sähköpostia osoitteeseen {mail}.',
+      thanksJobApp: 'Kiitos, {name}! Tietosi ovat tiimillämme.\n\nSeuraava vaihe: lähetä portfoliosi ja CV:si osoitteeseen {mail} ja liitä mukaan linkit tekemiisi sovelluksiin.',
+      thanksJob: 'Kiitos, {name}! Tietosi ovat tiimillämme.\n\nLähetä portfoliosi ja CV:si osoitteeseen {mail}. Liitä mukaan tekemäsi sovellukset; katsomme niitä ensimmäisenä.',
+      goodLuck: 'Onnea matkaan!',
+      thanksClient: 'Kiitos, {name}! Pyyntösi on tiimillämme.',
+      willCall: 'Soitamme sinulle yleensä yhden arkipäivän kuluessa.', willCallAt: 'Soitamme sinulle yhden arkipäivän kuluessa toivomaasi aikaan: {time}.', willEmail: 'Lähetämme sinulle sähköpostia yhden arkipäivän kuluessa.',
+      book: 'Varaa puhelu lähettämällä sähköpostia osoitteeseen {mail} ja kertomalla sinulle sopiva aika. Otamme puheluita varhain aamulla (Intian aikaa), joten Australia, Uusi-Seelanti ja Persianlahden maat on helppo sovittaa mukaan.',
+      p_plotskart: 'Tonttien ja asuntojen myynti kiinteistökehittäjille', p_mandapkart: 'Verkkovaraukset juhla- ja hääpaikoille', p_fitcheq: 'Ruokavalio, treenit ja edistyminen kuntosaleille',
+      p_smartcad: 'Pysäköintipiirustuksista PTV Vissim -malleja', p_23d: 'Piirustuksista 3D-malleja selaimessa rakentajille, tonttien myyjille ja sisustussuunnittelijoille',
+    },
+    pl: {
+      fab: 'Porozmawiaj z asystentem głosowym Inraa', tipTitle: 'Cześć! Potrzebujesz pomocy?', tipText: 'Dotknij mnie i po prostu mów, odpowiem na Twoje pytania.', dismiss: 'Zamknij',
+      dialog: 'Asystent głosowy Inraa', title: 'Asystent Inraa', subTalk: 'Mów lub pisz', subType: 'Wpisz swoje odpowiedzi',
+      mute: 'Wycisz głos', unmute: 'Włącz głos', close: 'Zamknij', mic: 'Mów', answer: 'Twoja odpowiedź', phTalk: 'Mów lub pisz tutaj…', phType: 'Pisz tutaj…', send: 'Wyślij', lang: 'Język',
+      micBlocked: 'Mikrofon jest zablokowany, więc wpisz swoje odpowiedzi.', listening: 'Słucham… mów teraz',
+      noVoice: 'To urządzenie nie ma polskiego głosu, więc będę mówić po angielsku. Tekst pozostanie po polsku.', emailSpoken: 'hello małpa inraasolution kropka com',
+      greet: 'Cześć, jestem asystentem Inraa. 👋\nMogę opowiedzieć o naszych produktach, pomóc Ci rozpocząć projekt albo opowiedzieć o pracy w Inraa.\n\nNa początek: jak masz na imię?',
+      niceMeet: 'Miło Cię poznać, {name}. Skąd się łączysz? (Miasto i kraj)',
+      whatBrings: 'Dzięki! Co Cię dziś sprowadza do Inraa?',
+      intJob: 'Szukam pracy lub stażu', intBuild: 'Chcę zlecić stworzenie aplikacji lub oprogramowania', intExplore: 'Tylko przeglądam Wasze produkty',
+      intentRetry: 'Przepraszam, nie udało mi się tego zrozumieć. Szukasz pracy, chcesz coś zlecić czy przeglądasz nasze produkty?',
+      relocNo: 'Dzięki za szczerość. Stanowisko jest w naszym biurze w Coimbatore, pięć dni w tygodniu, więc miej to na uwadze.', relocYes: 'Świetnie.',
+      bestAt: 'Co robisz najlepiej?',
+      sk1: 'Tworzenie aplikacji (mobilnych lub webowych)', sk2: 'Front-end / UI', sk3: 'Backend / bazy danych', sk4: 'Dane lub AI', sk5: 'Testowanie / QA', sk6: 'Projektowanie', sk7: 'Coś innego',
+      builtApp: 'Właśnie tego szukamy. Opowiedz krótko o swojej aplikacji: co robi i w czym jest zbudowana.',
+      builtOther: 'Dzięki. Obecnie szukamy przede wszystkim osób, które dobrze znają się na tworzeniu aplikacji. Czy masz na koncie jakieś aplikacje, nawet małe albo projekty ze studiów? Opowiedz krótko.',
+      askEmailJob: 'Dzięki, że się tym dzielisz. Jaki jest Twój adres e-mail, żeby nasz zespół mógł Ci odpowiedzieć?',
+      emailRetry: 'Nie udało mi się zrozumieć adresu e-mail. Możesz wpisać go w polu poniżej?',
+      hiring: 'Oto, kogo teraz zatrudniamy:', readMore: 'Wszystkie szczegóły znajdziesz na naszej <a href="{url}">stronie kariery</a>.',
+      hiringSpoken: 'Obecnie rekrutujemy na stanowisko {title}.',
+      noOpenings: 'W tej chwili nie mamy otwartych rekrutacji, ale zawsze chętnie poznajemy dobrych programistów.',
+      relocAsk: 'Praca jest stacjonarna, w naszym biurze w Coimbatore, pięć dni w tygodniu. Czy możesz przeprowadzić się do Coimbatore i pracować z biura?',
+      rlYes: 'Tak, mogę', rlHere: 'Już mieszkam w Coimbatore', rlNo: 'Nie', yesWord: 'Tak', noWord: 'Nie',
+      clientGreat: 'Świetnie, chętnie pomożemy. Co pasuje najlepiej?',
+      ckWeb: 'Zamiana mojej strony w aplikację', ckIdea: 'Mam pomysł na aplikację', ckExplore: 'Chcę poznać Wasze produkty', kindRetry: 'Co z tego pasuje najlepiej?',
+      askUrl: 'Jasne. Jaki jest adres Twojej strony?',
+      askIdea: 'Ekscytujące! Opisz swój pomysł w jednym lub dwóch zdaniach: co ma robić aplikacja i kto będzie z niej korzystać?',
+      askReq: 'Dzięki. Co ma robić aplikacja? Wymień niezbędne funkcje, na przykład zamówienia online, płatności, rezerwacje lub powiadomienia.',
+      platformWho: 'Na czym ma działać?', platformWhich: 'Jakich platform potrzebujesz?',
+      plBoth: 'Android i iPhone', plAndroid: 'Tylko Android', plIos: 'Tylko iPhone', plWeb: 'Web', plUnsure: 'Jeszcze nie wiem',
+      whenAsk: 'Kiedy aplikacja ma wystartować?', wh1: 'W ciągu miesiąca', wh2: '1–3 miesiące', wh3: '3–6 miesięcy', wh4: 'Bez ustalonej daty',
+      offerIntro: 'Oto, co oferujemy. Każdy produkt prowadzimy sami i oceniamy po wynikach, jakie daje Twojej firmie:',
+      tapMore: 'Dotknij dowolnego, aby dowiedzieć się więcej.', offerSpoken: 'Oto, co oferujemy:',
+      offerAsk: 'Tworzymy też aplikacje i oprogramowanie na zamówienie.\n\nCzy nasz zespół ma się z Tobą skontaktować w sprawie prezentacji lub rozmowy?',
+      wcYes: 'Tak, proszę o kontakt', wcNo: 'Nie, tylko przeglądam',
+      interestAsk: 'Który produkt interesuje Cię najbardziej albo o czym chcesz porozmawiać?', custom: 'Coś na zamówienie', interestedIn: 'Zainteresowanie: {x}',
+      noThanks: 'Nie ma sprawy. Możesz przejrzeć wszystko na tej stronie albo napisać do nas w każdej chwili na {mail}. Miłego dnia, {name}!',
+      startOver: 'Zacznij od nowa',
+      howContact: 'Dzięki, {name}. Jak mamy się z Tobą skontaktować?', mEmail: 'E-mail', mPhone: 'Telefon',
+      callTimeAsk: 'Kiedy najlepiej do Ciebie zadzwonić? (Twój czas lokalny)', tm1: 'Rano (9–12)', tm2: 'Po południu (12–16)', tm3: 'Wieczorem (16–19)', tm4: 'O każdej porze',
+      phoneAsk: 'Jaki jest Twój numer telefonu z numerem kierunkowym kraju?',
+      phoneRetry: 'Nie udało mi się zapisać całego numeru. Możesz wpisać go poniżej, z numerem kierunkowym kraju?',
+      emailAskThanks: 'Dzięki. A Twój adres e-mail?', emailAsk: 'A Twój adres e-mail?',
+      phoneOpt: 'Chcesz też podać numer telefonu? Powiedz numer albo powiedz „pomiń”.', skip: 'Pomiń',
+      needWeb: 'Zamiana istniejącej strony w aplikację', needIdea: 'Stworzenie aplikacji z pomysłu', needExplore: 'Przegląda produkty', needProducts: 'Zainteresowanie naszymi produktami',
+      checkDetails: 'Sprawdź swoje dane',
+      fName: 'Imię i nazwisko', fLocJob: 'Obecna lokalizacja', fRelocate: 'Gotowość do pracy w Coimbatore, 5 dni w tygodniu', fSkill: 'Najmocniejsza strona', fProjects: 'Twoje aplikacje', fEmail: 'E-mail',
+      fLoc: 'Kraj / miasto', fNeed: 'Czego potrzebujesz', fWebsite: 'Strona internetowa (jeśli jest)', fReq: 'Wymagania', fPlatform: 'Platformy', fTimeline: 'Harmonogram', fMode: 'Preferowany kontakt',
+      fCallTime: 'Najlepsza pora na telefon ({tz})', localTime: 'Twój czas lokalny', fPhone: 'Telefon (z numerem kierunkowym kraju)', optPhone: 'Telefon',
+      sendJob: 'Wyślij moje dane', sendClient: 'Wyślij do Inraa',
+      formNote: 'Twoje dane trafią wyłącznie do zespołu Inraa na adres {email}, abyśmy mogli Ci odpowiedzieć.',
+      formMsgJob: 'Prawie gotowe. Sprawdź swoje dane poniżej, popraw ewentualne pomyłki i dotknij Wyślij.',
+      formMsgClient: 'Oto podsumowanie Twojego zapytania. Sprawdź je, popraw ewentualne pomyłki i dotknij Wyślij.',
+      errName: 'Podaj swoje imię.', errEmail: 'Sprawdź adres e-mail.', errPhone: 'Podaj numer telefonu, żebyśmy mogli zadzwonić.',
+      sending: 'Wysyłanie…', tryAgain: 'Spróbuj ponownie', sendFail: 'Niestety nie udało się wysłać. Spróbuj ponownie lub napisz do nas na {mail}.',
+      thanksJobApp: 'Dziękuję, {name}! Twoje dane są już u naszego zespołu.\n\nKolejny krok: wyślij portfolio i CV na {mail}, z linkami do swoich aplikacji.',
+      thanksJob: 'Dziękuję, {name}! Twoje dane są już u naszego zespołu.\n\nWyślij portfolio i CV na {mail}. Dołącz swoje aplikacje; na nie patrzymy w pierwszej kolejności.',
+      goodLuck: 'Powodzenia!',
+      thanksClient: 'Dziękuję, {name}! Twoje zapytanie jest już u naszego zespołu.',
+      willCall: 'Zadzwonimy, zwykle w ciągu jednego dnia roboczego.', willCallAt: 'Zadzwonimy w ciągu jednego dnia roboczego, o wybranej porze: {time}.', willEmail: 'Odpiszemy e-mailem w ciągu jednego dnia roboczego.',
+      book: 'Aby umówić rozmowę, napisz na {mail} i podaj dogodny termin. Prowadzimy rozmowy wcześnie rano (czasu indyjskiego), więc łatwo znaleźć termin dla Australii, Nowej Zelandii i krajów Zatoki Perskiej.',
+      p_plotskart: 'Sprzedaż działek i mieszkań dla deweloperów', p_mandapkart: 'Rezerwacje online sal weselnych i bankietowych', p_fitcheq: 'Dieta, treningi i postępy dla siłowni',
+      p_smartcad: 'Rysunki parkingów zamieniane w modele PTV Vissim', p_23d: 'Rysunki w 3D w przeglądarce dla firm budowlanych, sprzedawców działek i projektantów wnętrz',
+    },
+    af: {
+      fab: 'Praat met Inraa se stemassistent', tipTitle: 'Hallo! Het jy hulp nodig?', tipText: 'Tik op my en praat net, ek sal jou vrae beantwoord.', dismiss: 'Maak toe',
+      dialog: 'Inraa se stemassistent', title: 'Inraa-assistent', subTalk: 'Praat of tik', subType: 'Tik jou antwoorde',
+      mute: 'Skakel stem af', unmute: 'Skakel stem aan', close: 'Maak toe', mic: 'Praat', answer: 'Jou antwoord', phTalk: 'Praat, of tik hier…', phType: 'Tik hier…', send: 'Stuur', lang: 'Taal',
+      micBlocked: 'Die mikrofoon is geblokkeer, tik dus asseblief jou antwoorde.', listening: 'Ek luister… praat nou',
+      noVoice: 'Hierdie toestel het geen Afrikaanse stem nie, so ek sal Engels praat. Die teks bly in Afrikaans.', emailSpoken: 'hello at inraasolution punt com',
+      greet: 'Hallo, ek is die Inraa-assistent. 👋\nEk kan jou van ons produkte vertel, jou help om ’n projek te begin, of jou van werk by Inraa vertel.\n\nEerstens, wat is jou naam?',
+      niceMeet: 'Aangename kennis, {name}. Van waar af koppel jy? (Stad en land)',
+      whatBrings: 'Dankie! Wat bring jou vandag na Inraa?',
+      intJob: 'Ek soek werk of ’n internskap', intBuild: 'Ek wil ’n app of sagteware laat bou', intExplore: 'Ek kyk net na julle produkte',
+      intentRetry: 'Jammer, ek het dit nie mooi gehoor nie. Soek jy werk, wil jy iets laat bou, of kyk jy na ons produkte?',
+      relocNo: 'Dankie dat jy eerlik is. Die pos is by ons kantoor in Coimbatore, vyf dae per week, so hou dit asseblief in gedagte.', relocYes: 'Uitstekend.',
+      bestAt: 'Waarmee is jy die beste?',
+      sk1: 'App-ontwikkeling (mobiele of webapps)', sk2: 'Front-end / UI', sk3: 'Backend / databasisse', sk4: 'Data of KI', sk5: 'Toetsing / QA', sk6: 'Ontwerp', sk7: 'Iets anders',
+      builtApp: 'Dis presies waarna ons soek. Vertel my kortliks van ’n app wat jy gebou het: wat dit doen en waarmee jy dit gebou het.',
+      builtOther: 'Dankie. Op die oomblik soek ons spesifiek mense wat goed is met app-ontwikkeling. Het jy al apps gebou, selfs klein apps of universiteitsprojekte? Vertel my kortliks.',
+      askEmailJob: 'Dankie dat jy dit gedeel het. Wat is jou e-posadres, sodat ons span jou kan antwoord?',
+      emailRetry: 'Ek kon nie die e-posadres mooi hoor nie. Kan jy dit in die blokkie hieronder tik?',
+      hiring: 'Hiervoor werf ons tans aan:', readMore: 'Jy kan al die besonderhede op ons <a href="{url}">loopbaanblad</a> lees.',
+      hiringSpoken: 'Op die oomblik werf ons aan vir {title}.',
+      noOpenings: 'Daar is tans geen poste geadverteer nie, maar ons ontmoet altyd graag goeie ontwikkelaars.',
+      relocAsk: 'Die pos is persoonlik by ons kantoor in Coimbatore, vyf dae per week. Is jy bereid om na Coimbatore te trek en van die kantoor af te werk?',
+      rlYes: 'Ja, ek kan', rlHere: 'Ek is reeds in Coimbatore', rlNo: 'Nee', yesWord: 'Ja', noWord: 'Nee',
+      clientGreat: 'Uitstekend, ons help graag. Watter een pas die beste?',
+      ckWeb: 'Omskep my webwerf in ’n app', ckIdea: 'Ek het ’n app-idee', ckExplore: 'Kyk na julle produkte', kindRetry: 'Watter een van hierdie pas die beste?',
+      askUrl: 'Reg so. Wat is jou webwerf se adres?',
+      askIdea: 'Opwindend! Beskryf jou idee in een of twee sinne: wat moet die app doen, en wie gaan dit gebruik?',
+      askReq: 'Dankie. Wat moet die app doen? Noem die funksies wat moet wees, byvoorbeeld aanlynbestellings, betalings, besprekings of kennisgewings.',
+      platformWho: 'Waarop moet dit werk?', platformWhich: 'Watter platforms het jy nodig?',
+      plBoth: 'Android en iPhone', plAndroid: 'Net Android', plIos: 'Net iPhone', plWeb: 'Web', plUnsure: 'Nog nie seker nie',
+      whenAsk: 'Wanneer wil jy hê dit moet regstreeks gaan?', wh1: 'Binne 1 maand', wh2: '1–3 maande', wh3: '3–6 maande', wh4: 'Geen vaste datum',
+      offerIntro: 'Dit is wat ons bied. Ons bestuur elkeen self, en dit word gemeet aan die resultate wat dit vir jou besigheid lewer:',
+      tapMore: 'Tik op enige een om meer te lees.', offerSpoken: 'Dit is wat ons bied:',
+      offerAsk: 'Ons bou ook pasgemaakte apps en sagteware.\n\nWil jy hê ons span moet jou kontak vir ’n demonstrasie of ’n gesprek?',
+      wcYes: 'Ja, kontak my asseblief', wcNo: 'Nee, ek kyk net rond',
+      interestAsk: 'Watter produk interesseer jou die meeste, of waaroor wil jy gesels?', custom: 'Iets pasgemaak', interestedIn: 'Belangstelling: {x}',
+      noThanks: 'Geen probleem nie. Jy kan alles op hierdie webwerf bekyk, of enige tyd aan ons skryf by {mail}. Lekker dag, {name}!',
+      startOver: 'Begin oor',
+      howContact: 'Dankie, {name}. Hoe wil jy hê moet ons jou kontak?', mEmail: 'E-pos', mPhone: 'Oproep',
+      callTimeAsk: 'Wanneer is ’n goeie tyd om jou te bel? (Jou plaaslike tyd)', tm1: 'Oggend (9–12)', tm2: 'Middag (12–16)', tm3: 'Aand (16–19)', tm4: 'Enige tyd',
+      phoneAsk: 'Wat is jou telefoonnommer, met die landkode?',
+      phoneRetry: 'Ek kon nie die hele nommer kry nie. Kan jy dit hieronder tik, met die landkode?',
+      emailAskThanks: 'Dankie. En jou e-posadres?', emailAsk: 'En jou e-posadres?',
+      phoneOpt: 'Wil jy ook ’n telefoonnommer gee? Sê die nommer, of sê “slaan oor”.', skip: 'Slaan oor',
+      needWeb: 'Omskep ’n bestaande webwerf in ’n app', needIdea: 'Bou ’n app uit ’n idee', needExplore: 'Kyk na produkte', needProducts: 'Belangstelling in ons produkte',
+      checkDetails: 'Gaan asseblief jou besonderhede na',
+      fName: 'Naam', fLocJob: 'Huidige ligging', fRelocate: 'Bereid om in Coimbatore te werk, 5 dae per week', fSkill: 'Beste vaardigheid', fProjects: 'Apps wat jy gebou het', fEmail: 'E-pos',
+      fLoc: 'Land / stad', fNeed: 'Wat jy nodig het', fWebsite: 'Webwerf (indien enige)', fReq: 'Vereiste', fPlatform: 'Platforms', fTimeline: 'Tydlyn', fMode: 'Kontak my per',
+      fCallTime: 'Beste tyd om te bel ({tz})', localTime: 'jou plaaslike tyd', fPhone: 'Telefoon (met landkode)', optPhone: 'Telefoon',
+      sendJob: 'Stuur my besonderhede', sendClient: 'Stuur na Inraa',
+      formNote: 'Jou besonderhede gaan net na Inraa se span by {email}, sodat ons jou kan antwoord.',
+      formMsgJob: 'Amper klaar. Gaan jou besonderhede hieronder na, maak reg wat ek dalk verkeerd gehoor het, en tik dan Stuur.',
+      formMsgClient: 'Hier is ’n opsomming van jou versoek. Gaan dit na, maak reg wat ek dalk verkeerd gehoor het, en tik Stuur.',
+      errName: 'Voeg asseblief jou naam by.', errEmail: 'Gaan asseblief jou e-posadres na.', errPhone: 'Voeg asseblief ’n telefoonnommer by sodat ons jou kan bel.',
+      sending: 'Stuur tans…', tryAgain: 'Probeer weer', sendFail: 'Jammer, dit het nie gestuur nie. Probeer weer, of e-pos ons by {mail}.',
+      thanksJobApp: 'Dankie, {name}! Ons span het jou besonderhede.\n\nJou volgende stap: e-pos jou portefeulje en CV na {mail}, met skakels na die apps wat jy gebou het.',
+      thanksJob: 'Dankie, {name}! Ons span het jou besonderhede.\n\nE-pos asseblief jou portefeulje en CV na {mail}. Sluit enige apps in wat jy gebou het; daarna kyk ons eerste.',
+      goodLuck: 'Sterkte!',
+      thanksClient: 'Dankie, {name}! Ons span het jou versoek.',
+      willCall: 'Ons sal jou bel, gewoonlik binne een werksdag.', willCallAt: 'Ons sal jou binne een werksdag bel, op die tyd wat jy gevra het: {time}.', willEmail: 'Ons sal jou binne een werksdag e-pos.',
+      book: 'Om ’n oproep te bespreek, e-pos {mail} met ’n tyd wat jou pas. Ons neem vroegoggend-oproepe (Indiese tyd), so Australië, Nieu-Seeland en die Golfstate is maklik om in te pas.',
+      p_plotskart: 'Erf- en woonstelverkope vir eiendomsontwikkelaars', p_mandapkart: 'Aanlynbesprekings vir troulokale en onthaalsale', p_fitcheq: 'Dieet, oefensessies en vordering vir gimnasiums',
+      p_smartcad: 'Parkeertekeninge na PTV Vissim-modelle', p_23d: 'Tekeninge na 3D in die blaaier vir bouers, erfverkopers en binneversierders',
+    },
+    ar: {
+      fab: 'تحدّث مع المساعد الصوتي من إنرا', tipTitle: 'مرحبًا! هل تحتاج إلى مساعدة؟', tipText: 'اضغط عليّ وتحدّث، وسأجيب عن أسئلتك.', dismiss: 'إغلاق',
+      dialog: 'المساعد الصوتي من إنرا', title: 'مساعد إنرا', subTalk: 'تحدّث أو اكتب', subType: 'اكتب إجاباتك',
+      mute: 'كتم الصوت', unmute: 'تشغيل الصوت', close: 'إغلاق', mic: 'تحدّث', answer: 'إجابتك', phTalk: 'تحدّث، أو اكتب هنا…', phType: 'اكتب هنا…', send: 'إرسال', lang: 'اللغة',
+      micBlocked: 'الميكروفون محظور، لذا يرجى كتابة إجاباتك.', listening: 'أستمع إليك… تحدّث الآن',
+      noVoice: 'لا يتوفر صوت عربي على هذا الجهاز، لذا سأتحدث بالإنجليزية. سيبقى النص بالعربية.', emailSpoken: 'هلو آت إنرا سوليوشن دوت كوم',
+      greet: 'مرحبًا، أنا مساعد إنرا. 👋\nيمكنني أن أخبرك عن منتجاتنا، أو أساعدك في بدء مشروع، أو أخبرك عن الوظائف في إنرا.\n\nأولًا، ما اسمك؟',
+      niceMeet: 'سعدت بالتعرف إليك يا {name}. من أين تتصل بنا؟ (المدينة والدولة)',
+      whatBrings: 'شكرًا! ما الذي أتى بك إلى إنرا اليوم؟',
+      intJob: 'أبحث عن وظيفة أو تدريب', intBuild: 'أريد تطوير تطبيق أو برنامج', intExplore: 'أتصفح منتجاتكم فقط',
+      intentRetry: 'عذرًا، لم أفهم ذلك. هل تبحث عن وظيفة، أم تريد تطوير شيء ما، أم تتصفح منتجاتنا؟',
+      relocNo: 'شكرًا على صراحتك. الوظيفة في مكتبنا في كويمباتور، خمسة أيام في الأسبوع، فيرجى أخذ ذلك في الاعتبار.', relocYes: 'رائع.',
+      bestAt: 'ما أكثر ما تجيده؟',
+      sk1: 'تطوير التطبيقات (للجوال أو الويب)', sk2: 'الواجهات الأمامية / UI', sk3: 'الأنظمة الخلفية / قواعد البيانات', sk4: 'البيانات أو الذكاء الاصطناعي', sk5: 'الاختبار / QA', sk6: 'التصميم', sk7: 'شيء آخر',
+      builtApp: 'هذا بالضبط ما نبحث عنه. أخبرني باختصار عن تطبيق بنيته: ماذا يفعل، وما الأدوات التي استخدمتها لبنائه.',
+      builtOther: 'شكرًا. نبحث حاليًا تحديدًا عن أشخاص يجيدون تطوير التطبيقات. هل بنيت أي تطبيقات، حتى لو كانت صغيرة أو مشاريع جامعية؟ أخبرني باختصار.',
+      askEmailJob: 'شكرًا على مشاركتك. ما بريدك الإلكتروني، حتى يتمكن فريقنا من الرد عليك؟',
+      emailRetry: 'لم أتمكن من التقاط البريد الإلكتروني بدقة. هل يمكنك كتابته في المربع أدناه؟',
+      hiring: 'هذه الوظائف المتاحة لدينا الآن:', readMore: 'يمكنك قراءة التفاصيل كاملة في <a href="{url}">صفحة الوظائف</a>.',
+      hiringSpoken: 'نحن نوظّف الآن لوظيفة {title}.',
+      noOpenings: 'لا توجد وظائف معلنة حاليًا، لكن يسعدنا دائمًا التعرف إلى المطورين المتميزين.',
+      relocAsk: 'الوظيفة حضورية في مكتبنا في كويمباتور، خمسة أيام في الأسبوع. هل أنت مستعد للانتقال إلى كويمباتور والعمل من المكتب؟',
+      rlYes: 'نعم، أستطيع', rlHere: 'أنا في كويمباتور بالفعل', rlNo: 'لا', yesWord: 'نعم', noWord: 'لا',
+      clientGreat: 'رائع، يسعدنا أن نساعدك. أيّ مما يلي يناسبك أكثر؟',
+      ckWeb: 'تحويل موقعي الإلكتروني إلى تطبيق', ckIdea: 'لديّ فكرة تطبيق', ckExplore: 'استكشاف منتجاتكم', kindRetry: 'أيّ مما يلي يناسبك أكثر؟',
+      askUrl: 'فهمت. ما عنوان موقعك الإلكتروني؟',
+      askIdea: 'رائع! صف فكرتك في جملة أو جملتين: ماذا يجب أن يفعل التطبيق، ومن سيستخدمه؟',
+      askReq: 'شكرًا. ماذا يجب أن يفعل التطبيق؟ أخبرني بالميزات الأساسية، مثل الطلبات عبر الإنترنت أو المدفوعات أو الحجوزات أو الإشعارات.',
+      platformWho: 'على أي أجهزة يجب أن يعمل؟', platformWhich: 'ما المنصات التي تحتاجها؟',
+      plBoth: 'أندرويد وآيفون', plAndroid: 'أندرويد فقط', plIos: 'آيفون فقط', plWeb: 'الويب', plUnsure: 'لست متأكدًا بعد',
+      whenAsk: 'متى تودّ إطلاقه؟', wh1: 'خلال شهر', wh2: 'من شهر إلى 3 أشهر', wh3: 'من 3 إلى 6 أشهر', wh4: 'لا يوجد موعد محدد',
+      offerIntro: 'هذا ما نقدمه. ندير كل منتج بأنفسنا، ونقيسه بالنتائج التي يحققها لعملك:',
+      tapMore: 'اضغط على أي منها لمعرفة المزيد.', offerSpoken: 'هذا ما نقدمه:',
+      offerAsk: 'نطوّر أيضًا تطبيقات وبرامج مخصصة.\n\nهل تودّ أن يتواصل معك فريقنا لعرض توضيحي أو محادثة؟',
+      wcYes: 'نعم، تواصلوا معي', wcNo: 'لا، أتصفح فقط',
+      interestAsk: 'أي منتج يهمك أكثر، أو عمّ تودّ أن نتحدث؟', custom: 'حل مخصص', interestedIn: 'مهتم بـ: {x}',
+      noThanks: 'لا مشكلة. يمكنك تصفح كل شيء على هذا الموقع، أو مراسلتنا في أي وقت على {mail}. أتمنى لك يومًا سعيدًا يا {name}!',
+      startOver: 'البدء من جديد',
+      howContact: 'شكرًا يا {name}. كيف تفضّل أن نتواصل معك؟', mEmail: 'البريد الإلكتروني', mPhone: 'مكالمة هاتفية',
+      callTimeAsk: 'ما الوقت المناسب للاتصال بك؟ (بتوقيتك المحلي)', tm1: 'صباحًا (9–12)', tm2: 'بعد الظهر (12–4)', tm3: 'مساءً (4–7)', tm4: 'أي وقت',
+      phoneAsk: 'ما رقم هاتفك مع رمز الدولة؟',
+      phoneRetry: 'لم أتمكن من التقاط الرقم كاملًا. هل يمكنك كتابته أدناه مع رمز الدولة؟',
+      emailAskThanks: 'شكرًا. وما بريدك الإلكتروني؟', emailAsk: 'وما بريدك الإلكتروني؟',
+      phoneOpt: 'هل تودّ مشاركة رقم هاتف أيضًا؟ قل الرقم، أو قل «تخطي».', skip: 'تخطي',
+      needWeb: 'تحويل موقع إلكتروني قائم إلى تطبيق', needIdea: 'بناء تطبيق من فكرة', needExplore: 'يستكشف المنتجات', needProducts: 'مهتم بمنتجاتنا',
+      checkDetails: 'يرجى مراجعة بياناتك',
+      fName: 'الاسم', fLocJob: 'الموقع الحالي', fRelocate: 'مستعد للعمل من كويمباتور، 5 أيام في الأسبوع', fSkill: 'أبرز مهاراتك', fProjects: 'التطبيقات التي بنيتها', fEmail: 'البريد الإلكتروني',
+      fLoc: 'الدولة / المدينة', fNeed: 'ما تحتاجه', fWebsite: 'الموقع الإلكتروني (إن وجد)', fReq: 'المتطلبات', fPlatform: 'المنصات', fTimeline: 'الجدول الزمني', fMode: 'تواصلوا معي عبر',
+      fCallTime: 'أفضل وقت للاتصال ({tz})', localTime: 'توقيتك المحلي', fPhone: 'الهاتف (مع رمز الدولة)', optPhone: 'الهاتف',
+      sendJob: 'إرسال بياناتي', sendClient: 'إرسال إلى إنرا',
+      formNote: 'تصل بياناتك إلى فريق إنرا فقط على {email}، حتى نتمكن من الرد عليك.',
+      formMsgJob: 'أوشكنا على الانتهاء. يرجى مراجعة بياناتك أدناه وتصحيح أي شيء أخطأت في سماعه، ثم اضغط إرسال.',
+      formMsgClient: 'إليك ملخص طلبك. يرجى مراجعته وتصحيح أي شيء أخطأت في سماعه، ثم اضغط إرسال.',
+      errName: 'يرجى إضافة اسمك.', errEmail: 'يرجى التحقق من بريدك الإلكتروني.', errPhone: 'يرجى إضافة رقم هاتف حتى نتمكن من الاتصال بك.',
+      sending: 'جارٍ الإرسال…', tryAgain: 'حاول مرة أخرى', sendFail: 'عذرًا، لم يتم الإرسال. يرجى المحاولة مرة أخرى، أو مراسلتنا على {mail}.',
+      thanksJobApp: 'شكرًا يا {name}! وصلت بياناتك إلى فريقنا.\n\nخطوتك التالية: أرسل ملف أعمالك وسيرتك الذاتية إلى {mail}، مع روابط للتطبيقات التي بنيتها.',
+      thanksJob: 'شكرًا يا {name}! وصلت بياناتك إلى فريقنا.\n\nيرجى إرسال ملف أعمالك وسيرتك الذاتية إلى {mail}. أضف أي تطبيقات بنيتها؛ فهذا أول ما ننظر إليه.',
+      goodLuck: 'بالتوفيق!',
+      thanksClient: 'شكرًا يا {name}! وصل طلبك إلى فريقنا.',
+      willCall: 'سنتصل بك، عادةً خلال يوم عمل واحد.', willCallAt: 'سنتصل بك خلال يوم عمل واحد، في الوقت الذي طلبته: {time}.', willEmail: 'سنراسلك عبر البريد الإلكتروني خلال يوم عمل واحد.',
+      book: 'لحجز مكالمة، راسلنا على {mail} مع الوقت الذي يناسبك. نستقبل المكالمات في الصباح الباكر (بتوقيت الهند)، لذا يسهل ترتيب المواعيد مع أستراليا ونيوزيلندا ودول الخليج.',
+      p_plotskart: 'بيع الأراضي والشقق للمطورين العقاريين', p_mandapkart: 'حجوزات إلكترونية لقاعات الأفراح والمناسبات', p_fitcheq: 'التغذية والتمارين ومتابعة التقدم للصالات الرياضية',
+      p_smartcad: 'تحويل مخططات المواقف إلى نماذج PTV Vissim', p_23d: 'تحويل المخططات إلى 3D في المتصفح للمقاولين ومسوّقي الأراضي ومصممي الديكور الداخلي',
+    },
+    ta: {
+      fab: 'இன்ரா குரல் உதவியாளருடன் பேசுங்கள்', tipTitle: 'வணக்கம்! உதவி வேண்டுமா?', tipText: 'என்னைத் தொட்டுப் பேசுங்கள், உங்கள் கேள்விகளுக்குப் பதில் சொல்கிறேன்.', dismiss: 'மூடு',
+      dialog: 'இன்ரா குரல் உதவியாளர்', title: 'இன்ரா உதவியாளர்', subTalk: 'பேசுங்கள் அல்லது தட்டச்சு செய்யுங்கள்', subType: 'உங்கள் பதில்களைத் தட்டச்சு செய்யுங்கள்',
+      mute: 'குரலை அணை', unmute: 'குரலை இயக்கு', close: 'மூடு', mic: 'பேசுங்கள்', answer: 'உங்கள் பதில்', phTalk: 'பேசுங்கள், அல்லது இங்கே தட்டச்சு செய்யுங்கள்…', phType: 'இங்கே தட்டச்சு செய்யுங்கள்…', send: 'அனுப்பு', lang: 'மொழி',
+      micBlocked: 'மைக்ரோஃபோன் தடுக்கப்பட்டுள்ளது, எனவே உங்கள் பதில்களைத் தட்டச்சு செய்யுங்கள்.', listening: 'கேட்கிறேன்… இப்போது பேசுங்கள்',
+      noVoice: 'இந்தச் சாதனத்தில் தமிழ்க் குரல் இல்லை, எனவே ஆங்கிலத்தில் பேசுகிறேன். எழுத்து தமிழிலேயே இருக்கும்.', emailSpoken: 'ஹலோ அட் இன்ரா சொல்யூஷன் டாட் காம்',
+      greet: 'வணக்கம், நான் இன்ரா உதவியாளர். 👋\nஎங்கள் தயாரிப்புகளைப் பற்றிச் சொல்லலாம், உங்கள் திட்டத்தைத் தொடங்க உதவலாம், அல்லது இன்ராவில் உள்ள வேலைவாய்ப்புகளைப் பற்றிச் சொல்லலாம்.\n\nமுதலில், உங்கள் பெயர் என்ன?',
+      niceMeet: 'உங்களைச் சந்தித்ததில் மகிழ்ச்சி, {name}. நீங்கள் எங்கிருந்து இணைகிறீர்கள்? (நகரம் மற்றும் நாடு)',
+      whatBrings: 'நன்றி! இன்று இன்ராவுக்கு எதற்காக வந்தீர்கள்?',
+      intJob: 'வேலை அல்லது இன்டர்ன்ஷிப் தேடுகிறேன்', intBuild: 'ஒரு ஆப் அல்லது மென்பொருள் உருவாக்க வேண்டும்', intExplore: 'உங்கள் தயாரிப்புகளைப் பார்க்கிறேன்',
+      intentRetry: 'மன்னிக்கவும், சரியாகப் புரியவில்லை. நீங்கள் வேலை தேடுகிறீர்களா, ஏதாவது உருவாக்க வேண்டுமா, அல்லது எங்கள் தயாரிப்புகளைப் பார்க்கிறீர்களா?',
+      relocNo: 'வெளிப்படையாகச் சொன்னதற்கு நன்றி. இந்தப் பணி எங்கள் கோயம்புத்தூர் அலுவலகத்தில், வாரத்தில் ஐந்து நாட்கள்; அதை நினைவில் கொள்ளுங்கள்.', relocYes: 'அருமை.',
+      bestAt: 'நீங்கள் எதில் சிறந்தவர்?',
+      sk1: 'ஆப் டெவலப்மென்ட் (மொபைல் அல்லது வெப் ஆப்ஸ்)', sk2: 'ஃபிரண்ட்-எண்ட் / UI', sk3: 'பேக்எண்ட் / டேட்டாபேஸ்', sk4: 'டேட்டா அல்லது AI', sk5: 'டெஸ்டிங் / QA', sk6: 'டிசைன்', sk7: 'வேறு ஏதாவது',
+      builtApp: 'நாங்கள் தேடுவது இதுதான். நீங்கள் உருவாக்கிய ஒரு ஆப் பற்றிச் சுருக்கமாகச் சொல்லுங்கள்: அது என்ன செய்கிறது, எதைப் பயன்படுத்தி உருவாக்கினீர்கள்.',
+      builtOther: 'நன்றி. இப்போது ஆப் டெவலப்மென்ட்டில் திறமையானவர்களையே குறிப்பாகத் தேடுகிறோம். சிறிய ஆப்ஸ் அல்லது கல்லூரி ப்ராஜெக்ட்கள் உட்பட, ஏதாவது ஆப் உருவாக்கியிருக்கிறீர்களா? சுருக்கமாகச் சொல்லுங்கள்.',
+      askEmailJob: 'பகிர்ந்ததற்கு நன்றி. எங்கள் குழு உங்களுக்குப் பதிலளிக்க, உங்கள் மின்னஞ்சல் முகவரி என்ன?',
+      emailRetry: 'மின்னஞ்சல் முகவரி சரியாகப் புரியவில்லை. கீழே உள்ள பெட்டியில் தட்டச்சு செய்ய முடியுமா?',
+      hiring: 'இப்போது நாங்கள் ஆட்களைத் தேடும் பணி:', readMore: 'முழு விவரங்களை எங்கள் <a href="{url}">வேலைவாய்ப்புப் பக்கத்தில்</a> படிக்கலாம்.',
+      hiringSpoken: 'இப்போது {title} பணிக்கு ஆட்களைத் தேடுகிறோம்.',
+      noOpenings: 'இப்போது காலியிடங்கள் எதுவும் அறிவிக்கப்படவில்லை, ஆனால் திறமையான டெவலப்பர்களைச் சந்திப்பதில் எப்போதும் மகிழ்ச்சி.',
+      relocAsk: 'இந்தப் பணி எங்கள் கோயம்புத்தூர் அலுவலகத்தில் நேரில், வாரத்தில் ஐந்து நாட்கள். கோயம்புத்தூருக்கு வந்து அலுவலகத்திலிருந்து வேலை செய்யத் தயாரா?',
+      rlYes: 'ஆம், முடியும்', rlHere: 'நான் ஏற்கனவே கோயம்புத்தூரில் இருக்கிறேன்', rlNo: 'இல்லை', yesWord: 'ஆம்', noWord: 'இல்லை',
+      clientGreat: 'அருமை, உதவுவதில் மகிழ்ச்சி. இவற்றில் எது மிகவும் பொருந்துகிறது?',
+      ckWeb: 'என் வெப்சைட்டை ஆப்பாக மாற்ற வேண்டும்', ckIdea: 'என்னிடம் ஒரு ஆப் யோசனை உள்ளது', ckExplore: 'உங்கள் தயாரிப்புகளைப் பார்க்க', kindRetry: 'இவற்றில் எது மிகவும் பொருந்துகிறது?',
+      askUrl: 'சரி. உங்கள் வெப்சைட் முகவரி என்ன?',
+      askIdea: 'அருமை! உங்கள் யோசனையை ஒன்றிரண்டு வாக்கியங்களில் சொல்லுங்கள்: ஆப் என்ன செய்ய வேண்டும், யார் பயன்படுத்துவார்கள்?',
+      askReq: 'நன்றி. ஆப் என்ன செய்ய வேண்டும்? அவசியமான அம்சங்களைச் சொல்லுங்கள், உதாரணமாக ஆன்லைன் ஆர்டர், பணம் செலுத்துதல், முன்பதிவு அல்லது அறிவிப்புகள்.',
+      platformWho: 'எதில் இயங்க வேண்டும்?', platformWhich: 'எந்தத் தளங்கள் தேவை?',
+      plBoth: 'ஆண்ட்ராய்டு மற்றும் ஐபோன்', plAndroid: 'ஆண்ட்ராய்டு மட்டும்', plIos: 'ஐபோன் மட்டும்', plWeb: 'வெப்', plUnsure: 'இன்னும் முடிவு செய்யவில்லை',
+      whenAsk: 'எப்போது பயன்பாட்டுக்கு வர வேண்டும்?', wh1: '1 மாதத்திற்குள்', wh2: '1–3 மாதங்கள்', wh3: '3–6 மாதங்கள்', wh4: 'குறிப்பிட்ட தேதி இல்லை',
+      offerIntro: 'நாங்கள் வழங்குபவை இவை. ஒவ்வொன்றையும் நாங்களே நடத்துகிறோம்; உங்கள் தொழிலுக்கு அது தரும் பலனை வைத்தே அதை மதிப்பிடுகிறோம்:',
+      tapMore: 'மேலும் அறிய எதையாவது தொடுங்கள்.', offerSpoken: 'நாங்கள் வழங்குபவை:',
+      offerAsk: 'உங்களுக்கென்றே தனிப்பயன் ஆப்ஸ் மற்றும் மென்பொருளும் உருவாக்குகிறோம்.\n\nடெமோ அல்லது உரையாடலுக்கு எங்கள் குழு உங்களைத் தொடர்புகொள்ள வேண்டுமா?',
+      wcYes: 'ஆம், என்னைத் தொடர்புகொள்ளுங்கள்', wcNo: 'இல்லை, சும்மா பார்க்கிறேன்',
+      interestAsk: 'எந்தத் தயாரிப்பு உங்களுக்கு மிகவும் ஆர்வமாக உள்ளது, அல்லது எதைப் பற்றிப் பேச விரும்புகிறீர்கள்?', custom: 'தனிப்பயன் தீர்வு', interestedIn: 'ஆர்வம்: {x}',
+      noThanks: 'பரவாயில்லை. இந்தத் தளத்தில் எல்லாவற்றையும் பார்க்கலாம், அல்லது எப்போது வேண்டுமானாலும் {mail} க்கு எழுதலாம். இனிய நாள், {name}!',
+      startOver: 'மீண்டும் தொடங்கு',
+      howContact: 'நன்றி, {name}. உங்களை எப்படித் தொடர்புகொள்ள வேண்டும்?', mEmail: 'மின்னஞ்சல்', mPhone: 'தொலைபேசி அழைப்பு',
+      callTimeAsk: 'உங்களை அழைக்க எந்த நேரம் வசதி? (உங்கள் உள்ளூர் நேரம்)', tm1: 'காலை (9–12)', tm2: 'மதியம் (12–4)', tm3: 'மாலை (4–7)', tm4: 'எந்த நேரமும்',
+      phoneAsk: 'நாட்டுக் குறியீட்டுடன் உங்கள் தொலைபேசி எண் என்ன?',
+      phoneRetry: 'முழு எண்ணும் கிடைக்கவில்லை. நாட்டுக் குறியீட்டுடன் கீழே தட்டச்சு செய்ய முடியுமா?',
+      emailAskThanks: 'நன்றி. உங்கள் மின்னஞ்சல் முகவரி?', emailAsk: 'உங்கள் மின்னஞ்சல் முகவரி?',
+      phoneOpt: 'தொலைபேசி எண்ணையும் பகிர விரும்புகிறீர்களா? எண்ணைச் சொல்லுங்கள், அல்லது “தவிர்” என்று சொல்லுங்கள்.', skip: 'தவிர்',
+      needWeb: 'இருக்கும் வெப்சைட்டை ஆப்பாக மாற்றுதல்', needIdea: 'யோசனையிலிருந்து ஆப் உருவாக்குதல்', needExplore: 'தயாரிப்புகளைப் பார்க்கிறார்', needProducts: 'எங்கள் தயாரிப்புகளில் ஆர்வம்',
+      checkDetails: 'உங்கள் விவரங்களைச் சரிபார்க்கவும்',
+      fName: 'பெயர்', fLocJob: 'தற்போதைய இருப்பிடம்', fRelocate: 'கோயம்புத்தூரில் வாரம் 5 நாட்கள் வேலை செய்யத் தயார்', fSkill: 'சிறந்த திறன்', fProjects: 'நீங்கள் உருவாக்கிய ஆப்ஸ்', fEmail: 'மின்னஞ்சல்',
+      fLoc: 'நாடு / நகரம்', fNeed: 'உங்கள் தேவை', fWebsite: 'வெப்சைட் (இருந்தால்)', fReq: 'தேவைகள்', fPlatform: 'தளங்கள்', fTimeline: 'காலக்கெடு', fMode: 'தொடர்பு முறை',
+      fCallTime: 'அழைக்க சிறந்த நேரம் ({tz})', localTime: 'உங்கள் உள்ளூர் நேரம்', fPhone: 'தொலைபேசி (நாட்டுக் குறியீட்டுடன்)', optPhone: 'தொலைபேசி',
+      sendJob: 'என் விவரங்களை அனுப்பு', sendClient: 'இன்ராவுக்கு அனுப்பு',
+      formNote: 'உங்களுக்குப் பதிலளிப்பதற்காக, உங்கள் விவரங்கள் {email} இல் உள்ள இன்ரா குழுவுக்கு மட்டுமே செல்லும்.',
+      formMsgJob: 'கிட்டத்தட்ட முடிந்தது. கீழே உங்கள் விவரங்களைச் சரிபார்த்து, நான் தவறாகக் கேட்டதைத் திருத்தி, அனுப்பு என்பதைத் தொடுங்கள்.',
+      formMsgClient: 'உங்கள் கோரிக்கையின் சுருக்கம் இதோ. சரிபார்த்து, நான் தவறாகக் கேட்டதைத் திருத்தி, அனுப்பு என்பதைத் தொடுங்கள்.',
+      errName: 'உங்கள் பெயரைச் சேர்க்கவும்.', errEmail: 'உங்கள் மின்னஞ்சல் முகவரியைச் சரிபார்க்கவும்.', errPhone: 'உங்களை அழைக்க ஒரு தொலைபேசி எண்ணைச் சேர்க்கவும்.',
+      sending: 'அனுப்புகிறது…', tryAgain: 'மீண்டும் முயலவும்', sendFail: 'மன்னிக்கவும், அனுப்ப முடியவில்லை. மீண்டும் முயலவும், அல்லது {mail} க்கு மின்னஞ்சல் அனுப்பவும்.',
+      thanksJobApp: 'நன்றி, {name}! உங்கள் விவரங்கள் எங்கள் குழுவிடம் உள்ளன.\n\nஅடுத்த படி: நீங்கள் உருவாக்கிய ஆப்ஸ்களின் இணைப்புகளுடன், உங்கள் போர்ட்ஃபோலியோ மற்றும் ரெஸ்யூமை {mail} க்கு அனுப்புங்கள்.',
+      thanksJob: 'நன்றி, {name}! உங்கள் விவரங்கள் எங்கள் குழுவிடம் உள்ளன.\n\nஉங்கள் போர்ட்ஃபோலியோ மற்றும் ரெஸ்யூமை {mail} க்கு அனுப்புங்கள். நீங்கள் உருவாக்கிய ஆப்ஸ்களைச் சேர்க்கவும்; நாங்கள் முதலில் பார்ப்பது அதைத்தான்.',
+      goodLuck: 'வாழ்த்துகள்!',
+      thanksClient: 'நன்றி, {name}! உங்கள் கோரிக்கை எங்கள் குழுவிடம் உள்ளது.',
+      willCall: 'பொதுவாக ஒரு வேலை நாளுக்குள் உங்களை அழைப்போம்.', willCallAt: 'நீங்கள் கேட்ட நேரத்தில் ({time}), ஒரு வேலை நாளுக்குள் உங்களை அழைப்போம்.', willEmail: 'ஒரு வேலை நாளுக்குள் உங்களுக்கு மின்னஞ்சல் அனுப்புவோம்.',
+      book: 'அழைப்பை முன்பதிவு செய்ய, உங்களுக்கு வசதியான நேரத்துடன் {mail} க்கு மின்னஞ்சல் அனுப்புங்கள். நாங்கள் அதிகாலை அழைப்புகளை (இந்திய நேரம்) ஏற்கிறோம், எனவே ஆஸ்திரேலியா, நியூசிலாந்து மற்றும் வளைகுடா நாடுகளுக்கு நேரம் ஒதுக்குவது எளிது.',
+      p_plotskart: 'ரியல் எஸ்டேட் டெவலப்பர்களுக்கான மனை மற்றும் ஃபிளாட் விற்பனை', p_mandapkart: 'மஹால்கள் மற்றும் திருமண மண்டபங்களுக்கான ஆன்லைன் முன்பதிவு', p_fitcheq: 'ஜிம்களுக்கான டயட், உடற்பயிற்சி மற்றும் முன்னேற்றக் கண்காணிப்பு',
+      p_smartcad: 'பார்க்கிங் வரைபடங்களிலிருந்து PTV Vissim மாதிரிகள்', p_23d: 'கட்டுநர்கள், மனை விற்பனையாளர்கள் மற்றும் இன்டீரியர் டிசைனர்களுக்கு, பிரவுசரிலேயே வரைபடங்களை 3D ஆக மாற்றுதல்',
+    },
+  };
+
+  // Words that help understand free speech or typing, per language. English is always checked too.
+  // Keys: job, explore, build, web, idea, kindExplore, phone, contact, skip, restart, appdev (substring match);
+  // yes, no (whole words); at, dot (spoken email); hi, name, place (prefixes to strip); nums (spoken digits).
+  var KW = {
+    en: {
+      job: ['job', 'career', 'intern', 'placement', 'hiring', 'vacanc', 'opening', 'work for', 'work with you', 'join', 'fresher', 'resume', 'cv', 'apply'],
+      explore: ['explor', 'product', 'offering', 'just looking', 'browsing', 'what do you', 'what you do', 'services'],
+      build: ['app', 'software', 'website', 'site', 'build', 'develop', 'project', 'quote', 'idea', 'convert', 'automat', 'business', 'client', 'need'],
+      web: ['website', 'site', 'convert', 'existing', 'web'], idea: ['idea', 'new', 'build', 'start'], kindExplore: ['explor', 'product', 'offering'],
+      phone: ['phone', 'call', 'whatsapp', 'mobile'], contact: ['call', 'contact', 'demo', 'talk'], skip: ['skip'], restart: ['start', 'over', 'again'],
+      appdev: ['app', 'android', 'ios', 'flutter', 'react', 'kotlin', 'swift', 'mobile', 'full stack', 'fullstack', 'full-stack', 'javascript', 'web app'],
+      yes: ['yes', 'yeah', 'yep', 'sure', 'ok', 'okay', 'of course', 'definitely', 'willing', 'ready', 'can do', 'fine', 'absolutely', 'haan', 'already'],
+      at: ['at the rate of', 'at the rate', 'at'], dot: ['dot', 'period', 'point'],
+      hi: ['hi', 'hello', 'hey'], name: ['my name is', 'my name\'s', 'this is', 'i am', 'i\'m', 'it\'s', 'it is', 'call me', 'name is'],
+      place: ['i am from', 'i\'m from', 'i am in', 'i\'m in', 'from', 'in', 'based in', 'connecting from', 'calling from'],
+      nums: { zero: '0', oh: '0', o: '0', one: '1', two: '2', to: '2', too: '2', three: '3', four: '4', for: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9' },
+    },
+    nb: {
+      job: ['jobb', 'stilling', 'praksis', 'karriere', 'ansett', 'søke', 'cv'], explore: ['utforsk', 'produkt', 'bare se', 'ser meg rundt', 'tjenest'],
+      build: ['program', 'nettside', 'bygg', 'utvikl', 'prosjekt', 'idé', 'lage', 'laget'], web: ['nettside', 'nettsted', 'hjemmeside', 'gjøre om', 'eksisterende'],
+      idea: ['idé', 'ide', 'ny'], kindExplore: ['produkt', 'utforsk'], phone: ['telefon', 'ring', 'mobil'], contact: ['kontakt', 'ring', 'demo', 'prat'],
+      skip: ['hopp over', 'hopp'], restart: ['på nytt', 'igjen', 'start'], appdev: ['apputvikl', 'mobil'],
+      yes: ['ja', 'jo', 'gjerne', 'sikkert', 'klart', 'absolutt', 'greit', 'kan', 'selvfølgelig'], no: ['nei', 'ikke', 'aldri'],
+      at: ['krøllalfa', 'alfakrøll', 'snabel-a', 'at'], dot: ['punktum', 'prikk'], hi: ['hei', 'hallo', 'heisann'],
+      name: ['jeg heter', 'mitt navn er', 'navnet mitt er', 'jeg er', 'det er'], place: ['jeg er fra', 'jeg bor i', 'fra', 'i'],
+      nums: { null: '0', en: '1', ett: '1', to: '2', tre: '3', fire: '4', fem: '5', seks: '6', sju: '7', syv: '7', åtte: '8', ni: '9', pluss: '+' },
+    },
+    sv: {
+      job: ['jobb', 'tjänst', 'praktik', 'karriär', 'anställ', 'söker arbete', 'cv'], explore: ['utforska', 'produkt', 'tittar bara', 'kollar bara', 'tjänster'],
+      build: ['program', 'webbplats', 'hemsida', 'bygg', 'utveckl', 'projekt', 'idé'], web: ['webbplats', 'hemsida', 'sajt', 'göra om', 'befintlig'],
+      idea: ['idé', 'ide', 'ny'], kindExplore: ['produkt', 'utforska'], phone: ['telefon', 'ring', 'mobil'], contact: ['kontakt', 'ring', 'demo', 'samtal'],
+      skip: ['hoppa över', 'hoppa'], restart: ['börja om', 'igen', 'starta'], appdev: ['apputveckl', 'mobil'],
+      yes: ['ja', 'javisst', 'visst', 'absolut', 'gärna', 'okej', 'kan', 'självklart'], no: ['nej', 'inte', 'aldrig'],
+      at: ['snabel-a', 'snabela', 'at'], dot: ['punkt'], hi: ['hej', 'hallå', 'tjena'],
+      name: ['jag heter', 'mitt namn är', 'jag är', 'det är'], place: ['jag är från', 'jag bor i', 'från', 'i'],
+      nums: { noll: '0', ett: '1', en: '1', två: '2', tre: '3', fyra: '4', fem: '5', sex: '6', sju: '7', åtta: '8', nio: '9', plus: '+' },
+    },
+    da: {
+      job: ['job', 'stilling', 'praktik', 'karriere', 'ansæt', 'cv'], explore: ['udforsk', 'produkt', 'kigger bare', 'ser mig omkring', 'tjenest'],
+      build: ['program', 'software', 'hjemmeside', 'byg', 'udvikl', 'projekt', 'idé'], web: ['hjemmeside', 'websted', 'lave om', 'eksisterende'],
+      idea: ['idé', 'ide', 'ny'], kindExplore: ['produkt', 'udforsk'], phone: ['telefon', 'ring', 'mobil'], contact: ['kontakt', 'ring', 'demo', 'snak'],
+      skip: ['spring over', 'spring'], restart: ['forfra', 'igen', 'start'], appdev: ['appudvikl', 'mobil'],
+      yes: ['ja', 'jo', 'gerne', 'sikkert', 'klart', 'absolut', 'kan', 'selvfølgelig'], no: ['nej', 'ikke', 'aldrig'],
+      at: ['snabel-a', 'snabela', 'at'], dot: ['punktum', 'prik'], hi: ['hej', 'hallo', 'goddag'],
+      name: ['jeg hedder', 'mit navn er', 'jeg er', 'det er'], place: ['jeg er fra', 'jeg bor i', 'fra', 'i'],
+      nums: { nul: '0', en: '1', et: '1', to: '2', tre: '3', fire: '4', fem: '5', seks: '6', syv: '7', otte: '8', ni: '9', plus: '+' },
+    },
+    fi: {
+      job: ['työ', 'harjoittel', 'ura', 'rekry', 'hae', 'cv'], explore: ['tutustu', 'tuott', 'selail', 'katselen', 'palvelu'],
+      build: ['sovellu', 'ohjelm', 'sivusto', 'verkkosivu', 'rakenta', 'kehit', 'projekti', 'idea', 'teettä'], web: ['verkkosivu', 'sivusto', 'muunta', 'muutta'],
+      idea: ['idea', 'uusi'], kindExplore: ['tuott', 'tutustu'], phone: ['puhel', 'soit'], contact: ['yhtey', 'soit', 'esittel', 'demo'],
+      skip: ['ohita'], restart: ['alusta', 'uudelleen', 'aloita'], appdev: ['sovelluskehit', 'mobiili'],
+      yes: ['kyllä', 'joo', 'juu', 'voin', 'sopii', 'valmis', 'tietysti', 'totta kai'], no: ['ei', 'en', 'emme', 'enkä', 'eikä'],
+      at: ['ät', 'miukumauku', 'at'], dot: ['piste'], hi: ['hei', 'moi', 'terve', 'moikka'],
+      name: ['nimeni on', 'mun nimi on', 'minun nimeni on', 'olen', 'minä olen'], place: ['olen kotoisin', 'asun', 'olen'],
+      nums: { nolla: '0', yksi: '1', kaksi: '2', kolme: '3', neljä: '4', viisi: '5', kuusi: '6', seitsemän: '7', kahdeksan: '8', yhdeksän: '9', plus: '+' },
+    },
+    pl: {
+      job: ['prac', 'staż', 'praktyk', 'karier', 'rekrut', 'zatrudn', 'cv'], explore: ['produkt', 'przegląd', 'rozglądam', 'ofert', 'usług'],
+      build: ['aplikacj', 'oprogramowan', 'stron', 'zbudow', 'stworz', 'projekt', 'pomysł', 'zlec'], web: ['stron', 'witryn', 'zamian', 'przekształ', 'istniejąc'],
+      idea: ['pomysł', 'now'], kindExplore: ['produkt', 'poznać'], phone: ['telefon', 'zadzwo', 'dzwo', 'komórk'], contact: ['kontakt', 'zadzwo', 'prezentacj', 'demo', 'rozmow'],
+      skip: ['pomiń', 'pomin'], restart: ['od nowa', 'jeszcze raz', 'zacznij'], appdev: ['aplikacj', 'mobiln'],
+      yes: ['tak', 'jasne', 'oczywiście', 'pewnie', 'dobrze', 'mogę', 'chętnie'], no: ['nie', 'nigdy'],
+      at: ['małpa', 'malpa', 'at'], dot: ['kropka'], hi: ['cześć', 'dzień dobry', 'witam', 'hej'],
+      name: ['nazywam się', 'mam na imię', 'jestem', 'to'], place: ['jestem z', 'mieszkam w', 'z', 'w'],
+      nums: { zero: '0', jeden: '1', dwa: '2', trzy: '3', cztery: '4', pięć: '5', sześć: '6', siedem: '7', osiem: '8', dziewięć: '9', plus: '+' },
+    },
+    af: {
+      job: ['werk', 'pos', 'internskap', 'loopbaan', 'aanstel', 'cv'], explore: ['produk', 'verken', 'kyk net', 'kyk rond', 'diens'],
+      build: ['sagteware', 'webwerf', 'bou', 'ontwikkel', 'projek', 'idee'], web: ['webwerf', 'omskep', 'omskakel', 'bestaande'],
+      idea: ['idee', 'nuwe'], kindExplore: ['produk', 'verken'], phone: ['telefoon', 'bel', 'selfoon'], contact: ['kontak', 'bel', 'demonstrasie', 'demo', 'gesels'],
+      skip: ['slaan oor'], restart: ['begin oor', 'weer'], appdev: ['app-ontwikkel', 'selfoon'],
+      yes: ['ja', 'seker', 'natuurlik', 'goed', 'kan', 'beslis'], no: ['nee', 'nie', 'nooit'],
+      at: ['at', 'by'], dot: ['punt'], hi: ['hallo', 'goeiedag', 'haai', 'môre'],
+      name: ['my naam is', 'ek is', 'dit is'], place: ['ek is van', 'ek woon in', 'van', 'in'],
+      nums: { nul: '0', een: '1', twee: '2', drie: '3', vier: '4', vyf: '5', ses: '6', sewe: '7', agt: '8', nege: '9', plus: '+' },
+    },
+    ar: {
+      job: ['وظيف', 'توظيف', 'تدريب', 'عمل لديكم', 'سيرة'], explore: ['منتج', 'استكشاف', 'أتصفح', 'اتصفح', 'خدمات'],
+      build: ['تطبيق', 'برنامج', 'برمج', 'موقع', 'تطوير', 'مشروع', 'فكرة'], web: ['موقع', 'تحويل'],
+      idea: ['فكرة', 'جديد'], kindExplore: ['منتج', 'استكشاف'], phone: ['هاتف', 'اتصال', 'مكالمة', 'جوال', 'واتساب'], contact: ['تواصل', 'اتصال', 'عرض', 'مكالمة'],
+      skip: ['تخطي', 'تخطى'], restart: ['من جديد', 'ابدأ', 'إعادة'], appdev: ['تطبيق', 'جوال'],
+      yes: ['نعم', 'أجل', 'اجل', 'بالتأكيد', 'حسنا', 'حسنًا', 'طبعا', 'طبعًا', 'موافق', 'أستطيع', 'استطيع'], no: ['لا', 'لن', 'ليس', 'لست', 'مستحيل'],
+      at: ['آت', 'ات', 'at'], dot: ['نقطة', 'دوت'], hi: ['مرحبا', 'مرحبًا', 'السلام عليكم', 'أهلا', 'اهلا'],
+      name: ['اسمي', 'أنا', 'انا'], place: ['أنا من', 'انا من', 'أعيش في', 'من', 'في'],
+      nums: { 'صفر': '0', 'واحد': '1', 'اثنان': '2', 'اثنين': '2', 'ثلاثة': '3', 'أربعة': '4', 'اربعة': '4', 'خمسة': '5', 'ستة': '6', 'سبعة': '7', 'ثمانية': '8', 'تسعة': '9', 'زائد': '+' },
+    },
+    ta: {
+      job: ['வேலை', 'பணி', 'இன்டர்ன்', 'பயிற்சி', 'ரெஸ்யூம்'], explore: ['தயாரிப்பு', 'பார்க்கிறேன்', 'பார்க்க', 'சேவை'],
+      build: ['ஆப்', 'மென்பொருள்', 'வெப்சைட்', 'இணையதள', 'உருவாக்', 'திட்ட', 'யோசனை'], web: ['வெப்சைட்', 'இணையதள', 'மாற்ற'],
+      idea: ['யோசனை', 'புதிய'], kindExplore: ['தயாரிப்பு'], phone: ['தொலைபேசி', 'போன்', 'அழை', 'மொபைல்', 'வாட்ஸ்'], contact: ['தொடர்பு', 'அழை', 'டெமோ', 'பேச'],
+      skip: ['தவிர்'], restart: ['மீண்டும்', 'தொடங்கு'], appdev: ['ஆப்', 'செயலி', 'மொபைல்'],
+      yes: ['ஆம்', 'ஆமாம்', 'சரி', 'முடியும்', 'நிச்சயமாக', 'தயார்'], no: ['இல்லை', 'முடியாது', 'வேண்டாம்'],
+      at: ['அட்', 'at'], dot: ['டாட்', 'புள்ளி'], hi: ['வணக்கம்', 'ஹலோ', 'ஹாய்'],
+      name: ['என் பெயர்', 'என் பேர்', 'என்னுடைய பெயர்', 'நான்'], place: [],
+      nums: { 'பூஜ்யம்': '0', 'ஒன்று': '1', 'இரண்டு': '2', 'மூன்று': '3', 'நான்கு': '4', 'ஐந்து': '5', 'ஆறு': '6', 'ஏழு': '7', 'எட்டு': '8', 'ஒன்பது': '9' },
+    },
+  };
+
+  // Languages: name in the language itself, name for the team's email, speech locale.
+  var LANGS = {
+    en: { name: 'English', en: 'English', loc: 'en-IN' },
+    nb: { name: 'Norsk', en: 'Norwegian (Bokmål)', loc: 'nb-NO', re: /^(nb|no|nn)\b/i },
+    sv: { name: 'Svenska', en: 'Swedish', loc: 'sv-SE' },
+    da: { name: 'Dansk', en: 'Danish', loc: 'da-DK' },
+    fi: { name: 'Suomi', en: 'Finnish', loc: 'fi-FI' },
+    pl: { name: 'Polski', en: 'Polish', loc: 'pl-PL' },
+    af: { name: 'Afrikaans', en: 'Afrikaans', loc: 'af-ZA', needsVoice: true },
+    ar: { name: 'العربية', en: 'Arabic', loc: 'ar-AE', rtl: true },
+    ta: { name: 'தமிழ்', en: 'Tamil', loc: 'ta-IN' },
+  };
+  var ORDER = ['en', 'nb', 'sv', 'da', 'fi', 'pl', 'af', 'ar', 'ta'];
+  // Where someone browses from, guessed from the time zone (no IP lookup, nothing sent anywhere).
+  var TZ_COUNTRY = {
+    'Europe/Oslo': 'NO', 'Arctic/Longyearbyen': 'NO', 'Europe/Stockholm': 'SE', 'Europe/Copenhagen': 'DK', 'Europe/Helsinki': 'FI', 'Europe/Mariehamn': 'FI',
+    'Europe/Warsaw': 'PL', 'Africa/Johannesburg': 'ZA', 'Pacific/Auckland': 'NZ', 'Pacific/Chatham': 'NZ', 'Antarctica/Macquarie': 'AU',
+    'Asia/Dubai': 'AE', 'Asia/Kuwait': 'KW', 'Asia/Riyadh': 'SA', 'Asia/Qatar': 'QA', 'Asia/Bahrain': 'BH', 'Asia/Muscat': 'OM',
+    'Asia/Kolkata': 'IN', 'Asia/Calcutta': 'IN', 'Europe/London': 'GB', 'Europe/Dublin': 'IE',
+  };
+  // A country's own language. Not listed means English. The Gulf, India and South Africa stay English unless
+  // the browser itself asks for Arabic, Tamil or Afrikaans; the switcher offers those.
+  var COUNTRY_LANG = { NO: 'nb', SJ: 'nb', SE: 'sv', DK: 'da', FI: 'fi', AX: 'fi', PL: 'pl' };
+  var EN_LOC = { AU: 'en-AU', NZ: 'en-NZ', ZA: 'en-ZA', IN: 'en-IN', GB: 'en-GB', IE: 'en-IE', US: 'en-US', CA: 'en-CA', NO: 'en-GB', SE: 'en-GB', DK: 'en-GB', FI: 'en-GB', PL: 'en-GB' };
+  var GULF = { AE: 1, KW: 1, SA: 1, QA: 1, BH: 1, OM: 1 };
+
+  function navLangs() {
+    var l = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+    return Array.prototype.map.call(l, function (s) { return String(s).replace(/_/g, '-'); });
+  }
+  function baseLang(tag) { var b = String(tag).toLowerCase().split('-')[0]; return b === 'no' || b === 'nn' ? 'nb' : b; }
+  function detectCountry() {
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var cc = TZ_COUNTRY[tz] || (/^Australia\//.test(tz) ? 'AU' : '');
+    if (cc) return { cc: cc, tz: tz, how: 'time zone ' + tz };
+    var ls = navLangs();
+    for (var i = 0; i < ls.length; i++) { var m = /-([A-Za-z]{2})$/.exec(ls[i]); if (m) return { cc: m[1].toUpperCase(), tz: tz, how: 'browser locale ' + ls[i] + (tz ? ', time zone ' + tz : '') }; }
+    return { cc: '', tz: tz, how: tz ? 'time zone ' + tz + ' (not mapped)' : 'no clues' };
+  }
+  function countryName(cc) {
+    if (!cc) return 'Unknown';
+    try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(cc) || cc; } catch (e) { return cc; }
+  }
+  var WHERE = detectCountry();
+
+  // The browser's own first language wins when we have it (a Norwegian browser in Dubai gets Norwegian).
+  // An English browser gets the language of the country it is browsing from.
+  function detectLang() {
+    var ls = navLangs();
+    for (var i = 0; i < ls.length; i++) {
+      var b = baseLang(ls[i]);
+      if (!STR[b]) continue;
+      if (b === 'en') break;
+      if (LANGS[b].needsVoice && !voiceFor(b)) break; // Afrikaans only with an Afrikaans voice; otherwise en-ZA
+      return b;
+    }
+    return COUNTRY_LANG[WHERE.cc] || 'en';
+  }
+  function locFor(code) {
+    if (code === 'en') return EN_LOC[WHERE.cc] || 'en-IN';
+    if (code === 'ar') return GULF[WHERE.cc] ? 'ar-' + WHERE.cc : 'ar-AE';
+    return LANGS[code].loc;
+  }
+
+  // ------------------------------------------------------------------ voices
+  function voices() { return TTS ? speechSynthesis.getVoices() || [] : []; }
+  var NICE = /female|heera|neerja|veena|zira|aria|jenny|samantha|natural|online|google/i;
+  function voiceFor(code) {
+    var vs = voices(), loc = locFor(code).toLowerCase();
+    var base = (LANGS[code] && LANGS[code].re) || new RegExp('^' + code + '\\b', 'i');
+    function vl(v) { return String(v.lang || '').replace(/_/g, '-'); }
+    var exact = vs.filter(function (v) { return vl(v).toLowerCase() === loc; });
+    var same = vs.filter(function (v) { return base.test(vl(v)); });
+    function nice(list) { return list.find(function (v) { return NICE.test(v.name); }); }
+    var pick = nice(exact) || exact[0];
+    if (!pick && code === 'en') { var gbus = same.filter(function (v) { return /en-(GB|US)/i.test(vl(v)); }); pick = nice(gbus) || gbus[0]; }
+    return pick || nice(same) || same[0] || null;
+  }
+
+  // ------------------------------------------------------------------ language state
+  var L = 'en', chosenByVisitor = false;
+  try { var saved = localStorage.getItem('iva-lang'); if (saved && STR[saved]) { L = saved; chosenByVisitor = true; } } catch (e) {}
+  if (!chosenByVisitor) L = detectLang();
+
+  function fill(s, vars) { return s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; }); }
+  function mailLink(subject) { return '<a href="mailto:' + LEAD_TO + (subject ? '?subject=' + encodeURIComponent(subject) : '') + '" dir="ltr">' + LEAD_TO + '</a>'; }
+  function tr(lang) {
+    return function (key, vars) {
+      var d = STR[lang] || STR.en, s = d[key] != null ? d[key] : STR.en[key];
+      if (s == null) return key;
+      var v = { mail: mailLink(), email: LEAD_TO };
+      if (vars) Object.keys(vars).forEach(function (k) { v[k] = vars[k]; });
+      return fill(s, v);
+    };
+  }
+  function t(key, vars) { return tr(L)(key, vars); }
+  function K(key, vars) { return function (tt) { return tt(key, vars); }; }
+  function render(build, lang) { return typeof build === 'function' ? build(tr(lang), lang) : String(build); }
+  // Fallback: the browser has voices but none for this language, so the text stays in it and English is spoken.
+  function fallback() { return TTS && L !== 'en' && voices().length > 0 && !voiceFor(L); }
 
   // ------------------------------------------------------------------ styles
   var css = `
@@ -32,17 +821,29 @@
 .iva-tip{position:fixed;right:max(104px,calc(env(safe-area-inset-right,0px) + 104px));bottom:calc(max(18px,env(safe-area-inset-bottom,0px)) + 20px);z-index:70;max-width:230px;background:#fff;color:#1f1f1f;border:1px solid #e6e6e6;border-radius:14px 14px 4px 14px;padding:10px 30px 10px 14px;font:400 14px/1.4 var(--z-font,"DM Sans",sans-serif);box-shadow:0 10px 30px rgba(0,0,0,.12);cursor:pointer;animation:iva-in .35s ease-out}
 .iva-tip b{display:block;font-weight:600;color:#000}
 .iva-tip .iva-x{position:absolute;top:4px;right:6px;border:0;background:none;color:#8a8a8a;font-size:18px;line-height:1;cursor:pointer;padding:2px 4px}
+.iva-tip[dir=rtl]{padding:10px 14px 10px 30px}.iva-tip[dir=rtl] .iva-x{right:auto;left:6px}
 .iva-panel{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:71;width:380px;height:min(620px,calc(100vh - 110px));display:flex;flex-direction:column;background:#fff;border:1px solid #e6e6e6;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.18);overflow:hidden;font-family:var(--z-font,"DM Sans",sans-serif);color:#1f1f1f;animation:iva-in .25s ease-out}
 .iva-panel[hidden],.iva-tip[hidden],.iva-fab[hidden]{display:none}
-.iva-head{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;background:linear-gradient(135deg,#226db4,#5b8fe0);color:#fff}
+.iva-head{display:flex;align-items:center;gap:8px;padding:12px 12px 12px 14px;background:linear-gradient(135deg,#226db4,#5b8fe0);color:#fff}
 .iva-head svg{width:40px;height:40px;flex:none}
-.iva-head .t{flex:1;line-height:1.25}.iva-head .t b{display:block;font-weight:600;font-size:15px}.iva-head .t span{font-size:12px;opacity:.85}
+.iva-head .t{flex:1;min-width:0;line-height:1.25}.iva-head .t b{display:block;font-weight:600;font-size:15px}.iva-head .t span{font-size:12px;opacity:.85}
 .iva-ib{border:0;background:rgba(255,255,255,.16);color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;display:grid;place-items:center;flex:none}
 .iva-ib:hover{background:rgba(255,255,255,.28)}.iva-ib svg{width:17px;height:17px}
+.iva-lw{position:relative;display:flex;align-items:center;flex:none;height:32px;border-radius:16px;background:rgba(255,255,255,.16);color:#fff}
+.iva-lw:hover{background:rgba(255,255,255,.28)}.iva-lw:focus-within{outline:2px solid #fff;outline-offset:1px}
+.iva-lw svg{position:absolute;left:8px;width:15px;height:15px;pointer-events:none}
+.iva-lang{-webkit-appearance:none;appearance:none;border:0;background:none;color:#fff;height:32px;max-width:104px;padding:0 10px 0 27px;font:500 12.5px/32px inherit;font-family:inherit;cursor:pointer;outline:none;text-overflow:ellipsis}
+.iva-lang option{color:#1f1f1f;background:#fff}
+.iva-panel[dir=rtl] .iva-head{padding:12px 14px 12px 12px}
+.iva-panel[dir=rtl] .iva-lw svg{left:auto;right:8px}.iva-panel[dir=rtl] .iva-lang{padding:0 27px 0 10px}
 .iva-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#f7f9fc}
 .iva-m{max-width:86%;padding:9px 12px;border-radius:14px;font-size:14.5px;line-height:1.45;white-space:pre-line;word-wrap:break-word}
 .iva-m.b{align-self:flex-start;background:#fff;border:1px solid #e6e6e6;border-bottom-left-radius:4px}
 .iva-m.u{align-self:flex-end;background:#226db4;color:#fff;border-bottom-right-radius:4px}
+.iva-m.n{align-self:center;max-width:92%;padding:4px 10px;font-size:12.5px;line-height:1.4;color:#5c5c5c;background:#ecf3fc;border-radius:10px;text-align:center}
+.iva-panel[dir=rtl] .iva-m.b{border-bottom-left-radius:14px;border-bottom-right-radius:4px}
+.iva-panel[dir=rtl] .iva-m.u{border-bottom-right-radius:14px;border-bottom-left-radius:4px}
+.iva-panel[dir=rtl] .iva-send svg{transform:scaleX(-1)}
 .iva-m a{color:inherit;text-decoration:underline}
 .iva-cards{display:flex;flex-direction:column;gap:6px;align-self:stretch}
 .iva-card{display:block;padding:9px 12px;border:1px solid #e6e6e6;border-radius:12px;background:#fff;color:#1f1f1f;font-size:13.5px;line-height:1.4;text-decoration:none}
@@ -105,6 +906,7 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
     mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 10l4 4M21 10l-4 4"/></svg>',
     mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
     send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2-6z"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>',
   };
 
   // ------------------------------------------------------------------ DOM
@@ -113,28 +915,53 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
 
   var fab = el('button', 'iva-fab', robot('ivf') + '<span class="iva-ring"></span><span class="iva-badge">1</span>');
   fab.type = 'button';
-  fab.setAttribute('aria-label', 'Talk to Inraa’s voice assistant');
-  var tip = el('div', 'iva-tip', '<button class="iva-x" type="button" aria-label="Dismiss">×</button><b>Hi! Need help?</b>Tap me and just talk, I’ll answer your questions.');
+  var tip = el('div', 'iva-tip');
   tip.hidden = true;
   var panel = el('section', 'iva-panel');
   panel.hidden = true;
   panel.setAttribute('role', 'dialog');
-  panel.setAttribute('aria-label', 'Inraa voice assistant');
   panel.innerHTML =
-    '<div class="iva-head">' + robot('ivh') + '<div class="t"><b>Inraa Assistant</b><span class="iva-sub">' + (SR ? 'Talk or type' : 'Type your answers') + '</span></div>' +
-    (TTS ? '<button class="iva-ib iva-snd" type="button" aria-label="Mute voice">' + ICON.sound + '</button>' : '') +
-    '<button class="iva-ib iva-cls" type="button" aria-label="Close">' + ICON.close + '</button></div>' +
+    '<div class="iva-head">' + robot('ivh') + '<div class="t"><b class="iva-title"></b><span class="iva-sub"></span></div>' +
+    '<label class="iva-lw">' + ICON.globe + '<select class="iva-lang"></select></label>' +
+    (TTS ? '<button class="iva-ib iva-snd" type="button"></button>' : '') +
+    '<button class="iva-ib iva-cls" type="button">' + ICON.close + '</button></div>' +
     '<div class="iva-log" aria-live="polite"></div><div class="iva-chips"></div><div class="iva-status"></div>' +
-    '<form class="iva-bar">' + (SR ? '<button class="iva-mic" type="button" aria-label="Speak">' + ICON.mic + '</button>' : '') +
-    '<input type="text" aria-label="Your answer" placeholder="' + (SR ? 'Speak, or type here…' : 'Type here…') + '" autocomplete="off">' +
-    '<button class="iva-send" type="submit" aria-label="Send">' + ICON.send + '</button></form>';
+    '<form class="iva-bar">' + (SR ? '<button class="iva-mic" type="button">' + ICON.mic + '</button>' : '') +
+    '<input type="text" dir="auto" autocomplete="off">' +
+    '<button class="iva-send" type="submit">' + ICON.send + '</button></form>';
   document.body.appendChild(tip);
   document.body.appendChild(fab);
   document.body.appendChild(panel);
 
   var log = panel.querySelector('.iva-log'), chipsBox = panel.querySelector('.iva-chips'), status = panel.querySelector('.iva-status');
   var bar = panel.querySelector('.iva-bar'), input = bar.querySelector('input'), micBtn = bar.querySelector('.iva-mic');
-  var sndBtn = panel.querySelector('.iva-snd'), head = panel.querySelector('.iva-head');
+  var sndBtn = panel.querySelector('.iva-snd'), head = panel.querySelector('.iva-head'), langSel = panel.querySelector('.iva-lang');
+
+  // Every label on the robot, tip and panel, in the current language.
+  function applyLang() {
+    var dir = LANGS[L].rtl ? 'rtl' : 'ltr';
+    panel.dir = dir; tip.dir = dir;
+    panel.lang = tip.lang = L === 'nb' ? 'nb' : L;
+    fab.setAttribute('aria-label', t('fab'));
+    tip.innerHTML = '<button class="iva-x" type="button" aria-label="' + esc(t('dismiss')) + '">×</button><b>' + esc(t('tipTitle')) + '</b>' + esc(t('tipText'));
+    panel.setAttribute('aria-label', t('dialog'));
+    panel.querySelector('.iva-title').textContent = t('title');
+    panel.querySelector('.iva-sub').textContent = SR ? t('subTalk') : t('subType');
+    panel.querySelector('.iva-cls').setAttribute('aria-label', t('close'));
+    if (micBtn) micBtn.setAttribute('aria-label', t('mic'));
+    input.setAttribute('aria-label', t('answer'));
+    input.placeholder = SR ? t('phTalk') : t('phType');
+    bar.querySelector('.iva-send').setAttribute('aria-label', t('send'));
+    langSel.setAttribute('aria-label', t('lang'));
+    langSel.parentNode.title = t('lang');
+    paintSnd();
+    fillLangs();
+  }
+  // Afrikaans is offered only where the device can speak it.
+  function fillLangs() {
+    langSel.innerHTML = ORDER.filter(function (c) { return !LANGS[c].needsVoice || c === L || voiceFor(c); })
+      .map(function (c) { return '<option value="' + c + '" lang="' + c + '"' + (c === L ? ' selected' : '') + '>' + LANGS[c].name + '</option>'; }).join('');
+  }
 
   // Get noticed: show the tip after a few seconds, once per visit.
   var seen = false;
@@ -146,87 +973,96 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
   // ------------------------------------------------------------------ speech
   var muted = false, voiceOn = !!SR, rec = null, listening = false, speakTimer = null;
   try { muted = localStorage.getItem('iva-muted') === '1'; } catch (e) {}
-  function paintSnd() { if (sndBtn) { sndBtn.innerHTML = muted ? ICON.mute : ICON.sound; sndBtn.setAttribute('aria-label', muted ? 'Unmute voice' : 'Mute voice'); } }
-  paintSnd();
+  function paintSnd() { if (sndBtn) { sndBtn.innerHTML = muted ? ICON.mute : ICON.sound; sndBtn.setAttribute('aria-label', muted ? t('unmute') : t('mute')); } }
   if (sndBtn) sndBtn.addEventListener('click', function () { muted = !muted; try { localStorage.setItem('iva-muted', muted ? '1' : '0'); } catch (e) {} if (muted && TTS) speechSynthesis.cancel(); paintSnd(); });
 
-  var voice = null;
-  function pickVoice() {
-    if (!TTS) return;
-    var vs = speechSynthesis.getVoices();
-    voice = vs.find(function (v) { return /en-IN/i.test(v.lang) && /female|heera|neerja|veena|google/i.test(v.name); }) ||
-      vs.find(function (v) { return /en-IN/i.test(v.lang); }) ||
-      vs.find(function (v) { return /en-(GB|US)/i.test(v.lang) && /female|zira|aria|jenny|samantha|google/i.test(v.name); }) ||
-      vs.find(function (v) { return /^en/i.test(v.lang); }) || null;
-  }
-  if (TTS) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  // Voices often arrive after the page loads: refresh the switcher, the auto-picked language and the no-voice note.
+  if (TTS) speechSynthesis.onvoiceschanged = function () {
+    if (!chosenByVisitor && !step) { var d = detectLang(); if (d !== L) { L = d; applyLang(); } }
+    fillLangs();
+    maybeNote();
+  };
 
-  function speak(text, then) {
-    var plain = text.replace(/<[^>]+>/g, '').replace(/hello@inraasolution\.com/g, 'hello at inraa solution dot com').replace(/₹/g, 'rupees ');
+  // build: a function(t) that writes the line in the language t speaks, so the same line can be shown
+  // in the visitor's language and, without a voice for it, spoken in English.
+  function speak(build, then) {
     if (!TTS || muted || panel.hidden) { if (then) then(); return; }
+    var lang = fallback() ? 'en' : L;
+    var plain = render(build, lang).replace(/<[^>]+>/g, '').replace(/[☀-➿]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, '').replace(/\s*\n+\s*/g, ' ')
+      .split(LEAD_TO).join(tr(lang)('emailSpoken')).replace(/₹/g, 'rupees ');
     speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(plain);
-    if (voice) u.voice = voice;
-    u.lang = voice ? voice.lang : 'en-IN';
+    var u = new SpeechSynthesisUtterance(plain), v = voiceFor(lang);
+    if (v) try { u.voice = v; } catch (e) { v = null; }
+    u.lang = v ? v.lang : locFor(lang);
     u.rate = 1.02;
     var done = false;
     function fin() { if (done) return; done = true; clearTimeout(speakTimer); head.classList.remove('iva-speaking'); if (then) then(); }
     u.onend = fin; u.onerror = fin;
     head.classList.add('iva-speaking');
-    speechSynthesis.speak(u);
+    try { speechSynthesis.speak(u); } catch (e) { fin(); return; } // speech must never stall the conversation
     speakTimer = setTimeout(fin, 2500 + plain.length * 75); // some browsers never fire onend
   }
 
   function listen() {
     if (!SR || !voiceOn || listening || panel.hidden) return;
     rec = new SR();
-    rec.lang = 'en-IN';
+    rec.lang = locFor(L); // recognition works in the visitor's language even when the voice falls back to English
     rec.interimResults = true;
     rec.continuous = false;
     var finalText = '';
     rec.onresult = function (e) {
-      var t = '';
-      for (var i = e.resultIndex; i < e.results.length; i++) { t += e.results[i][0].transcript; if (e.results[i].isFinal) finalText += e.results[i][0].transcript; }
-      input.value = finalText || t;
+      var tx = '';
+      for (var i = e.resultIndex; i < e.results.length; i++) { tx += e.results[i][0].transcript; if (e.results[i].isFinal) finalText += e.results[i][0].transcript; }
+      input.value = finalText || tx;
     };
     rec.onerror = function (e) {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { voiceOn = false; setStatus('Microphone is blocked, so please type your answers.'); }
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { voiceOn = false; setStatus(t('micBlocked')); }
     };
     rec.onend = function () {
       listening = false; micBtn.classList.remove('on'); setStatus('');
-      var t = (finalText || '').trim();
-      if (t) { input.value = ''; handle(t); }
+      var tx = (finalText || '').trim();
+      if (tx) { input.value = ''; handle(tx); }
     };
-    try { if (TTS) speechSynthesis.cancel(); rec.start(); listening = true; micBtn.classList.add('on'); setStatus('Listening… speak now'); } catch (e) { listening = false; }
+    try { if (TTS) speechSynthesis.cancel(); rec.start(); listening = true; micBtn.classList.add('on'); setStatus(t('listening')); } catch (e) { listening = false; }
   }
   function stopListening() { if (rec && listening) { try { rec.abort(); } catch (e) {} } listening = false; if (micBtn) micBtn.classList.remove('on'); setStatus(''); }
   if (micBtn) micBtn.addEventListener('click', function () { if (listening) { stopListening(); return; } voiceOn = true; listen(); });
-  function setStatus(t) { status.textContent = t; status.style.padding = t ? '4px 14px 0' : '0 14px'; }
+  function setStatus(s) { status.textContent = s; status.style.padding = s ? '4px 14px 0' : '0 14px'; }
 
   // ------------------------------------------------------------------ chat primitives
-  var transcript = [];
+  var transcript = [], last = null, notedFor = '';
   function add(who, html) {
     var m = el('div', 'iva-m ' + who, html);
+    if (who === 'u') m.dir = 'auto';
     log.appendChild(m);
     log.scrollTop = log.scrollHeight;
-    transcript.push((who === 'b' ? 'Assistant: ' : 'Visitor: ') + m.textContent);
+    if (who !== 'n') transcript.push((who === 'b' ? 'Assistant: ' : 'Visitor: ') + m.textContent);
     return m;
   }
+  // Tell the visitor once per language when their language has no voice on this device.
+  function maybeNote() {
+    if (panel.hidden || !step || !fallback() || notedFor === L) return;
+    notedFor = L;
+    add('n', esc(t('noVoice')));
+  }
+  // A chip is a dictionary key (label in the current language) or {id, label}.
   function chips(list) {
     chipsBox.innerHTML = '';
     (list || []).forEach(function (c) {
-      var b = el('button', 'iva-chip', esc(c));
+      var ch = typeof c === 'string' ? { id: c, label: t(c) } : c;
+      var b = el('button', 'iva-chip', esc(ch.label));
       b.type = 'button';
-      b.addEventListener('click', function () { stopListening(); handle(c); });
+      b.addEventListener('click', function () { stopListening(); handle(ch.label, ch); });
       chipsBox.appendChild(b);
     });
   }
   // Bot says something; when it finishes speaking, listen for the reply (unless a form is waiting).
-  function say(html, opts) {
+  function say(build, opts) {
     opts = opts || {};
+    last = { build: build, opts: opts };
     chips(opts.chips);
-    add('b', html);
-    speak(opts.speak || html, function () { if (!opts.noListen && step) listen(); });
+    add('b', render(build, L));
+    speak(opts.speak || build, function () { if (!opts.noListen && step) listen(); });
   }
   function cards(items) {
     var box = el('div', 'iva-cards');
@@ -241,38 +1077,66 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
 
   bar.addEventListener('submit', function (e) {
     e.preventDefault();
-    var t = input.value.trim();
-    if (!t) return;
+    var tx = input.value.trim();
+    if (!tx) return;
     input.value = '';
     stopListening();
-    handle(t);
+    handle(tx);
+  });
+
+  // The visitor picks a language: keep it, relabel everything and ask the current question again in it.
+  langSel.addEventListener('change', function () {
+    var c = langSel.value;
+    if (!STR[c] || c === L) return;
+    L = c; chosenByVisitor = true;
+    try { localStorage.setItem('iva-lang', c); } catch (e) {}
+    stopListening();
+    if (TTS) speechSynthesis.cancel();
+    applyLang();
+    if (!step || step === 'name') { start(); return; }
+    maybeNote();
+    if (step === 'form') { var f = log.querySelector('.iva-form'); if (f) { keepForm(f); f.remove(); } showForm(); return; }
+    if (last) say(last.build, last.opts);
   });
 
   // ------------------------------------------------------------------ understanding answers
-  var low = function (s) { return s.toLowerCase(); };
-  function has(s, words) { s = low(s); return words.some(function (w) { return s.indexOf(w) >= 0; }); }
-  function yes(s) { return has(s, ['yes', 'yeah', 'yep', 'sure', 'ok', 'okay', 'of course', 'definitely', 'willing', 'ready', 'can do', 'fine', 'absolutely', 'haan', 'already']) && !no(s); }
-  function no(s) { return /\b(no|nope|not|never|can't|cannot|won't|unable|don't)\b/i.test(s); }
+  var low = function (s) { return String(s).toLowerCase(); };
+  function words(group) { return (KW.en[group] || []).concat(L !== 'en' && KW[L] ? KW[L][group] || [] : []); }
+  function has(s, list) { s = low(s); return list.some(function (w) { return s.indexOf(w) >= 0; }); }
+  function kw(s, group) { return has(s, words(group)); }
+  function toks(s) { return low(s).split(/[\s,.!?;:،؟"“”„«»()]+/).filter(Boolean); }
+  function hasWord(s, list) { var tk = toks(s), ls = low(s); return list.some(function (w) { return w.indexOf(' ') >= 0 ? ls.indexOf(w) >= 0 : tk.indexOf(w) >= 0; }); }
+  function no(s) { return /\b(no|nope|not|never|can't|cannot|won't|unable|don't)\b/i.test(s) || (L !== 'en' && hasWord(s, (KW[L] || {}).no || [])); }
+  function yes(s) { return !no(s) && (has(s, KW.en.yes) || (L !== 'en' && hasWord(s, (KW[L] || {}).yes || []))); }
+  function reEsc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function prefixRe(group) { var l = words(group).slice().sort(function (a, b) { return b.length - a.length; }); return l.length ? new RegExp('^(' + l.map(reEsc).join('|') + ')(\\s+|$)', 'i') : null; }
+  function digits(s) { return String(s).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 0x660; }).replace(/[۰-۹]/g, function (d) { return d.charCodeAt(0) - 0x6F0; }); }
   function cleanName(s) {
-    s = s.replace(/^(hi|hello|hey)[,!. ]*/i, '').replace(/^(my name is|my name's|this is|i am|i'm|it's|it is|call me|name is)\s+/i, '').replace(/[.!?,]+$/, '').trim();
-    s = s.split(/\s+/).slice(0, 4).join(' ');
-    return s.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    var hi = prefixRe('hi'), nm = prefixRe('name');
+    s = s.trim().replace(/[,!.]+/g, ' ').trim();
+    if (hi) s = s.replace(hi, '').trim();
+    if (nm) s = s.replace(nm, '').trim();
+    s = s.replace(/[.!?,]+$/, '').split(/\s+/).slice(0, 4).join(' ');
+    return s.replace(/(^|\s)(\S)/g, function (m, a, c) { return a + c.toUpperCase(); });
   }
-  function cleanPlace(s) { return s.replace(/^(i am |i'm )?(from|in|based in|connecting from|calling from)\s+/i, '').replace(/^(i am|i'm)\s+(from|in)\s+/i, '').replace(/[.!?]+$/, '').trim(); }
+  function cleanPlace(s) { var p = prefixRe('place'); s = s.trim(); for (var i = 0; i < 2 && p; i++) s = s.replace(p, '').trim(); return s.replace(/[.!?]+$/, '').trim(); }
   function spokenEmail(s) {
-    var t = ' ' + low(s) + ' ';
-    t = t.replace(/\s(at the rate( of)?|at)\s/g, '@').replace(/\s(dot|period|point)\s/g, '.').replace(/\s(underscore)\s/g, '_').replace(/\s(dash|hyphen)\s/g, '-');
-    t = t.replace(/^(my email (id )?is|email (id )?is|it is|it's)\s*/i, '').replace(/\s+/g, '');
-    return t.replace(/[.,]+$/, '');
+    var tx = ' ' + low(digits(s)) + ' ';
+    words('at').slice().sort(function (a, b) { return b.length - a.length; }).forEach(function (w) { tx = tx.split(' ' + w + ' ').join('@'); });
+    words('dot').forEach(function (w) { tx = tx.split(' ' + w + ' ').join('.'); });
+    tx = tx.replace(/\s(underscore)\s/g, '_').replace(/\s(dash|hyphen)\s/g, '-');
+    tx = tx.replace(/^\s*(my email (id )?is|email (id )?is|it is|it's)\s*/i, '').replace(/\s+/g, '');
+    return tx.replace(/[.,]+$/, '');
   }
-  var NUM = { zero: '0', oh: '0', o: '0', one: '1', two: '2', to: '2', too: '2', three: '3', four: '4', for: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9' };
   function spokenPhone(s) {
-    var out = '', words = low(s).replace(/plus/g, ' + ').split(/[\s,.-]+/), rep = 1;
-    words.forEach(function (w) {
+    var num = {}; [KW.en.nums, (KW[L] || {}).nums || {}].forEach(function (m) { Object.keys(m).forEach(function (k) { num[k] = m[k]; }); });
+    var out = '', ws = low(digits(s)).replace(/plus/g, ' + ').split(/[\s,.-]+/), rep = 1;
+    ws.forEach(function (w) {
       if (w === 'double') { rep = 2; return; }
       if (w === 'triple') { rep = 3; return; }
-      var d = /^\+?\d+$/.test(w) ? w : NUM[w];
       if (w === '+') { out += '+'; return; }
+      var d = /^\+?\d+$/.test(w) ? w : num[w];
+      if (d === '+') { out += '+'; return; }
       if (d != null) { out += rep > 1 && d.length === 1 ? Array(rep + 1).join(d) : d; }
       rep = 1;
     });
@@ -291,124 +1155,141 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
       return openings;
     }).catch(function () { openings = []; return openings; });
   }
-  function products() {
+  // Product names stay as they are; taglines come from STR. Prices (in rupees) only in English.
+  function products(tt, lang) {
     var p = CFG.products || {};
-    var list = Object.keys(p).map(function (k) { return { name: p[k].name, text: p[k].tagline + (p[k].price ? ' (' + p[k].price + ')' : ''), url: p[k].url || '/#products' }; });
+    var list = Object.keys(p).map(function (k) {
+      var tag = STR[lang] && STR[lang]['p_' + k] ? tt('p_' + k) : p[k].tagline;
+      return { name: p[k].name, text: tag + (lang === 'en' && p[k].price ? ' (' + p[k].price + ')' : ''), url: p[k].url || '/#products' };
+    });
     if (!list.length) list = [
-      { name: 'Plotskart', text: 'Plot and flat sales for real-estate developers', url: 'https://plotskart.in' },
-      { name: 'Mandapkart', text: 'Online bookings for mahals and wedding venues', url: 'https://mandapkart.in' },
-      { name: 'Fitcheq', text: 'Diet, workouts and progress for gyms', url: 'https://fitcheq.inraasolution.com/demo/' },
-      { name: 'SmartCAD', text: 'Parking drawings to PTV Vissim models', url: '/SmartCAD/' },
+      { name: 'Plotskart', text: tt('p_plotskart'), url: 'https://plotskart.in' },
+      { name: 'Mandapkart', text: tt('p_mandapkart'), url: 'https://mandapkart.in' },
+      { name: 'Fitcheq', text: tt('p_fitcheq'), url: 'https://fitcheq.inraasolution.com/demo/' },
+      { name: 'SmartCAD', text: tt('p_smartcad'), url: '/SmartCAD/' },
     ];
-    list.push({ name: '2-3D', text: 'Drawings to 3D in the browser for builders, plot promoters and interior designers', url: '/2-3D/' });
+    list.push({ name: '2-3D', text: tt('p_23d'), url: '/2-3D/' });
     return list;
   }
 
   // ------------------------------------------------------------------ conversation
   var lead = {}, step = null;
-  var INTENTS = ['Looking for a job or internship', 'I want an app or software built', 'Just exploring your products'];
-  var CLIENT_KINDS = ['Convert my website into an app', 'I have an app idea', 'Explore your products'];
-  var SKILLS = ['App development (mobile or web apps)', 'Front-end / UI', 'Backend / databases', 'Data or AI', 'Testing / QA', 'Design', 'Something else'];
+  var INTENTS = ['intJob', 'intBuild', 'intExplore'];
+  var CLIENT_KINDS = ['ckWeb', 'ckIdea', 'ckExplore'];
+  var SKILLS = ['sk1', 'sk2', 'sk3', 'sk4', 'sk5', 'sk6', 'sk7'];
+  var PLATFORMS = ['plBoth', 'plAndroid', 'plIos', 'plWeb', 'plUnsure'];
+  var WHEN = ['wh1', 'wh2', 'wh3', 'wh4'];
+  var TIMES = ['tm1', 'tm2', 'tm3', 'tm4'];
 
-  function go(next, html, opts) { step = next; say(html, opts); }
+  function go(next, build, opts) { step = next; say(build, opts); }
+  // Answers picked from chips are kept in the visitor's language for the form and in English for the team.
+  function pick(field, build) { lead[field] = render(build, L); lead._loc[field] = lead[field]; lead._en[field] = render(build, 'en'); }
+  function val(field) { var v = lead[field]; return v && lead._en[field] && v === lead._loc[field] ? lead._en[field] : v; }
 
   function start() {
-    lead = { page: location.href, started: new Date().toString() };
-    transcript = [];
+    lead = { page: location.href, started: new Date().toString(), _en: {}, _loc: {} };
+    transcript = []; last = null; notedFor = '';
     log.innerHTML = '';
-    go('name', 'Hi, I’m the Inraa Assistant. 👋\nI can tell you about our products, help you start a project, or tell you about jobs at Inraa.\n\nFirst, what’s your name?',
-      { speak: 'Hi, I’m the Inraa Assistant. I can tell you about our products, help you start a project, or tell you about jobs at Inraa. First, what’s your name?' });
+    step = 'name';
+    maybeNote();
+    go('name', K('greet'));
   }
 
-  function handle(text) {
+  function handle(text, chip) {
     add('u', esc(text));
     chips([]);
-    var s = step;
+    var s = step, id = chip && chip.id;
     if (!s) return;
 
     if (s === 'name') {
       lead.name = cleanName(text) || text;
-      return go('where', 'Nice to meet you, ' + esc(lead.name) + '. Where are you connecting from? (City and country)');
+      return go('where', function (tt) { return tt('niceMeet', { name: esc(lead.name) }); });
     }
     if (s === 'where') {
       lead.location = cleanPlace(text) || text;
-      return go('intent', 'Thanks! What brings you to Inraa today?', { chips: INTENTS });
+      return go('intent', K('whatBrings'), { chips: INTENTS });
     }
     if (s === 'intent') {
-      if (has(text, ['job', 'career', 'intern', 'placement', 'hiring', 'vacanc', 'opening', 'work for', 'work with you', 'join', 'fresher', 'resume', 'cv', 'apply'])) return candidate();
-      if (has(text, ['explor', 'product', 'offering', 'just looking', 'browsing', 'what do you', 'what you do', 'services'])) { lead.type = 'Client'; return explore(); }
-      if (has(text, ['app', 'software', 'website', 'site', 'build', 'develop', 'project', 'quote', 'idea', 'convert', 'automat', 'business', 'client', 'need'])) return client();
-      return go('intent', 'Sorry, I didn’t catch that. Are you looking for a job, do you want something built, or are you exploring our products?', { chips: INTENTS });
+      if (id === 'intJob' || (!id && kw(text, 'job'))) return candidate();
+      if (id === 'intExplore' || (!id && kw(text, 'explore'))) { lead.type = 'Client'; return explore(); }
+      if (id === 'intBuild' || (!id && kw(text, 'build'))) return client();
+      return go('intent', K('intentRetry'), { chips: INTENTS });
     }
 
     // ---------- job seeker
     if (s === 'relocate') {
-      lead.relocate = yes(text) ? 'Yes' : no(text) ? 'No' : text;
-      var msg = lead.relocate === 'No' ? 'Thanks for being upfront. The role is in our Coimbatore office, five days a week, so do keep that in mind.\n\n' : 'Great. ';
-      return go('skill', msg + 'What are you best at?', { chips: SKILLS });
+      var isNo = id === 'rlNo' || (!id && no(text)), isYes = id === 'rlYes' || id === 'rlHere' || (!id && yes(text));
+      if (isNo) pick('relocate', K('noWord')); else if (isYes) pick('relocate', K('yesWord')); else lead.relocate = text;
+      return go('skill', function (tt) { return (isNo ? tt('relocNo') + '\n\n' : tt('relocYes') + ' ') + tt('bestAt'); }, { chips: SKILLS });
     }
     if (s === 'skill') {
-      lead.skill = text;
-      lead.appDev = has(text, ['app', 'android', 'ios', 'flutter', 'react', 'kotlin', 'swift', 'mobile', 'full stack', 'fullstack', 'full-stack', 'javascript', 'web app']);
-      if (lead.appDev) return go('built', 'That’s exactly what we’re looking for. Tell me briefly about an app you’ve built: what it does and what you used to build it.');
-      return go('built', 'Thanks. Right now we’re specifically looking for people who are good at application development. Have you built any apps, even small or college projects? Tell me briefly.');
+      if (id) pick('skill', K(id)); else lead.skill = text;
+      lead.appDev = id ? id === 'sk1' : kw(text, 'appdev');
+      return go('built', K(lead.appDev ? 'builtApp' : 'builtOther'));
     }
     if (s === 'built') {
       lead.projects = text;
-      return go('cemail', 'Thanks for sharing. What’s your email address, so our team can reply to you?');
+      return go('cemail', K('askEmailJob'));
     }
     if (s === 'cemail') {
       var em = spokenEmail(text);
-      if (!EMAIL_RE.test(em)) return go('cemail', 'I couldn’t quite get that email. Could you type it in the box below?', { noListen: true });
+      if (!EMAIL_RE.test(em)) return go('cemail', K('emailRetry'), { noListen: true });
       lead.email = em;
       return showForm();
     }
 
     // ---------- client
     if (s === 'kind') {
-      if (has(text, ['explor', 'product', 'offering'])) return explore();
-      if (has(text, ['website', 'site', 'convert', 'existing', 'web'])) { lead.need = 'Convert an existing website into an app'; return go('url', 'Got it. What’s your website address?'); }
-      if (has(text, ['idea', 'new', 'build', 'start'])) { lead.need = 'Build an app from an idea'; return go('idea', 'Exciting! Describe your idea in a sentence or two: what should the app do, and who will use it?'); }
-      return go('kind', 'Which of these fits best?', { chips: CLIENT_KINDS });
+      if (id === 'ckExplore' || (!id && kw(text, 'kindExplore'))) return explore();
+      if (id === 'ckWeb' || (!id && kw(text, 'web'))) { pick('need', K('needWeb')); return go('url', K('askUrl')); }
+      if (id === 'ckIdea' || (!id && kw(text, 'idea'))) { pick('need', K('needIdea')); return go('idea', K('askIdea')); }
+      return go('kind', K('kindRetry'), { chips: CLIENT_KINDS });
     }
     if (s === 'url') {
-      lead.website = text.replace(/\s+dot\s+/gi, '.').replace(/\s+/g, '');
-      return go('req', 'Thanks. What should the app do? Tell me the must-have features, for example online orders, payments, bookings or notifications.');
+      lead.website = digits(text).replace(/\s+(dot|punktum|punkt|piste|kropka|punt|نقطة|டாட்)\s+/gi, '.').replace(/\s+/g, '');
+      return go('req', K('askReq'));
     }
-    if (s === 'idea') { lead.requirement = text; return go('platform', 'Who should it run on?', { chips: ['Android and iPhone', 'Android only', 'iPhone only', 'Web', 'Not sure yet'] }); }
-    if (s === 'req') { lead.requirement = text; return go('platform', 'Which platforms do you need?', { chips: ['Android and iPhone', 'Android only', 'iPhone only', 'Web', 'Not sure yet'] }); }
-    if (s === 'platform') { lead.platform = text; return go('when', 'When would you like it to go live?', { chips: ['Within 1 month', '1–3 months', '3–6 months', 'No fixed date'] }); }
-    if (s === 'when') { lead.timeline = text; return contactStep(); }
+    if (s === 'idea') { lead.requirement = text; return go('platform', K('platformWho'), { chips: PLATFORMS }); }
+    if (s === 'req') { lead.requirement = text; return go('platform', K('platformWhich'), { chips: PLATFORMS }); }
+    if (s === 'platform') { if (id) pick('platform', K(id)); else lead.platform = text; return go('when', K('whenAsk'), { chips: WHEN }); }
+    if (s === 'when') { if (id) pick('timeline', K(id)); else lead.timeline = text; return contactStep(); }
     if (s === 'wantContact') {
-      if (yes(text) || has(text, ['call', 'contact', 'demo', 'talk'])) { lead.need = lead.need || 'Interested in our products'; return go('interest', 'Which product interests you most, or what would you like to talk about?', { chips: products().map(function (p) { return p.name; }).concat(['Something custom']) }); }
+      if (id === 'wcYes' || (!id && (yes(text) || kw(text, 'contact')))) {
+        if (!lead.need || lead.need === lead._loc.need) pick('need', K('needProducts'));
+        var names = products(t, L).map(function (p) { return { id: 'product', label: p.name }; }).concat(['custom']);
+        return go('interest', K('interestAsk'), { chips: names });
+      }
       step = 'done';
-      return say('No problem. You can browse everything on this site, or write to us any time at <a href="mailto:' + LEAD_TO + '">' + LEAD_TO + '</a>. Have a great day, ' + esc(lead.name) + '!', { chips: ['Start over'] });
+      return say(function (tt) { return tt('noThanks', { name: esc(lead.name) }) + '\n\n' + tt('book'); }, { chips: ['startOver'] });
     }
-    if (s === 'interest') { lead.requirement = 'Interested in: ' + text; return contactStep(); }
+    if (s === 'interest') {
+      pick('requirement', function (tt) { return tt('interestedIn', { x: id === 'custom' ? tt('custom') : text }); });
+      return contactStep();
+    }
     if (s === 'mode') {
-      lead.mode = has(text, ['phone', 'call', 'whatsapp', 'mobile']) ? 'Phone' : 'Email';
-      if (lead.mode === 'Phone') return go('time', 'What’s a good time to call you? (Your local time)', { chips: ['Morning (9–12)', 'Afternoon (12–4)', 'Evening (4–7)', 'Any time'] });
-      return go('email', 'And your email address?');
+      lead.mode = id === 'mPhone' || (!id && kw(text, 'phone')) ? 'Phone' : 'Email';
+      if (lead.mode === 'Phone') return go('time', K('callTimeAsk'), { chips: TIMES });
+      return go('email', K('emailAsk'));
     }
-    if (s === 'time') { lead.callTime = text; return go('phone', 'What’s your phone number, with country code?'); }
+    if (s === 'time') { if (id) pick('callTime', K(id)); else lead.callTime = text; return go('phone', K('phoneAsk')); }
     if (s === 'phone') {
       var ph = spokenPhone(text);
-      if (ph.replace(/\D/g, '').length < 7) return go('phone', 'I couldn’t get the full number. Could you type it below, with the country code?', { noListen: true });
+      if (ph.replace(/\D/g, '').length < 7) return go('phone', K('phoneRetry'), { noListen: true });
       lead.phone = ph;
-      return go('email', 'Thanks. And your email address?');
+      return go('email', K('emailAskThanks'));
     }
     if (s === 'email') {
       var e2 = spokenEmail(text);
-      if (!EMAIL_RE.test(e2)) return go('email', 'I couldn’t quite get that email. Could you type it in the box below?', { noListen: true });
+      if (!EMAIL_RE.test(e2)) return go('email', K('emailRetry'), { noListen: true });
       lead.email = e2;
-      if (lead.mode === 'Email') return go('phoneOpt', 'Would you like to share a phone number too? Say the number, or say “skip”.', { chips: ['Skip'] });
+      if (lead.mode === 'Email') return go('phoneOpt', K('phoneOpt'), { chips: ['skip'] });
       return showForm();
     }
     if (s === 'phoneOpt') {
-      if (!has(text, ['skip', 'no'])) { var p2 = spokenPhone(text); if (p2.replace(/\D/g, '').length >= 7) lead.phone = p2; }
+      if (id !== 'skip' && !kw(text, 'skip') && !no(text)) { var p2 = spokenPhone(text); if (p2.replace(/\D/g, '').length >= 7) lead.phone = p2; }
       return showForm();
     }
-    if (s === 'done') { if (has(text, ['start', 'over', 'again'])) return start(); }
+    if (s === 'done') { if (id === 'startOver' || kw(text, 'restart')) return start(); }
   }
 
   function candidate() {
@@ -418,65 +1299,68 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
     loadOpenings().then(function (list) {
       thinking.remove(); transcript.pop();
       var o = list[0];
-      var txt = o
-        ? 'Here’s what we’re hiring for right now:\n\n• ' + esc(o.title) + (o.facts.length ? ' (' + esc(o.facts.join(', ')) + ')' : '') + '\n\nYou can read the full details on our <a href="' + o.url + '">careers page</a>.'
-        : 'There are no open positions listed right now, but we’re always happy to meet good developers.';
       lead.opening = o ? o.title : 'No listed opening';
-      say(txt + '\n\nThe role is in person at our Coimbatore office, five days a week. Are you willing to move to Coimbatore and work from the office?', {
-        chips: ['Yes, I can', 'I’m already in Coimbatore', 'No'],
-        speak: (o ? 'Right now we’re hiring for ' + o.title + '. ' + o.facts.join(', ') + '. ' : '') + 'The role is in person at our Coimbatore office, five days a week. Are you willing to move to Coimbatore and work from the office?',
+      say(function (tt) {
+        return (o ? tt('hiring') + '\n\n• ' + esc(o.title) + (o.facts.length ? ' (' + esc(o.facts.join(', ')) + ')' : '') + '\n\n' + tt('readMore', { url: o.url }) : tt('noOpenings')) + '\n\n' + tt('relocAsk');
+      }, {
+        chips: ['rlYes', 'rlHere', 'rlNo'],
+        speak: function (tt) { return (o ? tt('hiringSpoken', { title: o.title }) + ' ' + o.facts.join(', ') + '. ' : '') + tt('relocAsk'); },
       });
     });
   }
 
   function client() {
     lead.type = 'Client';
-    go('kind', 'Great, we’d love to help. Which of these fits best?', { chips: CLIENT_KINDS });
+    go('kind', K('clientGreat'), { chips: CLIENT_KINDS });
   }
 
   function explore() {
-    lead.need = 'Exploring products';
-    var list = products();
+    pick('need', K('needExplore'));
     step = 'wantContact';
     chips([]);
-    add('b', 'Here’s what we offer. Each one is run by us and judged on the result it delivers for your business:');
-    cards(list);
-    say('Tap any of them to learn more. We also build custom apps and software.\n\nWould you like our team to contact you for a demo or a chat?', {
-      chips: ['Yes, please contact me', 'No, just browsing'],
-      speak: 'Here’s what we offer: ' + list.map(function (p) { return p.name + ', ' + p.text.replace(/\(.*\)/, ''); }).join('. ') + '. We also build custom apps. Would you like our team to contact you for a demo or a chat?',
+    add('b', esc(t('offerIntro')));
+    cards(products(t, L));
+    say(function (tt) { return tt('tapMore') + ' ' + tt('offerAsk'); }, {
+      chips: ['wcYes', 'wcNo'],
+      speak: function (tt, lang) {
+        return tt('offerSpoken') + ' ' + products(tt, lang).map(function (p) { return p.name + ', ' + p.text.replace(/\(.*\)/, ''); }).join('. ') + '. ' + tt('offerAsk');
+      },
     });
   }
 
   function contactStep() {
-    go('mode', 'Thanks, ' + esc(lead.name) + '. How would you like us to contact you?', { chips: ['Email', 'Phone call'] });
+    go('mode', function (tt) { return tt('howContact', { name: esc(lead.name) }); }, { chips: ['mEmail', 'mPhone'] });
   }
 
   // Review form: everything collected, editable, then sent to the team.
+  var formFields = [];
+  function keepForm(f) { formFields.forEach(function (x) { if (f.elements[x[0]]) lead[x[0]] = f.elements[x[0]].value.trim(); }); }
   function showForm() {
     step = 'form';
     stopListening();
     chips([]);
+    last = null;
     var isJob = lead.type === 'Job seeker';
-    var tz = '';
-    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
-    var fields = isJob
-      ? [['name', 'Name', 'text'], ['location', 'Current location', 'text'], ['relocate', 'Willing to work from Coimbatore, 5 days a week', 'text'], ['skill', 'Best at', 'text'], ['projects', 'Apps you’ve built', 'area'], ['email', 'Email', 'email']]
-      : [['name', 'Name', 'text'], ['location', 'Country / city', 'text'], ['need', 'What you need', 'text'], ['website', 'Website (if any)', 'text'], ['requirement', 'Requirement', 'area'], ['platform', 'Platforms', 'text'], ['timeline', 'Timeline', 'text'],
-        ['mode', 'Contact me by', 'select'], ['callTime', 'Best time to call (' + (tz || 'your local time') + ')', 'text'], ['email', 'Email', 'email'], ['phone', 'Phone (with country code)', 'tel']];
+    var tz = WHERE.tz;
+    var fields = formFields = isJob
+      ? [['name', 'fName', 'text'], ['location', 'fLocJob', 'text'], ['relocate', 'fRelocate', 'text'], ['skill', 'fSkill', 'text'], ['projects', 'fProjects', 'area'], ['email', 'fEmail', 'email']]
+      : [['name', 'fName', 'text'], ['location', 'fLoc', 'text'], ['need', 'fNeed', 'text'], ['website', 'fWebsite', 'text'], ['requirement', 'fReq', 'area'], ['platform', 'fPlatform', 'text'], ['timeline', 'fTimeline', 'text'],
+        ['mode', 'fMode', 'select'], ['callTime', 'fCallTime', 'text'], ['email', 'fEmail', 'email'], ['phone', 'fPhone', 'tel']];
     var f = el('form', 'iva-form');
     f.noValidate = true;
-    var html = '<div style="font-size:13.5px;color:#1f1f1f;font-weight:600">Please check your details</div>';
+    var html = '<div style="font-size:13.5px;color:#1f1f1f;font-weight:600">' + esc(t('checkDetails')) + '</div>';
     fields.forEach(function (x) {
-      var v = esc(lead[x[0]] || '');
-      if (x[2] === 'area') html += '<label>' + x[1] + '<textarea name="' + x[0] + '">' + v + '</textarea></label>';
-      else if (x[2] === 'select') html += '<label>' + x[1] + '<select name="' + x[0] + '"><option' + (lead.mode !== 'Phone' ? ' selected' : '') + '>Email</option><option' + (lead.mode === 'Phone' ? ' selected' : '') + '>Phone</option></select></label>';
-      else html += '<label>' + x[1] + '<input name="' + x[0] + '" type="' + x[2] + '" value="' + v + '"></label>';
+      var v = esc(lead[x[0]] || ''), label = esc(t(x[1], { tz: tz || t('localTime') }));
+      var ltr = x[2] === 'email' || x[2] === 'tel' || x[0] === 'website' ? ' dir="ltr"' : ' dir="auto"';
+      if (x[2] === 'area') html += '<label>' + label + '<textarea name="' + x[0] + '"' + ltr + '>' + v + '</textarea></label>';
+      else if (x[2] === 'select') html += '<label>' + label + '<select name="' + x[0] + '"><option value="Email"' + (lead.mode !== 'Phone' ? ' selected' : '') + '>' + esc(t('fEmail')) + '</option><option value="Phone"' + (lead.mode === 'Phone' ? ' selected' : '') + '>' + esc(t('optPhone')) + '</option></select></label>';
+      else html += '<label>' + label + '<input name="' + x[0] + '" type="' + x[2] + '" value="' + v + '"' + ltr + '></label>';
     });
-    html += '<div class="iva-err" hidden></div><button class="iva-go" type="submit">' + (isJob ? 'Send my details' : 'Send to Inraa') + '</button>' +
-      '<div class="iva-note">Your details go only to Inraa’s team at ' + LEAD_TO + ', so we can reply to you.</div>';
+    html += '<div class="iva-err" hidden></div><button class="iva-go" type="submit">' + esc(t(isJob ? 'sendJob' : 'sendClient')) + '</button>' +
+      '<div class="iva-note">' + esc(t('formNote')) + '</div>';
     f.innerHTML = html;
-    var msg = isJob ? 'Almost done. Please check your details below and fix anything I misheard, then tap Send.' : 'Here’s a summary of your request. Please check it, fix anything I misheard, and tap Send.';
-    add('b', msg);
+    var msg = K(isJob ? 'formMsgJob' : 'formMsgClient');
+    add('b', esc(t(isJob ? 'formMsgJob' : 'formMsgClient')));
     log.appendChild(f);
     log.scrollTop = log.scrollHeight;
     speak(msg);
@@ -484,48 +1368,60 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var err = f.querySelector('.iva-err'), btn = f.querySelector('.iva-go');
-      fields.forEach(function (x) { lead[x[0]] = f.elements[x[0]].value.trim(); });
+      keepForm(f);
       err.hidden = true;
-      if (!lead.name) { err.textContent = 'Please add your name.'; err.hidden = false; return; }
-      if (!EMAIL_RE.test(lead.email || '')) { err.textContent = 'Please check your email address.'; err.hidden = false; f.elements.email.focus(); return; }
-      if (!isJob && lead.mode === 'Phone' && (lead.phone || '').replace(/\D/g, '').length < 7) { err.textContent = 'Please add a phone number so we can call you.'; err.hidden = false; f.elements.phone.focus(); return; }
-      btn.disabled = true; btn.textContent = 'Sending…';
+      if (!lead.name) { err.textContent = t('errName'); err.hidden = false; return; }
+      if (!EMAIL_RE.test(lead.email || '')) { err.textContent = t('errEmail'); err.hidden = false; f.elements.email.focus(); return; }
+      if (!isJob && lead.mode === 'Phone' && (lead.phone || '').replace(/\D/g, '').length < 7) { err.textContent = t('errPhone'); err.hidden = false; f.elements.phone.focus(); return; }
+      btn.disabled = true; btn.textContent = t('sending');
       send(isJob).then(function () {
         f.remove();
         finish(isJob);
       }).catch(function () {
-        btn.disabled = false; btn.textContent = 'Try again';
-        err.innerHTML = 'Sorry, that didn’t send. Please try again, or email us at <a href="mailto:' + LEAD_TO + '">' + LEAD_TO + '</a>.';
+        btn.disabled = false; btn.textContent = t('tryAgain');
+        err.innerHTML = t('sendFail');
         err.hidden = false;
       });
     });
   }
 
-  function send(isJob) {
+  // What goes to the team, in English labels: country and language first, then the answers.
+  function leadData(isJob) {
+    var who = { 'Lead type': isJob ? 'Job seeker' : 'Client', Name: lead.name,
+      'Detected country': countryName(WHERE.cc) + ' (from ' + WHERE.how + ')',
+      'Language used': LANGS[L].en + ' (' + locFor(L) + '), ' + (chosenByVisitor ? 'picked by the visitor' : 'auto-detected'),
+      Voice: !TTS ? 'No speech in this browser' : muted ? 'Muted' : fallback() ? 'No ' + LANGS[L].en + ' voice on the device, spoke English' : 'Spoke ' + LANGS[L].en,
+      'Browser languages': navLangs().join(', ') };
     var data = isJob
-      ? { 'Lead type': 'Job seeker', Name: lead.name, 'Current location': lead.location, Opening: lead.opening, 'Willing to work from Coimbatore 5 days': lead.relocate, 'Best at': lead.skill, 'Good at app development': lead.appDev ? 'Yes' : 'Not stated', 'Apps built': lead.projects, email: lead.email }
-      : { 'Lead type': 'Client', Name: lead.name, 'Country / city': lead.location, Need: lead.need, Website: lead.website, Requirement: lead.requirement, Platforms: lead.platform, Timeline: lead.timeline, 'Contact by': lead.mode, 'Best time to call': lead.callTime, Phone: lead.phone, email: lead.email };
-    Object.keys(data).forEach(function (k) { if (!data[k]) delete data[k]; });
-    data['Page'] = lead.page;
-    data['Conversation'] = transcript.join('\n').slice(0, 4000);
-    data._subject = (isJob ? 'Voice assistant · Job seeker: ' : 'Voice assistant · New client lead: ') + lead.name;
-    data._replyto = lead.email;
-    data._template = 'table';
-    data._captcha = 'false';
+      ? { 'Current location': lead.location, Opening: lead.opening, 'Willing to work from Coimbatore 5 days': val('relocate'), 'Best at': val('skill'), 'Good at app development': lead.appDev ? 'Yes' : 'Not stated', 'Apps built': lead.projects, email: lead.email }
+      : { 'Country / city': lead.location, Need: val('need'), Website: lead.website, Requirement: val('requirement'), Platforms: val('platform'), Timeline: val('timeline'), 'Contact by': lead.mode, 'Best time to call': val('callTime'), Phone: lead.phone, email: lead.email };
+    Object.keys(data).forEach(function (k) { who[k] = data[k]; });
+    Object.keys(who).forEach(function (k) { if (!who[k]) delete who[k]; });
+    who['Page'] = lead.page;
+    who['Conversation'] = transcript.join('\n').slice(0, 4000);
+    who._subject = (isJob ? 'Voice assistant · Job seeker: ' : 'Voice assistant · New client lead: ') + lead.name + ' (' + countryName(WHERE.cc) + ', ' + LANGS[L].en + ')';
+    who._replyto = lead.email;
+    who._template = 'table';
+    who._captcha = 'false';
+    return who;
+  }
+  function send(isJob) {
     return fetch('https://formsubmit.co/ajax/' + LEAD_TO, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data),
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(leadData(isJob)),
     }).then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || 'send failed'); }); });
   }
 
   function finish(isJob) {
     step = 'done';
     if (isJob) {
-      var m = lead.appDev ? 'Thank you, ' + esc(lead.name) + '! Your details are with our team.\n\nYour next step: email your portfolio and resume to <a href="mailto:' + LEAD_TO + '?subject=Portfolio%20-%20' + encodeURIComponent(lead.name) + '">' + LEAD_TO + '</a>, with links to the apps you’ve built.'
-        : 'Thank you, ' + esc(lead.name) + '! Your details are with our team.\n\nPlease email your portfolio and resume to <a href="mailto:' + LEAD_TO + '?subject=Portfolio%20-%20' + encodeURIComponent(lead.name) + '">' + LEAD_TO + '</a>. Include any apps you’ve built; that’s what we look at first.';
-      return say(m + '\n\nGood luck!', { chips: ['Start over'], noListen: true, speak: 'Thank you, ' + lead.name + '! Your details are with our team. Please email your portfolio and resume to hello@inraasolution.com. Good luck!' });
+      return say(function (tt) {
+        return tt(lead.appDev ? 'thanksJobApp' : 'thanksJob', { name: esc(lead.name), mail: mailLink('Portfolio - ' + lead.name) }) + '\n\n' + tt('goodLuck');
+      }, { chips: ['startOver'], noListen: true });
     }
-    var when = lead.mode === 'Phone' ? 'We’ll call you' + (lead.callTime ? ' in the ' + lead.callTime.toLowerCase().replace(/\s*\(.*\)/, '') : '') + ', usually within one working day.' : 'We’ll email you within one working day.';
-    say('Thank you, ' + esc(lead.name) + '! Your request is with our team. ' + when + '\n\nYou can also write to us any time at <a href="mailto:' + LEAD_TO + '">' + LEAD_TO + '</a>.', { chips: ['Start over'], noListen: true });
+    say(function (tt) {
+      var when = lead.mode === 'Phone' ? (lead.callTime ? tt('willCallAt', { time: esc(lead.callTime) }) : tt('willCall')) : tt('willEmail');
+      return tt('thanksClient', { name: esc(lead.name) }) + ' ' + when + '\n\n' + tt('book');
+    }, { chips: ['startOver'], noListen: true });
   }
 
   // ------------------------------------------------------------------ open / close
@@ -541,6 +1437,7 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
     head.classList.remove('iva-speaking');
     panel.hidden = true; fab.hidden = false;
   }
+  applyLang();
   fab.addEventListener('click', open);
   panel.querySelector('.iva-cls').addEventListener('click', close);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) close(); });
