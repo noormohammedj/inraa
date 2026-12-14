@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /worker/
+Disallow: /SmartCAD/app/code.html
+
+Sitemap: https://inraasolution.com/sitemap.xml
