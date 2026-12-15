@@ -1,6 +1,10 @@
 /* Inraa voice assistant: a floating robot that talks with visitors (speech in and out, or typing),
    finds out who they are and why they came, and emails the details to the team.
 
+   - Anyone can ask about Inraa at any point: what we do, RaaS, prices, turnaround, the team, the voice agent plans.
+     Answers come only from /assets/voice/<language>.json, so they can be edited there without touching this file.
+     A question with no approved answer is never guessed at: the visitor is offered to send it to the team.
+     Open the robot from a page with <button data-talk> or <button data-talk="vaplans">, or link to /#talk.
    - Job seekers hear the current openings (read live from /careers/), answer a few screening questions,
      and are asked to email their portfolio.
    - Clients describe what they want built, or hear about our products, then leave contact details.
@@ -791,6 +795,25 @@
   try { var saved = localStorage.getItem('iva-lang'); if (saved && STR[saved]) { L = saved; chosenByVisitor = true; } } catch (e) {}
   if (!chosenByVisitor) L = detectLang();
 
+  // ------------------------------------------------------------------ what the assistant knows (one JSON file per language)
+  // t: {topic: [chip label, answer, 'keyword|two words|~weak keyword']}, pk: product sectors, qw: words that open a question.
+  var KB = {}, kbWait = {};
+  function loadKb(code) {
+    if (KB[code]) return Promise.resolve(KB[code]);
+    return kbWait[code] = kbWait[code] || fetch('/assets/voice/' + code + '.json?v=1', { credentials: 'same-origin' }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function (j) { KB[code] = j; return j; }).catch(function () { kbWait[code] = null; return null; });
+  }
+  function ready() { return Promise.all([loadKb('en'), loadKb(L)]); }
+  function ui(key) { return function (tt, lang) { return ((KB[lang] || KB.en).ui[key]) || KB.en.ui[key]; }; }
+  var INR = /^Asia\/(Kolkata|Calcutta)$/.test(WHERE.tz);
+  var PLAN = INR ? { rm: '₹4,999', rs: '₹24,999', sm: '₹19,999', ss: '₹69,999', fm: '₹39,999', fs: '₹1,19,999' }
+    : { rm: '$79', rs: '$399', sm: '$349', ss: '$1,199', fm: '$699', fs: '$2,499' };
+  // "1,999" would read as a decimal in these languages.
+  function localNum(str, lang) { return /^(en|ar|ta)$/.test(lang) ? str : str.replace(/(\d),(?=\d{2,3}(?!\d))/g, lang === 'da' ? '$1.' : '$1\u00a0'); }
+  function answerText(id, lang) { return localNum(fill((KB[lang] || KB.en).t[id][1], PLAN), lang); }
+
   function fill(s, vars) { return s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; }); }
   function mailLink(subject) { return '<a href="mailto:' + LEAD_TO + (subject ? '?subject=' + encodeURIComponent(subject) : '') + '" dir="ltr">' + LEAD_TO + '</a>'; }
   function tr(lang) {
@@ -989,7 +1012,7 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
     if (!TTS || muted || panel.hidden) { if (then) then(); return; }
     var lang = fallback() ? 'en' : L;
     var plain = render(build, lang).replace(/<[^>]+>/g, '').replace(/[☀-➿]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, '').replace(/\s*\n+\s*/g, ' ')
-      .split(LEAD_TO).join(tr(lang)('emailSpoken')).replace(/₹/g, 'rupees ');
+      .split(LEAD_TO).join(tr(lang)('emailSpoken')).replace(/(\d)[\u00a0,.](?=\d{2,3}(?!\d))/g, '$1').replace(/₹/g, (KB[lang] ? KB[lang].ui.rupee : 'rupees') + ' ');
     speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(plain), v = voiceFor(lang);
     if (v) try { u.voice = v; } catch (e) { v = null; }
@@ -1045,11 +1068,17 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
     notedFor = L;
     add('n', esc(t('noVoice')));
   }
+  function chipLabel(c, lang) {
+    var k = KB[lang] || KB.en, id = c.slice(2);
+    if (c.indexOf('q:') === 0) return k.ui[id] || k.t[id][0];
+    if (c.indexOf('u:') === 0) return k.ui[id];
+    return tr(lang)(c);
+  }
   // A chip is a dictionary key (label in the current language) or {id, label}.
   function chips(list) {
     chipsBox.innerHTML = '';
     (list || []).forEach(function (c) {
-      var ch = typeof c === 'string' ? { id: c, label: t(c) } : c;
+      var ch = typeof c === 'string' ? { id: c, label: chipLabel(c, L) } : c;
       var b = el('button', 'iva-chip', esc(ch.label));
       b.type = 'button';
       b.addEventListener('click', function () { stopListening(); handle(ch.label, ch); });
@@ -1062,6 +1091,7 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
     last = { build: build, opts: opts };
     chips(opts.chips);
     add('b', render(build, L));
+    if (opts.quiet) return;
     speak(opts.speak || build, function () { if (!opts.noListen && step) listen(); });
   }
   function cards(items) {
@@ -1093,11 +1123,14 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
     stopListening();
     if (TTS) speechSynthesis.cancel();
     applyLang();
-    if (!step || step === 'name') { start(); return; }
+    ready().then(function () { if (L === c) resume(); });
+  });
+  function resume() {
+    if (!step || step === 'name' && !after || step === 'ask' && transcript.length < 2) { start(); return; }
     maybeNote();
     if (step === 'form') { var f = log.querySelector('.iva-form'); if (f) { keepForm(f); f.remove(); } showForm(); return; }
     if (last) say(last.build, last.opts);
-  });
+  }
 
   // ------------------------------------------------------------------ understanding answers
   var low = function (s) { return String(s).toLowerCase(); };
@@ -1144,6 +1177,64 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
   }
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 
+  // ------------------------------------------------------------------ which topic is this question about?
+  function norm(s) {
+    return low(digits(s)).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/['’]/g, '').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim().split(' ')
+      .map(function (w) { var r = w.replace(/^و?(ال|لل)/, ''); return r.length > 1 ? r : w; });
+  }
+  // Short Latin words must match exactly; longer ones also match with an ending ("booking" finds "bookings").
+  function wordHit(w, k) { return w === k || (k.length > 4 || /[^\u0000-\u024F]/.test(k)) && k.length > 2 && w.indexOf(k) === 0; }
+  function score(tk, list) {
+    var used = {}, sum = 0;
+    list.split('|').map(function (k) { return { weak: k[0] === '~', w: norm(k) }; }).sort(function (a, b) { return b.w.length - a.w.length; }).forEach(function (k) {
+      for (var i = 0; i + k.w.length <= tk.length; i++) {
+        var ok = k.w.every(function (w, j) { return !used[i + j] && wordHit(tk[i + j], w); });
+        if (!ok) continue;
+        k.w.forEach(function (w, j) { used[i + j] = 1; });
+        sum += k.weak ? 1 : k.w.length > 1 ? k.w.length + 2 : 2;
+        return;
+      }
+    });
+    return sum;
+  }
+  var BRAND = { plotskart: /\bplots? ?[kc]art/, mandapkart: /\bmandap ?[kc]art/, fitcheq: /\bfit ?che(q|ck|que)/, smartcad: /\bsmart ?cad|\bvissim/, '23d': /\b2 ?(to )?3 ?d\b|\b2d to 3d/ };
+  var WHY = ['why', 'hvorfor', 'varför', 'miksi', 'dlaczego', 'czemu', 'hoekom', 'waarom', 'لماذا', 'ليش', 'ஏன்', 'yen'];
+  function topicIn(tk, lang) {
+    var k = KB[lang], sc = {}, best = null;
+    if (!k) return null;
+    Object.keys(k.t).forEach(function (id) { sc[id] = score(tk, k.t[id][2]); });
+    ['jobs', 'products', 'contact'].forEach(function (id) { sc[id] = score(tk, k[id]); });
+    Object.keys(k.pk).forEach(function (id) { sc['p:' + id] = score(tk, k.pk[id]); });
+    Object.keys(sc).forEach(function (id) { if (sc[id] >= 2 && (!best || sc[id] > sc[best])) best = id; });
+    if (!best) return null;
+    var named = ['vareception', 'vasales', 'vafounder'].filter(function (id) { return sc[id] >= 1; });
+    if (named.length > 1 && named.some(function (id) { return sc[id] >= 2; })) return 'vaplans';
+    var why = tk.some(function (w) { return WHY.indexOf(w) >= 0; });
+    var inVa = topic ? topic.indexOf('va') === 0 : /^\/voice-agent/.test(location.pathname);
+    if (best === 'raas' && why) best = 'whyraas';
+    if (best === 'va' && why) best = 'vawhy';
+    if (best === 'price' || best === 'vaplans' || best === 'va' && sc.price >= 2) {
+      var plan = ['vareception', 'vasales', 'vafounder'].filter(function (id) { return sc[id] >= 2; });
+      if (plan.length) best = plan.length > 1 ? 'vaplans' : plan[0];
+      else if (best === 'price' && (why || sc.cheap >= 2)) best = 'cheap';
+      else if (inVa || sc.va >= 2) best = 'vaplans';
+    }
+    if (best === 'process' && (inVa || sc.va >= 2)) best = 'vahow';
+    return best;
+  }
+  function findTopic(text) {
+    if (!KB.en) return null;
+    var tk = norm(text), flat = tk.join(' ');
+    for (var b in BRAND) if (BRAND[b].test(flat)) return 'p:' + b;
+    return topicIn(tk, L) || (L !== 'en' ? topicIn(tk, 'en') : null);
+  }
+  function isQuestion(text) {
+    if (/[?؟]\s*$/.test(text)) return true;
+    var flat = ' ' + norm(text).join(' ') + ' ';
+    return [L, 'en'].some(function (c) { return KB[c] && KB[c].qw.some(function (q) { var i = flat.indexOf(' ' + norm(q).join(' ') + ' '); return c === 'ta' ? i >= 0 : i === 0; }); });
+  }
+
   // ------------------------------------------------------------------ data from the site
   var openings = null; // [{title, facts:[...], url}]
   function loadOpenings() {
@@ -1173,7 +1264,21 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
   }
 
   // ------------------------------------------------------------------ conversation
-  var lead = {}, step = null;
+  var lead = {}, step = null, after = null, topic = null, cta = null, openingShown = false;
+  var MENU = /^\/voice-agent/.test(location.pathname) ? ['q:vaplans', 'q:vawhy', 'q:vahow', 'q:vademo', 'q:bot', 'q:raas', 'q:jobs']
+    : ['q:about', 'q:raas', 'q:products', 'q:price', 'q:va', 'q:partner', 'q:jobs', 'intBuild'];
+  // What to offer after each answer.
+  var NEXT = {
+    about: ['q:raas', 'q:products', 'q:team', 'q:vision'], raas: ['q:whyraas', 'q:process', 'q:price', 'intBuild'], whyraas: ['q:process', 'q:cheap', 'q:sla', 'intBuild'],
+    vision: ['q:motto', 'q:raas', 'q:partner'], motto: ['q:raas', 'q:vision', 'q:partner'], team: ['q:jobs', 'q:where', 'q:proof'], where: ['q:team', 'q:sla', 'intBuild'],
+    partner: ['q:sla', 'q:cheap', 'q:proof', 'intBuild'], sla: ['q:time', 'q:price', 'q:partner'], time: ['q:process', 'q:price', 'intBuild'],
+    price: ['q:cheap', 'q:vaplans', 'q:products', 'intBuild'], cheap: ['q:price', 'q:proof', 'q:partner'], process: ['q:time', 'q:price', 'intBuild'], build: ['intBuild', 'q:price', 'q:time'],
+    data: ['q:cancel', 'q:process'], proof: ['q:products', 'q:vademo', 'q:team'], cancel: ['q:data', 'q:price'],
+    va: ['q:vawhy', 'q:vaplans', 'q:vahow', 'q:vademo'], vawhy: ['q:vaplans', 'q:vatrust', 'q:vademo'], vaplans: ['q:vareception', 'q:vasales', 'q:vafounder', 'q:vademo'],
+    vareception: ['q:vasales', 'q:vafounder', 'q:vademo'], vasales: ['q:vareception', 'q:vafounder', 'q:vademo'], vafounder: ['q:valangs', 'q:vasales', 'q:vademo'],
+    vahow: ['q:vatrust', 'q:vaplans', 'q:vademo'], vatrust: ['q:vahow', 'q:cancel', 'q:vademo'], valangs: ['q:vafounder', 'q:vademo'], vademo: ['wcYes', 'q:vaplans', 'q:vahow'],
+    bot: ['q:va', 'q:vaplans', 'q:about'], thanks: ['wcYes', 'startOver'],
+  };
   var INTENTS = ['intJob', 'intBuild', 'intExplore'];
   var CLIENT_KINDS = ['ckWeb', 'ckIdea', 'ckExplore'];
   var SKILLS = ['sk1', 'sk2', 'sk3', 'sk4', 'sk5', 'sk6', 'sk7'];
@@ -1187,12 +1292,104 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
   function val(field) { var v = lead[field]; return v && lead._en[field] && v === lead._loc[field] ? lead._en[field] : v; }
 
   function start() {
-    lead = { page: location.href, started: new Date().toString(), _en: {}, _loc: {} };
+    lead = { page: location.href, started: new Date().toString(), _en: {}, _loc: {}, _asked: [] };
     transcript = []; last = null; notedFor = '';
     log.innerHTML = '';
-    step = 'name';
+    after = null; topic = null; cta = null; openingShown = false;
+    step = KB.en ? 'ask' : 'name';
     maybeNote();
-    go('name', K('greet'));
+    if (KB.en) go('ask', ui('greet'), { chips: MENU, quiet: quiet });
+    else go('name', K('greet'), { quiet: quiet }); // the knowledge file did not load: name, place, reason for the visit
+  }
+
+  // Contact flows need a name; questions do not, so it is asked only when a visitor wants something sent.
+  function withName(next) {
+    if (lead.name) return next();
+    after = next;
+    go('name', ui('askName'));
+  }
+  // Answer a topic. back: the question to return to when the visitor asked in the middle of a flow.
+  function answer(id, back) {
+    if (lead._asked.indexOf(id) < 0) lead._asked.push(id);
+    if (!back) { step = 'ask'; topic = id; cta = null; }
+    var opts = back ? back.opts : { chips: NEXT[id] || MENU }, items = null, build;
+    if (id === 'products') { if (!back) return explore(); build = ui('products'); items = products(t, L); build = K('offerIntro'); }
+    else if (id === 'contact') { build = K('book'); if (!back) { opts = { chips: ['wcYes', 'q:where', 'q:sla'] }; cta = 'wcYes'; } }
+    else if (id.indexOf('p:') === 0) {
+      var key = id.slice(2);
+      items = products(t, L).filter(function (p) { return low(p.name).replace(/\W/g, '') === key; });
+      build = function (tt, lang) {
+        var p = (CFG.products || {})[key], own = products(tt, lang).filter(function (x) { return low(x.name).replace(/\W/g, '') === key; })[0];
+        return lang === 'en' && p ? p.name + ': ' + p.summary + ' ' + p.price + '.' : own.name + ': ' + own.text + '.';
+      };
+      if (!back) { opts = { chips: ['wcYes', 'q:products', 'q:raas', 'q:sla'] }; cta = 'wcYes'; }
+    }
+    else build = function (tt, lang) { return answerText(id, lang); };
+    if (!back && (id === 'vademo' || id === 'thanks')) cta = 'wcYes';
+    if (!back && (NEXT[id] || []).indexOf('intBuild') >= 0) cta = 'intBuild';
+    if (!back) { say(build, opts); if (items) cards(items); return; }
+    say(function (tt, lang) { return render(build, lang) + '\n\n' + ui('back')(tt, lang) + ' ' + render(back.build, lang); }, opts);
+    last = back;
+  }
+  function showJobs(back) {
+    if (lead._asked.indexOf('jobs') < 0) lead._asked.push('jobs');
+    if (!back) { step = 'ask'; topic = 'jobs'; cta = 'intJob'; }
+    var s0 = step;
+    loadOpenings().then(function (list) {
+      if (step !== s0) return;
+      var o = list[0];
+      if (!back) openingShown = !!o;
+      say(function (tt, lang) {
+        return (o ? tt('hiring') + '\n\n• ' + esc(o.title) + (o.facts.length ? ' (' + esc(o.facts.join(', ')) + ')' : '') + '\n\n' + tt('readMore', { url: o.url }) : tt('noOpenings')) +
+          (back ? '\n\n' + ui('back')(tt, lang) + ' ' + render(back.build, lang) : '');
+      }, { chips: back ? back.opts.chips : ['intJob', 'q:team', 'q:where', 'q:about'], noListen: back && back.opts.noListen });
+      if (back) last = back;
+    });
+  }
+  // Nothing matched: say so and offer to pass it on.
+  function ask(text) {
+    var id = findTopic(text);
+    if (id === 'jobs') return showJobs();
+    if (id) return answer(id);
+    if (toks(text).every(function (w) { return words('hi').indexOf(w) >= 0; })) return go('ask', ui('menu'), { chips: MENU });
+    if (cta && yes(text)) return act(cta);
+    if (cta && no(text)) { cta = null; return go('ask', ui('menu'), { chips: MENU }); }
+    if (!isQuestion(text) && kw(text, 'build')) return client();
+    lead.question = text; cta = 'u:sendQ'; topic = null;
+    go('ask', ui('noAnswer'), { chips: ['u:sendQ'].concat(MENU.slice(0, 4)) });
+  }
+  // A chip, or a spoken "yes" to what was just offered.
+  function act(id) {
+    cta = null;
+    if (id === 'startOver') return start();
+    if (id === 'q:jobs') return showJobs();
+    if (id.indexOf('q:') === 0) return answer(id.slice(2));
+    if (id === 'intJob') return candidate();
+    if (id === 'intBuild') return client();
+    if (id === 'u:sendQ') {
+      lead.type = 'Client';
+      pick('need', ui('needQ'));
+      lead.requirement = lead.question;
+      return contactStep();
+    }
+    // wcYes
+    lead.type = 'Client';
+    if (topic && topic.indexOf('va') === 0 || !topic && /^\/voice-agent/.test(location.pathname)) {
+      pick('need', ui('needVoice'));
+      return go('vurl', K('askUrl'));
+    }
+    if (topic && topic.indexOf('p:') === 0) {
+      var nm = products(t, L).filter(function (p) { return low(p.name).replace(/\W/g, '') === topic.slice(2); })[0].name;
+      pick('need', K('needProducts'));
+      pick('requirement', function (tt) { return tt('interestedIn', { x: nm }); });
+      return contactStep();
+    }
+    return askInterest();
+  }
+  function askInterest() {
+    if (!lead.need || lead.need === lead._loc.need) pick('need', K('needProducts'));
+    var names = products(t, L).map(function (p) { return { id: 'product', label: p.name }; }).concat(['q:va', 'custom']);
+    return go('interest', K('interestAsk'), { chips: names });
   }
 
   function handle(text, chip) {
@@ -1201,12 +1398,21 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
     var s = step, id = chip && chip.id;
     if (!s) return;
 
+    if (s === 'ask' || s === 'done') return id ? act(id) : s === 'done' && kw(text, 'restart') && !findTopic(text) ? start() : ask(text);
+    // A question in the middle of a flow: answer it, then ask ours again. Long free-text answers count only with a question mark.
+    if (!id && s !== 'wantContact' && last && (/^(idea|req|built)$/.test(s) ? /[?؟]\s*$/.test(text) : isQuestion(text))) {
+      var tp = findTopic(text);
+      if (tp === 'jobs') return showJobs(last);
+      if (tp) return answer(tp, last);
+    }
+
     if (s === 'name') {
       lead.name = cleanName(text) || text;
       return go('where', function (tt) { return tt('niceMeet', { name: esc(lead.name) }); });
     }
     if (s === 'where') {
       lead.location = cleanPlace(text) || text;
+      if (after) { var next = after; after = null; return next(); }
       return go('intent', K('whatBrings'), { chips: INTENTS });
     }
     if (s === 'intent') {
@@ -1229,7 +1435,7 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
     }
     if (s === 'built') {
       lead.projects = text;
-      return go('cemail', K('askEmailJob'));
+      return withName(function () { go('cemail', K('askEmailJob')); });
     }
     if (s === 'cemail') {
       var em = spokenEmail(text);
@@ -1249,20 +1455,26 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
       lead.website = digits(text).replace(/\s+(dot|punktum|punkt|piste|kropka|punt|نقطة|டாட்)\s+/gi, '.').replace(/\s+/g, '');
       return go('req', K('askReq'));
     }
+    if (s === 'vurl') {
+      lead.website = digits(text).replace(/\s+(dot|punktum|punkt|piste|kropka|punt|نقطة|டாட்)\s+/gi, '.').replace(/\s+/g, '');
+      return go('vplan', ui('whichPlan'), { chips: ['Reception', 'Sales', 'Founder'].map(function (p) { return { id: 'plan', label: p }; }).concat(['plUnsure']) });
+    }
+    if (s === 'vplan') { if (id === 'plUnsure') pick('requirement', K(id)); else lead.requirement = text; return contactStep(); }
     if (s === 'idea') { lead.requirement = text; return go('platform', K('platformWho'), { chips: PLATFORMS }); }
     if (s === 'req') { lead.requirement = text; return go('platform', K('platformWhich'), { chips: PLATFORMS }); }
     if (s === 'platform') { if (id) pick('platform', K(id)); else lead.platform = text; return go('when', K('whenAsk'), { chips: WHEN }); }
     if (s === 'when') { if (id) pick('timeline', K(id)); else lead.timeline = text; return contactStep(); }
     if (s === 'wantContact') {
+      if (!id && isQuestion(text) && findTopic(text)) return ask(text);
       if (id === 'wcYes' || (!id && (yes(text) || kw(text, 'contact')))) {
-        if (!lead.need || lead.need === lead._loc.need) pick('need', K('needProducts'));
-        var names = products(t, L).map(function (p) { return { id: 'product', label: p.name }; }).concat(['custom']);
-        return go('interest', K('interestAsk'), { chips: names });
+        return askInterest();
       }
+      if (KB.en) return id === 'wcNo' || no(text) ? go('ask', ui('menu'), { chips: MENU }) : id ? act(id) : ask(text);
       step = 'done';
       return say(function (tt) { return tt('noThanks', { name: esc(lead.name) }) + '\n\n' + tt('book'); }, { chips: ['startOver'] });
     }
     if (s === 'interest') {
+      if (id === 'q:va') { topic = 'va'; return act('wcYes'); }
       pick('requirement', function (tt) { return tt('interestedIn', { x: id === 'custom' ? tt('custom') : text }); });
       return contactStep();
     }
@@ -1289,12 +1501,16 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
       if (id !== 'skip' && !kw(text, 'skip') && !no(text)) { var p2 = spokenPhone(text); if (p2.replace(/\D/g, '').length >= 7) lead.phone = p2; }
       return showForm();
     }
-    if (s === 'done') { if (id === 'startOver' || kw(text, 'restart')) return start(); }
+    if (s === 'form' && KB.en) {
+      var ft = findTopic(text);
+      if (ft && ft !== 'jobs' && ft !== 'products') { say(function (tt, lang) { return ft === 'contact' || ft.indexOf('p:') === 0 ? tt('book') : answerText(ft, lang); }, { noListen: true }); last = null; }
+    }
   }
 
   function candidate() {
     lead.type = 'Job seeker';
     step = 'relocate';
+    if (openingShown) { lead.opening = openings[0].title; return go('relocate', K('relocAsk'), { chips: ['rlYes', 'rlHere', 'rlNo'] }); }
     var thinking = add('b', '<span class="iva-dots"><span></span><span></span><span></span></span>');
     loadOpenings().then(function (list) {
       thinking.remove(); transcript.pop();
@@ -1329,6 +1545,7 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
   }
 
   function contactStep() {
+    if (!lead.name) return withName(contactStep);
     go('mode', function (tt) { return tt('howContact', { name: esc(lead.name) }); }, { chips: ['mEmail', 'mPhone'] });
   }
 
@@ -1397,6 +1614,7 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
       : { 'Country / city': lead.location, Need: val('need'), Website: lead.website, Requirement: val('requirement'), Platforms: val('platform'), Timeline: val('timeline'), 'Contact by': lead.mode, 'Best time to call': val('callTime'), Phone: lead.phone, email: lead.email };
     Object.keys(data).forEach(function (k) { who[k] = data[k]; });
     Object.keys(who).forEach(function (k) { if (!who[k]) delete who[k]; });
+    if (lead._asked.length) who['Asked about'] = lead._asked.map(function (id) { return id.indexOf('p:') === 0 ? id.slice(2) : KB.en.t[id] ? KB.en.t[id][0] : id; }).join(' · ');
     who['Page'] = lead.page;
     who['Conversation'] = transcript.join('\n').slice(0, 4000);
     who._subject = (isJob ? 'Voice assistant · Job seeker: ' : 'Voice assistant · New client lead: ') + lead.name + ' (' + countryName(WHERE.cc) + ', ' + LANGS[L].en + ')';
@@ -1425,11 +1643,26 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
   }
 
   // ------------------------------------------------------------------ open / close
-  function open() {
+  // id: a topic to answer straight away. Without a tap on the page first (a /#talk link) the robot opens silently.
+  var quiet = false;
+  function open(id) {
+    id = typeof id === 'string' ? id : '';
     tip.hidden = true; markSeen();
     panel.hidden = false; fab.hidden = true;
-    if (!step && !log.children.length) start();
-    else input.focus();
+    var fresh = !step && !log.children.length;
+    if (!fresh && !id) { input.focus(); return; }
+    function begin() {
+      if (panel.hidden) return;
+      if (!step) { quiet = !!id || !!(navigator.userActivation && !navigator.userActivation.hasBeenActive); start(); quiet = false; }
+      if (id && KB.en && (id === 'jobs' || id === 'products' || KB.en.t[id])) {
+        if (step !== 'ask' && step !== 'done' && step !== 'wantContact') { input.focus(); return; } // mid-form: keep their place
+        stopListening();
+        add('u', esc(chipLabel('q:' + id, L)));
+        act('q:' + id);
+      }
+    }
+    if (KB.en && KB[L]) begin(); // already loaded: stay inside the tap so phones allow the voice
+    else ready().then(begin);
   }
   function close() {
     stopListening();
@@ -1439,6 +1672,15 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
   }
   applyLang();
   fab.addEventListener('click', open);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-talk]');
+    if (b) { e.preventDefault(); open(b.getAttribute('data-talk')); }
+  });
+  function fromHash() { var m = /^#talk(?:=(\w+))?$/.exec(location.hash); if (m) open(m[1] || ''); }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+  // Fetch the answers once the page has settled, so the first tap is instant.
+  if (document.readyState === 'complete') setTimeout(ready, 800); else window.addEventListener('load', function () { setTimeout(ready, 800); });
   panel.querySelector('.iva-cls').addEventListener('click', close);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) close(); });
 })();
