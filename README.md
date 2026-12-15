@@ -14,11 +14,17 @@ Plain HTML, CSS and JavaScript. No build step. Hosted on GitHub Pages.
 | `assets/css/site.css` | Styles |
 | `2-3D/` | 2-3D: drawings to 3D in the browser for builders (floor plan → building), plot promoters (layout → 3D site) and interior designers (picture → CNC carving panel). Sales page + apps; source repo github.com/noormohammedj/2-3D. `404.html` sends any-case `/2-3d/` addresses here |
 | `fitcheq/` | Redirects to the Fitcheq site (code lives in github.com/noormohammedj/fitcheq; address set by `fitcheqUrl` in config) |
+| `assets/js/voice-agent.js` | The voice assistant. Its answers are in `assets/voice/<language>.json` |
+| `assets/voice/<language>/` | Recordings of every sentence, played when a visitor's device has no voice for the language |
 | `worker/` | Optional Cloudflare Worker that uses Claude to write proposal text |
 | `CNAME` | Custom domain for GitHub Pages |
 
 ## Change contact details
 The site's only contact channel is the email address. Edit `email` in `assets/js/config.js`, then commit and push.
+
+## Change what the voice assistant says
+Edit the answer in `assets/voice/<language>.json` and raise the `.json?v=` number in `assets/js/voice-agent.js`. For every language except English,
+the changed sentence must also be recorded again (the steps are at the top of `tools/voice/record.py`), or devices without a voice for that language skip it.
 
 ## Run locally
 ```bash

@@ -866,7 +866,7 @@
     da: { name: 'Dansk', en: 'Danish', loc: 'da-DK' },
     fi: { name: 'Suomi', en: 'Finnish', loc: 'fi-FI' },
     pl: { name: 'Polski', en: 'Polish', loc: 'pl-PL' },
-    af: { name: 'Afrikaans', en: 'Afrikaans', loc: 'af-ZA', needsVoice: true },
+    af: { name: 'Afrikaans', en: 'Afrikaans', loc: 'af-ZA' },
     ar: { name: 'العربية', en: 'Arabic', loc: 'ar-AE', rtl: true },
     ta: { name: 'தமிழ்', en: 'Tamil', loc: 'ta-IN' },
     hi: { name: 'हिन्दी', en: 'Hindi', loc: 'hi-IN' },
@@ -914,7 +914,6 @@
       var b = baseLang(ls[i]);
       if (!STR[b]) continue;
       if (b === 'en') break;
-      if (LANGS[b].needsVoice && !voiceFor(b)) break; // Afrikaans only with an Afrikaans voice; otherwise en-ZA
       return b;
     }
     return COUNTRY_LANG[WHERE.cc] || 'en';
@@ -950,7 +949,7 @@
   var KB = {}, kbWait = {};
   function loadKb(code) {
     if (KB[code]) return Promise.resolve(KB[code]);
-    return kbWait[code] = kbWait[code] || fetch('/assets/voice/' + code + '.json?v=2', { credentials: 'same-origin' }).then(function (r) {
+    return kbWait[code] = kbWait[code] || fetch('/assets/voice/' + code + '.json?v=3', { credentials: 'same-origin' }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
       return r.json();
     }).then(function (j) { KB[code] = j; return j; }).catch(function () { kbWait[code] = null; return null; });
@@ -966,20 +965,29 @@
 
   function fill(s, vars) { return s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; }); }
   function mailLink(subject) { return '<a href="mailto:' + LEAD_TO + (subject ? '?subject=' + encodeURIComponent(subject) : '') + '" dir="ltr">' + LEAD_TO + '</a>'; }
+  var recorded = false; // true while a line is written for the recordings
   function tr(lang) {
     return function (key, vars) {
       var d = STR[lang] || STR.en, s = d[key] != null ? d[key] : STR.en[key];
       if (s == null) return key;
       var v = { mail: mailLink(), email: LEAD_TO };
       if (vars) Object.keys(vars).forEach(function (k) { v[k] = vars[k]; });
+      if (recorded) {
+        if (key === 'willCallAt') s = d.willCall;
+        if (key === 'hiringSpoken') s = d.hiring;
+        v.name = '';
+      }
       return fill(s, v);
     };
   }
   function t(key, vars) { return tr(L)(key, vars); }
   function K(key, vars) { return function (tt) { return tt(key, vars); }; }
   function render(build, lang) { return typeof build === 'function' ? build(tr(lang), lang) : String(build); }
-  // Fallback: the browser has voices but none for this language, so the text stays in it and English is spoken.
-  function fallback() { return TTS && L !== 'en' && voices().length > 0 && !voiceFor(L); }
+  // Every line is recorded in every language but English (assets/voice/<lang>/, made by tools/voice/), so a
+  // language is spoken even where the device has no voice for it. "clips" lists the recordings there are.
+  function clips(code) { var k = KB[code]; return k && k.clips ? k.clips : ''; }
+  // Last resort: no voice and no recordings, so the text stays in the language and English is spoken.
+  function fallback() { return L !== 'en' && !voiceFor(L) && !clips(L) && voices().length > 0; }
 
   // ------------------------------------------------------------------ styles
   var css = `
@@ -1130,10 +1138,8 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
     paintSnd();
     fillLangs();
   }
-  // Afrikaans is offered only where the device can speak it.
   function fillLangs() {
-    langSel.innerHTML = ORDER.filter(function (c) { return !LANGS[c].needsVoice || c === L || voiceFor(c); })
-      .map(function (c) { return '<option value="' + c + '" lang="' + c + '"' + (c === L ? ' selected' : '') + '>' + LANGS[c].name + '</option>'; }).join('');
+    langSel.innerHTML = ORDER.map(function (c) { return '<option value="' + c + '" lang="' + c + '"' + (c === L ? ' selected' : '') + '>' + LANGS[c].name + '</option>'; }).join('');
   }
 
   // Get noticed: show the tip after a few seconds, once per visit.
@@ -1147,7 +1153,7 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
   var muted = false, voiceOn = !!SR, rec = null, listening = false, speakTimer = null;
   try { muted = localStorage.getItem('iva-muted') === '1'; } catch (e) {}
   function paintSnd() { if (sndBtn) { sndBtn.innerHTML = muted ? ICON.mute : ICON.sound; sndBtn.setAttribute('aria-label', muted ? t('unmute') : t('mute')); } }
-  if (sndBtn) sndBtn.addEventListener('click', function () { muted = !muted; try { localStorage.setItem('iva-muted', muted ? '1' : '0'); } catch (e) {} if (muted && TTS) speechSynthesis.cancel(); paintSnd(); });
+  if (sndBtn) sndBtn.addEventListener('click', function () { muted = !muted; try { localStorage.setItem('iva-muted', muted ? '1' : '0'); } catch (e) {} if (muted) hush(true); paintSnd(); });
 
   // Voices often arrive after the page loads: refresh the switcher, the auto-picked language and the no-voice note.
   if (TTS) speechSynthesis.onvoiceschanged = function () {
@@ -1156,24 +1162,90 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
     maybeNote();
   };
 
-  // build: a function(t) that writes the line in the language t speaks, so the same line can be shown
-  // in the visitor's language and, without a voice for it, spoken in English.
+  // A line as the sentences to be said. Keep in step with the recordings: tools/voice/lines.js runs this same code.
+  /* units:start */
+  function units(raw, mail, mailSpoken, rupee) {
+    return raw.replace(/<[^>]+>/g, '').replace(/[☀-➿]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, '').split(mail).join(mailSpoken)
+      .replace(/(\d)[\u00a0,.](?=\d{2,3}(?!\d))/g, '$1').replace(/₹/g, rupee + ' ')
+      .replace(/[,،]\s*(?=[.!?؟।])/g, '').replace(/ +(?=[,،.!?؟।])/g, '')
+      .replace(/([.!?؟।])[ \t]+/g, '$1\n').split(/\n+/)
+      .map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(function (x) { return /[^\s.,!?:;•()]/.test(x); });
+  }
+  function clipId(x) { var h = 2166136261; for (var i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+  /* units:end */
+  function spoken(build, lang, rec) {
+    recorded = rec;
+    try { return units(render(build, lang), LEAD_TO, tr(lang)('emailSpoken'), KB[lang] ? KB[lang].ui.rupee : 'rupees'); } finally { recorded = false; }
+  }
+
+  // One player for all recordings. Phones allow sound only from a player first started inside a tap.
+  var player = window.Audio ? new Audio() : null, unlocked = false;
+  if (player) document.addEventListener('click', function (e) {
+    if (unlocked || !(e.target.closest && e.target.closest('.iva-fab,.iva-tip,.iva-panel,[data-talk]'))) return;
+    unlocked = true;
+    player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+    var p = player.play(); if (p) p.catch(function () {});
+  }, true);
+
+  // Stop talking. The interrupted line must not open the microphone, unless the visitor only muted the robot.
+  var turn = 0, ending = null;
+  function hush(goOn) {
+    var f = ending;
+    turn++; ending = null;
+    clearTimeout(speakTimer);
+    head.classList.remove('iva-speaking');
+    if (TTS) speechSynthesis.cancel();
+    if (player) { player.onended = player.onerror = null; player.pause(); }
+    if (goOn && f) f();
+  }
+
+  // build: a function(t) that writes the line in the language t speaks. Said by the device if it has a voice for
+  // the language, from the recordings if not, and in English only if there is neither.
   function speak(build, then) {
-    if (!TTS || muted || panel.hidden) { if (then) then(); return; }
-    var lang = fallback() ? 'en' : L;
-    var plain = render(build, lang).replace(/<[^>]+>/g, '').replace(/[☀-➿]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, '').replace(/\s*\n+\s*/g, ' ')
-      .split(LEAD_TO).join(tr(lang)('emailSpoken')).replace(/(\d)[\u00a0,.](?=\d{2,3}(?!\d))/g, '$1').replace(/₹/g, (KB[lang] ? KB[lang].ui.rupee : 'rupees') + ' ');
-    speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(plain), v = voiceFor(lang);
-    if (v) try { u.voice = v; } catch (e) { v = null; }
-    u.lang = v ? v.lang : locFor(lang);
-    u.rate = 1.02;
-    var done = false;
-    function fin() { if (done) return; done = true; clearTimeout(speakTimer); head.classList.remove('iva-speaking'); if (then) then(); }
-    u.onend = fin; u.onerror = fin;
+    hush();
+    if (muted || panel.hidden) { if (then) then(); return; }
+    var me = turn, lang = fallback() ? 'en' : L;
+    function fin() { if (me !== turn) return; ending = null; turn++; clearTimeout(speakTimer); head.classList.remove('iva-speaking'); if (then) then(); }
+    ending = then;
     head.classList.add('iva-speaking');
-    try { speechSynthesis.speak(u); } catch (e) { fin(); return; } // speech must never stall the conversation
-    speakTimer = setTimeout(fin, 2500 + plain.length * 75); // some browsers never fire onend
+    if (TTS && (lang === 'en' || voiceFor(lang))) device(); else play();
+
+    function device() {
+      var list = spoken(build, lang, false), v = voiceFor(lang), left = list.length;
+      if (!left) return fin();
+      // Sentence by sentence: some browsers cut off a long text halfway.
+      list.forEach(function (x) {
+        var u = new SpeechSynthesisUtterance(x);
+        if (v) try { u.voice = v; } catch (e) {}
+        u.lang = v ? v.lang : locFor(lang);
+        u.rate = 1.02;
+        u.onend = function () { if (!--left) fin(); };
+        u.onerror = function () { if (me !== turn) return; if (clips(lang)) { speechSynthesis.cancel(); clearTimeout(speakTimer); play(); } else if (!--left) fin(); };
+        try { speechSynthesis.speak(u); } catch (e) { left = 0; } // speech must never stall the conversation
+      });
+      if (!left) return fin();
+      speakTimer = setTimeout(fin, 2500 + list.join(' ').length * 75); // some browsers never fire onend
+    }
+    function play() {
+      if (me !== turn || play.on) return;
+      play.on = true;
+      var have = ' ' + clips(lang) + ' ';
+      var urls = player ? spoken(build, lang, true).map(clipId).filter(function (h) { return have.indexOf(' ' + h + ' ') >= 0; }).map(function (h) { return '/assets/voice/' + lang + '/' + h + '.mp3'; }) : [];
+      urls.slice(1).forEach(function (x) { fetch(x).catch(function () {}); }); // ready before they are needed
+      (function next() {
+        if (me !== turn) return;
+        clearTimeout(speakTimer);
+        var url = urls.shift();
+        if (!url) return fin();
+        var moved = false;
+        function go() { if (!moved && me === turn) { moved = true; next(); } }
+        player.onended = player.onerror = go;
+        player.src = url;
+        speakTimer = setTimeout(go, 30000);
+        var p = player.play();
+        if (p) p.catch(function (e) { if (me === turn && e && e.name === 'NotAllowedError') fin(); });
+      })();
+    }
   }
 
   function listen() {
@@ -1196,7 +1268,7 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
       var tx = (finalText || '').trim();
       if (tx) { input.value = ''; handle(tx); }
     };
-    try { if (TTS) speechSynthesis.cancel(); rec.start(); listening = true; micBtn.classList.add('on'); setStatus(t('listening')); } catch (e) { listening = false; }
+    try { hush(); rec.start(); listening = true; micBtn.classList.add('on'); setStatus(t('listening')); } catch (e) { listening = false; }
   }
   function stopListening() { if (rec && listening) { try { rec.abort(); } catch (e) {} } listening = false; if (micBtn) micBtn.classList.remove('on'); setStatus(''); }
   if (micBtn) micBtn.addEventListener('click', function () { if (listening) { stopListening(); return; } voiceOn = true; listen(); });
@@ -1271,7 +1343,7 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
     L = c; chosenByVisitor = true;
     try { localStorage.setItem('iva-lang', c); } catch (e) {}
     stopListening();
-    if (TTS) speechSynthesis.cancel();
+    hush();
     applyLang();
     ready().then(function () { if (L === c) resume(); });
   });
@@ -1689,7 +1761,7 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
     say(function (tt) { return tt('tapMore') + ' ' + tt('offerAsk'); }, {
       chips: ['wcYes', 'wcNo'],
       speak: function (tt, lang) {
-        return tt('offerSpoken') + ' ' + products(tt, lang).map(function (p) { return p.name + ', ' + p.text.replace(/\(.*\)/, ''); }).join('. ') + '. ' + tt('offerAsk');
+        return tt('offerSpoken') + '\n' + products(tt, lang).map(function (p) { return p.name + ', ' + p.text.replace(/ *\(.*\)/, ''); }).join('.\n') + '.\n' + tt('offerAsk');
       },
     });
   }
@@ -1757,7 +1829,7 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
     var who = { 'Lead type': isJob ? 'Job seeker' : 'Client', Name: lead.name,
       'Detected country': countryName(WHERE.cc) + ' (from ' + WHERE.how + ')',
       'Language used': LANGS[L].en + ' (' + locFor(L) + '), ' + (chosenByVisitor ? 'picked by the visitor' : 'auto-detected'),
-      Voice: !TTS ? 'No speech in this browser' : muted ? 'Muted' : fallback() ? 'No ' + LANGS[L].en + ' voice on the device, spoke English' : 'Spoke ' + LANGS[L].en,
+      Voice: muted ? 'Muted' : !TTS && L === 'en' ? 'No speech in this browser' : fallback() ? 'No ' + LANGS[L].en + ' voice on the device, spoke English' : 'Spoke ' + LANGS[L].en,
       'Browser languages': navLangs().join(', ') };
     var data = isJob
       ? { 'Current location': lead.location, Opening: lead.opening, 'Willing to work from Coimbatore 5 days': val('relocate'), 'Best at': val('skill'), 'Good at app development': lead.appDev ? 'Yes' : 'Not stated', 'Apps built': lead.projects, email: lead.email }
@@ -1816,8 +1888,7 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
   }
   function close() {
     stopListening();
-    if (TTS) speechSynthesis.cancel();
-    head.classList.remove('iva-speaking');
+    hush();
     panel.hidden = true; fab.hidden = false;
   }
   applyLang();

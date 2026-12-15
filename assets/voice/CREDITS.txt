@@ -1,0 +1,10 @@
+The recordings in this folder are AI-generated voices. Recordings have been trimmed and evened out in volume.
+
+Norwegian, Danish: Piper voices no_NO-talesyntese-medium, da_DK-talesyntese-medium (data: National Library of Norway, CC0).
+Swedish: Piper voice sv_SE-nst-medium, trained by KBLab (data: National Library of Norway, CC0).
+Finnish: Piper voice fi_FI-harri-medium (data: Finnish Single Speaker Speech Dataset, CC0).
+Polish: Piper voice pl_PL-gosia-medium (data: OHF-Voice voice-datasets, CC0).
+Arabic: Piper voice ar_JO-clartts-medium (data: ClArTTS, clartts.com, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
+Afrikaans, Tamil, Malayalam: Piper voices af_ZA-google-medium, ta_IN-google-medium, ml_IN-google-medium
+  (data: Google, OpenSLR 32, 65 and 63, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). These recordings are shared under the same licence.
+Hindi: Chatterbox Multilingual by Resemble AI (MIT), default voice.
