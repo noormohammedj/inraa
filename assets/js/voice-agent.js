@@ -949,7 +949,7 @@
   var KB = {}, kbWait = {};
   function loadKb(code) {
     if (KB[code]) return Promise.resolve(KB[code]);
-    return kbWait[code] = kbWait[code] || fetch('/assets/voice/' + code + '.json?v=3', { credentials: 'same-origin' }).then(function (r) {
+    return kbWait[code] = kbWait[code] || fetch('/assets/voice/' + code + '.json?v=4', { credentials: 'same-origin' }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
       return r.json();
     }).then(function (j) { KB[code] = j; return j; }).catch(function () { kbWait[code] = null; return null; });

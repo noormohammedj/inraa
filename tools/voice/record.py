@@ -3,7 +3,9 @@
   node tools/voice/lines.js lines.json
   python tools/voice/record.py lines.json <folder with Piper voices> [languages...]
 
-Needs: pip install piper-tts, ffmpeg; for Hindi also chatterbox-tts. Only missing sentences are recorded.
+Needs: pip install piper-tts, ffmpeg; for Hindi also kokoro-onnx. Only missing sentences are recorded.
+Piper voices: huggingface.co/rhasspy/piper-voices. Hindi: model.onnx (saved as kokoro.onnx) and
+voices/hf_alpha.bin from huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX, in the same folder.
 Afterwards run: node tools/voice/finish.js lines.json
 """
 import json, os, re, subprocess, sys, wave, zlib
@@ -46,12 +48,11 @@ if __name__ == "__main__":
         todo = [(k, t) for k, t in lines[l].items() if not os.path.exists(f"{OUT}/{l}/{k}.mp3")]
         [say(t, l) for _, t in todo]
         if l == "hi":
-            part, parts = [int(x) for x in os.environ.get("PART", "0/1").split("/")]
-            import torch, soundfile as sf
-            from chatterbox.mtl_tts import ChatterboxMultilingualTTS
-            torch.set_num_threads(int(os.environ.get("THREADS", "8"))); m = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
-            todo = [x for i, x in enumerate(todo) if i % parts == part]
-            def make(t, w): torch.manual_seed(int(os.environ.get("SEED", "102"))); sf.write(w, m.generate(t, language_id="hi", exaggeration=.5, cfg_weight=.5).squeeze().cpu().numpy(), m.sr)
+            import numpy as np, soundfile as sf
+            from kokoro_onnx import Kokoro
+            np.savez(f"{voices}/kokoro-hi.npz", hf_alpha=np.fromfile(f"{voices}/hf_alpha.bin", dtype=np.float32).reshape(-1, 1, 256))
+            m = Kokoro(f"{voices}/kokoro.onnx", f"{voices}/kokoro-hi.npz")
+            def make(t, w): sf.write(w, *m.create(t, voice="hf_alpha", lang="hi"))
         else:
             from piper import PiperVoice, SynthesisConfig
             name, speaker, pace = PIPER[l]; v = PiperVoice.load(f"{voices}/{name}.onnx")
@@ -60,6 +61,6 @@ if __name__ == "__main__":
         tmp = f"{OUT}/{l}/_{os.getpid()}.wav"
         for i, (k, t) in enumerate(todo):
             make(say(t, l), tmp); mp3(tmp, f"{OUT}/{l}/{k}.mp3")
-            if l == "hi" or i % 50 == 0: print(l, i + 1, "/", len(todo), flush=True)
+            if i % 50 == 0: print(l, i + 1, "/", len(todo), flush=True)
         if os.path.exists(tmp): os.remove(tmp)
         print(l, "done", flush=True)
