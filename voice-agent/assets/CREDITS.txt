@@ -1,0 +1,3 @@
+Voices in this folder are AI-generated.
+English, Hindi, Arabic: Chatterbox Multilingual by Resemble AI (MIT), default voice.
+Tamil, Malayalam: Piper voices ta_IN-google-medium and ml_IN-google-medium, trained on Google's OpenSLR 65 and 63 recordings (CC BY-SA 4.0).
