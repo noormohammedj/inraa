@@ -298,14 +298,15 @@ footer .copy { border-top: 1px solid var(--z-line); margin-top: 32px; padding-to
   body::before { display: none; }
 }
 
-/* SmartCAD product row */
-.stage.scad { align-items: center; padding: 28px 20px; }
-.scad-card { display: block; width: 100%; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 18px 40px rgba(20, 30, 50, .16); text-decoration: none; color: #1f1f1f; transition: transform .2s; }
-.scad-card:hover { transform: translateY(-3px); }
-.scad-card img { display: block; width: 100%; aspect-ratio: 16 / 9.5; object-fit: contain; background: #fff; }
-.scad-bar, .scad-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; font: 500 12.5px ui-monospace, Menlo, monospace; color: #5e6878; }
-.scad-bar { border-bottom: 1px solid #e6e8ec; } .scad-bar b { color: #0e1420; }
-.scad-foot { background: #0e1420; color: #f5a524; }
+/* Voice agent product row, vision and mission */
+.stage.vstage { flex-direction: column; align-items: stretch; justify-content: center; gap: 22px; padding: 28px; min-height: 0; }
+.vstage video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 6px; background: #eaf3fb; }
+.vtry { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; }
+.vtry p { margin: 0; color: var(--z-text); font-size: 16px; } .vtry .btn { background: #fff; }
+.vm { padding-block: 90px; }
+.vm .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+.vm p { margin: 18px 0 0; font-size: 20px; line-height: 1.55; color: var(--z-text); }
+@media (max-width: 1000px) { .vm { padding-block: 60px; } .vm .wrap { grid-template-columns: 1fr; gap: 40px; } .vm p { font-size: 18px; } .stage.vstage { padding: 16px; } }
 
 /* mobile menu (assets/js/menu.js): round button, full-screen white panel in the site's palette */
 .mm-btn { display: none; width: 42px; height: 42px; flex: none; border: 1px solid var(--z-line); border-radius: 50%; background: #fff; cursor: pointer; padding: 0; position: relative; }

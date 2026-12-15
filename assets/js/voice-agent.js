@@ -12,7 +12,7 @@
    Voice uses the browser's own speech engine, so there is no server or API cost. Browsers without
    speech recognition (Firefox) get the same conversation by typing.
 
-   Languages: English, Norwegian, Swedish, Danish, Finnish, Polish, Afrikaans, Arabic (right to left) and Tamil.
+   Languages: English, Norwegian, Swedish, Danish, Finnish, Polish, Afrikaans, Arabic (right to left), Tamil, Hindi and Malayalam.
    The language is guessed in the browser from navigator.languages and the time zone (no IP lookup, nothing
    is sent anywhere to decide it). The visitor can change it in the panel; the choice is kept in localStorage
    ('iva-lang'). If the device has no voice for the language, the text stays in it and the robot speaks English.
@@ -95,7 +95,7 @@
       willCall: 'We’ll call you, usually within one working day.', willCallAt: 'We’ll call you within one working day, at the time you asked for: {time}.', willEmail: 'We’ll email you within one working day.',
       book: 'To book a call, email {mail} with a time that suits you. We take early-morning calls (India time), so Australia, New Zealand and the Gulf are easy to fit.',
       p_plotskart: 'Plot and flat sales for real-estate developers', p_mandapkart: 'Online bookings for mahals and wedding venues', p_fitcheq: 'Diet, workouts and progress for gyms',
-      p_smartcad: 'Parking drawings to PTV Vissim models', p_23d: 'Drawings to 3D in the browser for builders, plot promoters and interior designers',
+      p_voiceagent: 'Answers your website visitors, by voice or typing', p_23d: 'Drawings to 3D in the browser for builders, plot promoters and interior designers',
     },
     nb: {
       fab: 'Snakk med Inraas taleassistent', tipTitle: 'Hei! Trenger du hjelp?', tipText: 'Trykk på meg og bare snakk, så svarer jeg på spørsmålene dine.', dismiss: 'Lukk',
@@ -159,7 +159,7 @@
       willCall: 'Vi ringer deg, vanligvis innen én arbeidsdag.', willCallAt: 'Vi ringer deg innen én arbeidsdag, på tidspunktet du ba om: {time}.', willEmail: 'Vi sender deg en e-post innen én arbeidsdag.',
       book: 'For å avtale en samtale, send en e-post til {mail} med et tidspunkt som passer deg. Vi tar samtaler tidlig om morgenen (indisk tid), så Australia, New Zealand og Gulfstatene er enkle å få til.',
       p_plotskart: 'Salg av tomter og leiligheter for eiendomsutviklere', p_mandapkart: 'Nettbooking for festsaler og bryllupslokaler', p_fitcheq: 'Kosthold, trening og fremgang for treningssentre',
-      p_smartcad: 'Parkeringstegninger til PTV Vissim-modeller', p_23d: 'Tegninger til 3D i nettleseren for utbyggere, tomteselgere og interiørarkitekter',
+      p_voiceagent: 'Svarer besøkende på nettsiden din, med stemme eller tekst', p_23d: 'Tegninger til 3D i nettleseren for utbyggere, tomteselgere og interiørarkitekter',
     },
     sv: {
       fab: 'Prata med Inraas röstassistent', tipTitle: 'Hej! Behöver du hjälp?', tipText: 'Tryck på mig och prata bara, så svarar jag på dina frågor.', dismiss: 'Stäng',
@@ -223,7 +223,7 @@
       willCall: 'Vi ringer dig, oftast inom en arbetsdag.', willCallAt: 'Vi ringer dig inom en arbetsdag, vid den tid du bad om: {time}.', willEmail: 'Vi mejlar dig inom en arbetsdag.',
       book: 'Mejla {mail} med en tid som passar dig för att boka ett samtal. Vi tar samtal tidigt på morgonen (indisk tid), så Australien, Nya Zeeland och Gulfstaterna är lätta att passa in.',
       p_plotskart: 'Försäljning av tomter och lägenheter för fastighetsutvecklare', p_mandapkart: 'Onlinebokning för festlokaler och bröllopslokaler', p_fitcheq: 'Kost, träning och framsteg för gym',
-      p_smartcad: 'Parkeringsritningar till PTV Vissim-modeller', p_23d: 'Ritningar till 3D i webbläsaren för byggföretag, tomtsäljare och inredningsarkitekter',
+      p_voiceagent: 'Svarar besökare på din webbplats, med röst eller text', p_23d: 'Ritningar till 3D i webbläsaren för byggföretag, tomtsäljare och inredningsarkitekter',
     },
     da: {
       fab: 'Tal med Inraas stemmeassistent', tipTitle: 'Hej! Brug for hjælp?', tipText: 'Tryk på mig og tal bare, så svarer jeg på dine spørgsmål.', dismiss: 'Luk',
@@ -287,7 +287,7 @@
       willCall: 'Vi ringer til dig, normalt inden for én arbejdsdag.', willCallAt: 'Vi ringer til dig inden for én arbejdsdag, på det tidspunkt, du bad om: {time}.', willEmail: 'Vi skriver til dig inden for én arbejdsdag.',
       book: 'Book et opkald ved at skrive til {mail} med et tidspunkt, der passer dig. Vi tager opkald tidligt om morgenen (indisk tid), så Australien, New Zealand og Golfstaterne er nemme at passe ind.',
       p_plotskart: 'Salg af grunde og lejligheder for ejendomsudviklere', p_mandapkart: 'Onlinebooking af festsale og bryllupslokaler', p_fitcheq: 'Kost, træning og fremskridt for fitnesscentre',
-      p_smartcad: 'Parkeringstegninger til PTV Vissim-modeller', p_23d: 'Tegninger til 3D i browseren for bygherrer, grundsælgere og indretningsarkitekter',
+      p_voiceagent: 'Svarer besøgende på din hjemmeside, med stemme eller tekst', p_23d: 'Tegninger til 3D i browseren for bygherrer, grundsælgere og indretningsarkitekter',
     },
     fi: {
       fab: 'Puhu Inraan ääniavustajalle', tipTitle: 'Hei! Tarvitsetko apua?', tipText: 'Napauta minua ja puhu, niin vastaan kysymyksiisi.', dismiss: 'Sulje',
@@ -351,7 +351,7 @@
       willCall: 'Soitamme sinulle yleensä yhden arkipäivän kuluessa.', willCallAt: 'Soitamme sinulle yhden arkipäivän kuluessa toivomaasi aikaan: {time}.', willEmail: 'Lähetämme sinulle sähköpostia yhden arkipäivän kuluessa.',
       book: 'Varaa puhelu lähettämällä sähköpostia osoitteeseen {mail} ja kertomalla sinulle sopiva aika. Otamme puheluita varhain aamulla (Intian aikaa), joten Australia, Uusi-Seelanti ja Persianlahden maat on helppo sovittaa mukaan.',
       p_plotskart: 'Tonttien ja asuntojen myynti kiinteistökehittäjille', p_mandapkart: 'Verkkovaraukset juhla- ja hääpaikoille', p_fitcheq: 'Ruokavalio, treenit ja edistyminen kuntosaleille',
-      p_smartcad: 'Pysäköintipiirustuksista PTV Vissim -malleja', p_23d: 'Piirustuksista 3D-malleja selaimessa rakentajille, tonttien myyjille ja sisustussuunnittelijoille',
+      p_voiceagent: 'Vastaa verkkosivustosi kävijöille puhuen tai kirjoittaen', p_23d: 'Piirustuksista 3D-malleja selaimessa rakentajille, tonttien myyjille ja sisustussuunnittelijoille',
     },
     pl: {
       fab: 'Porozmawiaj z asystentem głosowym Inraa', tipTitle: 'Cześć! Potrzebujesz pomocy?', tipText: 'Dotknij mnie i po prostu mów, odpowiem na Twoje pytania.', dismiss: 'Zamknij',
@@ -415,7 +415,7 @@
       willCall: 'Zadzwonimy, zwykle w ciągu jednego dnia roboczego.', willCallAt: 'Zadzwonimy w ciągu jednego dnia roboczego, o wybranej porze: {time}.', willEmail: 'Odpiszemy e-mailem w ciągu jednego dnia roboczego.',
       book: 'Aby umówić rozmowę, napisz na {mail} i podaj dogodny termin. Prowadzimy rozmowy wcześnie rano (czasu indyjskiego), więc łatwo znaleźć termin dla Australii, Nowej Zelandii i krajów Zatoki Perskiej.',
       p_plotskart: 'Sprzedaż działek i mieszkań dla deweloperów', p_mandapkart: 'Rezerwacje online sal weselnych i bankietowych', p_fitcheq: 'Dieta, treningi i postępy dla siłowni',
-      p_smartcad: 'Rysunki parkingów zamieniane w modele PTV Vissim', p_23d: 'Rysunki w 3D w przeglądarce dla firm budowlanych, sprzedawców działek i projektantów wnętrz',
+      p_voiceagent: 'Odpowiada gościom Twojej strony, głosem lub na piśmie', p_23d: 'Rysunki w 3D w przeglądarce dla firm budowlanych, sprzedawców działek i projektantów wnętrz',
     },
     af: {
       fab: 'Praat met Inraa se stemassistent', tipTitle: 'Hallo! Het jy hulp nodig?', tipText: 'Tik op my en praat net, ek sal jou vrae beantwoord.', dismiss: 'Maak toe',
@@ -479,7 +479,7 @@
       willCall: 'Ons sal jou bel, gewoonlik binne een werksdag.', willCallAt: 'Ons sal jou binne een werksdag bel, op die tyd wat jy gevra het: {time}.', willEmail: 'Ons sal jou binne een werksdag e-pos.',
       book: 'Om ’n oproep te bespreek, e-pos {mail} met ’n tyd wat jou pas. Ons neem vroegoggend-oproepe (Indiese tyd), so Australië, Nieu-Seeland en die Golfstate is maklik om in te pas.',
       p_plotskart: 'Erf- en woonstelverkope vir eiendomsontwikkelaars', p_mandapkart: 'Aanlynbesprekings vir troulokale en onthaalsale', p_fitcheq: 'Dieet, oefensessies en vordering vir gimnasiums',
-      p_smartcad: 'Parkeertekeninge na PTV Vissim-modelle', p_23d: 'Tekeninge na 3D in die blaaier vir bouers, erfverkopers en binneversierders',
+      p_voiceagent: 'Beantwoord jou webwerf se besoekers, met stem of teks', p_23d: 'Tekeninge na 3D in die blaaier vir bouers, erfverkopers en binneversierders',
     },
     ar: {
       fab: 'تحدّث مع المساعد الصوتي من إنرا', tipTitle: 'مرحبًا! هل تحتاج إلى مساعدة؟', tipText: 'اضغط عليّ وتحدّث، وسأجيب عن أسئلتك.', dismiss: 'إغلاق',
@@ -543,7 +543,7 @@
       willCall: 'سنتصل بك، عادةً خلال يوم عمل واحد.', willCallAt: 'سنتصل بك خلال يوم عمل واحد، في الوقت الذي طلبته: {time}.', willEmail: 'سنراسلك عبر البريد الإلكتروني خلال يوم عمل واحد.',
       book: 'لحجز مكالمة، راسلنا على {mail} مع الوقت الذي يناسبك. نستقبل المكالمات في الصباح الباكر (بتوقيت الهند)، لذا يسهل ترتيب المواعيد مع أستراليا ونيوزيلندا ودول الخليج.',
       p_plotskart: 'بيع الأراضي والشقق للمطورين العقاريين', p_mandapkart: 'حجوزات إلكترونية لقاعات الأفراح والمناسبات', p_fitcheq: 'التغذية والتمارين ومتابعة التقدم للصالات الرياضية',
-      p_smartcad: 'تحويل مخططات المواقف إلى نماذج PTV Vissim', p_23d: 'تحويل المخططات إلى 3D في المتصفح للمقاولين ومسوّقي الأراضي ومصممي الديكور الداخلي',
+      p_voiceagent: 'يجيب زوار موقعك بالصوت أو الكتابة', p_23d: 'تحويل المخططات إلى 3D في المتصفح للمقاولين ومسوّقي الأراضي ومصممي الديكور الداخلي',
     },
     ta: {
       fab: 'இன்ரா குரல் உதவியாளருடன் பேசுங்கள்', tipTitle: 'வணக்கம்! உதவி வேண்டுமா?', tipText: 'என்னைத் தொட்டுப் பேசுங்கள், உங்கள் கேள்விகளுக்குப் பதில் சொல்கிறேன்.', dismiss: 'மூடு',
@@ -607,7 +607,135 @@
       willCall: 'பொதுவாக ஒரு வேலை நாளுக்குள் உங்களை அழைப்போம்.', willCallAt: 'நீங்கள் கேட்ட நேரத்தில் ({time}), ஒரு வேலை நாளுக்குள் உங்களை அழைப்போம்.', willEmail: 'ஒரு வேலை நாளுக்குள் உங்களுக்கு மின்னஞ்சல் அனுப்புவோம்.',
       book: 'அழைப்பை முன்பதிவு செய்ய, உங்களுக்கு வசதியான நேரத்துடன் {mail} க்கு மின்னஞ்சல் அனுப்புங்கள். நாங்கள் அதிகாலை அழைப்புகளை (இந்திய நேரம்) ஏற்கிறோம், எனவே ஆஸ்திரேலியா, நியூசிலாந்து மற்றும் வளைகுடா நாடுகளுக்கு நேரம் ஒதுக்குவது எளிது.',
       p_plotskart: 'ரியல் எஸ்டேட் டெவலப்பர்களுக்கான மனை மற்றும் ஃபிளாட் விற்பனை', p_mandapkart: 'மஹால்கள் மற்றும் திருமண மண்டபங்களுக்கான ஆன்லைன் முன்பதிவு', p_fitcheq: 'ஜிம்களுக்கான டயட், உடற்பயிற்சி மற்றும் முன்னேற்றக் கண்காணிப்பு',
-      p_smartcad: 'பார்க்கிங் வரைபடங்களிலிருந்து PTV Vissim மாதிரிகள்', p_23d: 'கட்டுநர்கள், மனை விற்பனையாளர்கள் மற்றும் இன்டீரியர் டிசைனர்களுக்கு, பிரவுசரிலேயே வரைபடங்களை 3D ஆக மாற்றுதல்',
+      p_voiceagent: 'உங்கள் வெப்சைட் பார்வையாளர்களுக்குக் குரலிலும் எழுத்திலும் பதில் சொல்லும்', p_23d: 'கட்டுநர்கள், மனை விற்பனையாளர்கள் மற்றும் இன்டீரியர் டிசைனர்களுக்கு, பிரவுசரிலேயே வரைபடங்களை 3D ஆக மாற்றுதல்',
+    },
+    hi: {
+      fab: 'Inraa के वॉइस असिस्टेंट से बात करें', tipTitle: 'नमस्ते! मदद चाहिए?', tipText: 'मुझ पर टैप करके बोलिए, मैं आपके सवालों के जवाब दूँगा।', dismiss: 'हटाएँ',
+      dialog: 'Inraa वॉइस असिस्टेंट', title: 'Inraa असिस्टेंट', subTalk: 'बोलिए या लिखिए', subType: 'अपने जवाब लिखिए',
+      mute: 'आवाज़ बंद करें', unmute: 'आवाज़ चालू करें', close: 'बंद करें', mic: 'बोलिए', answer: 'आपका जवाब', phTalk: 'बोलिए, या यहाँ लिखिए…', phType: 'यहाँ लिखिए…', send: 'भेजें', lang: 'भाषा',
+      micBlocked: 'माइक्रोफ़ोन बंद है, इसलिए कृपया अपने जवाब लिखिए।', listening: 'सुन रहा हूँ… अब बोलिए',
+      noVoice: 'इस डिवाइस में हिंदी आवाज़ नहीं है, इसलिए मैं अंग्रेज़ी में बोलूँगा। लिखा हुआ हिंदी में ही रहेगा।', emailSpoken: 'hello ऐट inraa solution डॉट com',
+      greet: 'नमस्ते, मैं Inraa असिस्टेंट हूँ। 👋\nमैं हमारे प्रोडक्ट के बारे में बता सकता हूँ, प्रोजेक्ट शुरू करने में मदद कर सकता हूँ, या Inraa में नौकरियों की जानकारी दे सकता हूँ।\n\nपहले, आपका नाम क्या है?',
+      niceMeet: 'आपसे मिलकर खुशी हुई, {name}। आप कहाँ से बात कर रहे हैं? (शहर और देश)',
+      whatBrings: 'धन्यवाद! आज Inraa पर कैसे आना हुआ?',
+      intJob: 'मुझे नौकरी या इंटर्नशिप चाहिए', intBuild: 'मुझे ऐप या सॉफ़्टवेयर बनवाना है', intExplore: 'बस आपके प्रोडक्ट देख रहे हैं',
+      intentRetry: 'माफ़ कीजिए, समझ नहीं पाया। आपको नौकरी चाहिए, कुछ बनवाना है, या हमारे प्रोडक्ट देखने हैं?',
+      relocNo: 'साफ़ बताने के लिए धन्यवाद। यह काम हमारे कोयंबटूर ऑफ़िस में, हफ़्ते में पाँच दिन है, इसका ध्यान रखिएगा।', relocYes: 'बढ़िया।',
+      bestAt: 'आप किस काम में सबसे अच्छे हैं?',
+      sk1: 'ऐप डेवलपमेंट (मोबाइल या वेब)', sk2: 'फ्रंट-एंड / UI', sk3: 'बैकएंड / डेटाबेस', sk4: 'डेटा या AI', sk5: 'टेस्टिंग / QA', sk6: 'डिज़ाइन', sk7: 'कुछ और',
+      builtApp: 'हमें ठीक यही चाहिए। अपने बनाए किसी ऐप के बारे में थोड़े में बताइए: वह क्या करता है और आपने उसे किससे बनाया।',
+      builtOther: 'धन्यवाद। अभी हमें खास तौर पर ऐप डेवलपमेंट में अच्छे लोग चाहिए। क्या आपने कोई ऐप बनाया है, चाहे छोटा या कॉलेज प्रोजेक्ट ही हो? थोड़े में बताइए।',
+      askEmailJob: 'बताने के लिए धन्यवाद। आपका ईमेल पता क्या है, ताकि हमारी टीम जवाब दे सके?',
+      emailRetry: 'ईमेल ठीक से समझ नहीं आया। क्या आप उसे नीचे लिख सकते हैं?',
+      hiring: 'अभी हम इसके लिए भर्ती कर रहे हैं:', readMore: 'पूरी जानकारी हमारे <a href="{url}">करियर पेज</a> पर है।',
+      hiringSpoken: 'अभी हम {title} के लिए भर्ती कर रहे हैं।',
+      noOpenings: 'अभी कोई पद खाली नहीं है, लेकिन अच्छे डेवलपर्स से मिलकर हमें हमेशा खुशी होती है।',
+      relocAsk: 'यह काम हमारे कोयंबटूर ऑफ़िस में, हफ़्ते में पाँच दिन है। क्या आप कोयंबटूर आकर ऑफ़िस से काम करने को तैयार हैं?',
+      rlYes: 'हाँ, आ सकता/सकती हूँ', rlHere: 'मैं कोयंबटूर में ही हूँ', rlNo: 'नहीं', yesWord: 'हाँ', noWord: 'नहीं',
+      clientGreat: 'बढ़िया, हमें मदद करके खुशी होगी। इनमें से क्या सही है?',
+      ckWeb: 'मेरी वेबसाइट को ऐप बनाना है', ckIdea: 'मेरे पास ऐप का आइडिया है', ckExplore: 'आपके प्रोडक्ट देखने हैं', kindRetry: 'इनमें से क्या सही है?',
+      askUrl: 'समझ गया। आपकी वेबसाइट का पता क्या है?',
+      askIdea: 'बहुत खूब! एक-दो वाक्यों में बताइए: ऐप क्या करेगा, और उसे कौन इस्तेमाल करेगा?',
+      askReq: 'धन्यवाद। ऐप को क्या करना चाहिए? ज़रूरी सुविधाएँ बताइए, जैसे ऑनलाइन ऑर्डर, पेमेंट, बुकिंग या नोटिफ़िकेशन।',
+      platformWho: 'यह किस पर चलना चाहिए?', platformWhich: 'आपको कौन से प्लेटफ़ॉर्म चाहिए?',
+      plBoth: 'Android और iPhone', plAndroid: 'सिर्फ़ Android', plIos: 'सिर्फ़ iPhone', plWeb: 'वेब', plUnsure: 'अभी तय नहीं',
+      whenAsk: 'आप इसे कब तक शुरू करना चाहते हैं?', wh1: '1 महीने में', wh2: '1–3 महीने', wh3: '3–6 महीने', wh4: 'कोई तय तारीख नहीं',
+      offerIntro: 'हम ये प्रोडक्ट और सेवाएँ देते हैं। हर एक को हम खुद चलाते हैं और आपके बिज़नेस को मिले नतीजे से परखते हैं:',
+      tapMore: 'ज़्यादा जानने के लिए किसी पर भी टैप करें।', offerSpoken: 'हम ये देते हैं:',
+      offerAsk: 'हम आपकी ज़रूरत के हिसाब से ऐप और सॉफ़्टवेयर भी बनाते हैं।\n\nक्या हमारी टीम डेमो या बातचीत के लिए आपसे संपर्क करे?',
+      wcYes: 'हाँ, मुझसे संपर्क करें', wcNo: 'नहीं, बस देख रहे हैं',
+      interestAsk: 'आपको किस प्रोडक्ट में सबसे ज़्यादा रुचि है, या आप किस बारे में बात करना चाहेंगे?', custom: 'कुछ अलग बनवाना है', interestedIn: 'रुचि: {x}',
+      noThanks: 'कोई बात नहीं। आप इस साइट पर सब कुछ देख सकते हैं, या कभी भी {mail} पर लिख सकते हैं। आपका दिन शुभ हो, {name}!',
+      startOver: 'फिर से शुरू करें',
+      howContact: 'धन्यवाद, {name}। हम आपसे कैसे संपर्क करें?', mEmail: 'ईमेल', mPhone: 'फ़ोन कॉल',
+      callTimeAsk: 'आपको कॉल करने का सही समय क्या है? (आपका स्थानीय समय)', tm1: 'सुबह (9–12)', tm2: 'दोपहर (12–4)', tm3: 'शाम (4–7)', tm4: 'कभी भी',
+      phoneAsk: 'देश के कोड के साथ आपका फ़ोन नंबर क्या है?',
+      phoneRetry: 'पूरा नंबर समझ नहीं आया। क्या आप उसे देश के कोड के साथ नीचे लिख सकते हैं?',
+      emailAskThanks: 'धन्यवाद। और आपका ईमेल पता?', emailAsk: 'और आपका ईमेल पता?',
+      phoneOpt: 'क्या आप फ़ोन नंबर भी देना चाहेंगे? नंबर बोलिए, या “छोड़ें” कहिए।', skip: 'छोड़ें',
+      needWeb: 'मौजूदा वेबसाइट को ऐप में बदलना', needIdea: 'आइडिया से ऐप बनवाना', needExplore: 'प्रोडक्ट देख रहे हैं', needProducts: 'हमारे प्रोडक्ट में रुचि',
+      checkDetails: 'कृपया अपनी जानकारी जाँच लें',
+      fName: 'नाम', fLocJob: 'अभी कहाँ रहते हैं', fRelocate: 'कोयंबटूर से हफ़्ते में 5 दिन काम करने को तैयार', fSkill: 'सबसे अच्छा काम', fProjects: 'आपके बनाए ऐप', fEmail: 'ईमेल',
+      fLoc: 'देश / शहर', fNeed: 'आपको क्या चाहिए', fWebsite: 'वेबसाइट (अगर हो)', fReq: 'ज़रूरत', fPlatform: 'प्लेटफ़ॉर्म', fTimeline: 'समय', fMode: 'संपर्क का तरीका',
+      fCallTime: 'कॉल का सही समय ({tz})', localTime: 'आपका स्थानीय समय', fPhone: 'फ़ोन (देश के कोड के साथ)', optPhone: 'फ़ोन',
+      sendJob: 'मेरी जानकारी भेजें', sendClient: 'Inraa को भेजें',
+      formNote: 'आपकी जानकारी सिर्फ़ Inraa की टीम को {email} पर जाती है, ताकि हम जवाब दे सकें।',
+      formMsgJob: 'बस हो गया। नीचे अपनी जानकारी जाँचिए, मुझसे कुछ गलत सुना गया हो तो ठीक कीजिए, फिर भेजिए।',
+      formMsgClient: 'यह आपके अनुरोध का सार है। कृपया जाँचिए, मुझसे कुछ गलत सुना गया हो तो ठीक कीजिए, फिर भेजिए।',
+      errName: 'कृपया अपना नाम लिखिए।', errEmail: 'कृपया अपना ईमेल पता जाँचिए।', errPhone: 'कृपया फ़ोन नंबर लिखिए ताकि हम आपको कॉल कर सकें।',
+      sending: 'भेज रहे हैं…', tryAgain: 'फिर से कोशिश करें', sendFail: 'माफ़ कीजिए, यह भेजा नहीं जा सका। फिर से कोशिश करें, या हमें {mail} पर ईमेल करें।',
+      thanksJobApp: 'धन्यवाद, {name}! आपकी जानकारी हमारी टीम को मिल गई है।\n\nअगला कदम: अपना पोर्टफोलियो और रिज़्यूमे, अपने बनाए ऐप के लिंक के साथ, {mail} पर भेजिए।',
+      thanksJob: 'धन्यवाद, {name}! आपकी जानकारी हमारी टीम को मिल गई है।\n\nकृपया अपना पोर्टफोलियो और रिज़्यूमे {mail} पर भेजिए। अपने बनाए ऐप भी शामिल कीजिए; हम सबसे पहले वही देखते हैं।',
+      goodLuck: 'शुभकामनाएँ!',
+      thanksClient: 'धन्यवाद, {name}! आपका अनुरोध हमारी टीम को मिल गया है।',
+      willCall: 'हम आमतौर पर एक कार्य दिवस में आपको कॉल करेंगे।', willCallAt: 'हम एक कार्य दिवस में, आपके बताए समय पर कॉल करेंगे: {time}।', willEmail: 'हम एक कार्य दिवस में आपको ईमेल करेंगे।',
+      book: 'कॉल तय करने के लिए, अपना सुविधाजनक समय {mail} पर लिखकर भेजिए। हम सुबह जल्दी (भारतीय समय) भी कॉल लेते हैं, इसलिए ऑस्ट्रेलिया, न्यूज़ीलैंड और खाड़ी देशों के लिए समय मिलाना आसान है।',
+      p_plotskart: 'रियल एस्टेट डेवलपर्स के लिए प्लॉट और फ़्लैट की बिक्री', p_mandapkart: 'शादी के हॉल और महलों के लिए ऑनलाइन बुकिंग', p_fitcheq: 'जिम के लिए डाइट, वर्कआउट और प्रोग्रेस',
+      p_voiceagent: 'आपकी वेबसाइट पर ग्राहकों के सवालों के जवाब देने वाला वॉइस एजेंट', p_23d: 'बिल्डर, प्लॉट प्रमोटर और इंटीरियर डिज़ाइनर के लिए ब्राउज़र में ड्रॉइंग से 3D',
+    },
+    ml: {
+      fab: 'Inraa-യുടെ വോയ്സ് അസിസ്റ്റന്റിനോട് സംസാരിക്കൂ', tipTitle: 'ഹായ്! സഹായം വേണോ?', tipText: 'എന്നെ ടാപ്പ് ചെയ്ത് സംസാരിക്കൂ, നിങ്ങളുടെ ചോദ്യങ്ങൾക്ക് ഞാൻ ഉത്തരം തരാം.', dismiss: 'അടയ്ക്കുക',
+      dialog: 'Inraa വോയ്സ് അസിസ്റ്റന്റ്', title: 'Inraa അസിസ്റ്റന്റ്', subTalk: 'സംസാരിക്കൂ, അല്ലെങ്കിൽ എഴുതൂ', subType: 'ഉത്തരങ്ങൾ എഴുതൂ',
+      mute: 'ശബ്ദം നിർത്തുക', unmute: 'ശബ്ദം ഓണാക്കുക', close: 'അടയ്ക്കുക', mic: 'സംസാരിക്കൂ', answer: 'നിങ്ങളുടെ ഉത്തരം', phTalk: 'സംസാരിക്കൂ, അല്ലെങ്കിൽ എഴുതൂ…', phType: 'ഇവിടെ എഴുതൂ…', send: 'അയയ്ക്കുക', lang: 'ഭാഷ',
+      micBlocked: 'മൈക്രോഫോൺ ലഭ്യമല്ല, ദയവായി ഉത്തരങ്ങൾ എഴുതൂ.', listening: 'കേൾക്കുന്നു… ഇപ്പോൾ സംസാരിക്കൂ',
+      noVoice: 'ഈ ഉപകരണത്തിൽ മലയാളം ശബ്ദമില്ല, അതിനാൽ ഞാൻ ഇംഗ്ലീഷിൽ സംസാരിക്കും. എഴുത്ത് മലയാളത്തിൽ തന്നെ തുടരും.', emailSpoken: 'hello അറ്റ് inraa solution ഡോട്ട് com',
+      greet: 'നമസ്കാരം, ഞാൻ Inraa അസിസ്റ്റന്റ്. 👋\nഞങ്ങളുടെ ഉൽപ്പന്നങ്ങളെക്കുറിച്ച് പറയാം, പ്രോജക്ട് തുടങ്ങാൻ സഹായിക്കാം, അല്ലെങ്കിൽ Inraa-യിലെ ജോലികളെക്കുറിച്ച് പറയാം.\n\nആദ്യം, നിങ്ങളുടെ പേരെന്താണ്?',
+      niceMeet: 'പരിചയപ്പെട്ടതിൽ സന്തോഷം, {name}. നിങ്ങൾ എവിടെ നിന്നാണ്? (നഗരവും രാജ്യവും)',
+      whatBrings: 'നന്ദി! ഇന്ന് Inraa-യിൽ എന്തിനാണ് വന്നത്?',
+      intJob: 'എനിക്ക് ജോലിയോ ഇന്റേൺഷിപ്പോ വേണം', intBuild: 'എനിക്ക് ആപ്പോ സോഫ്റ്റ്‌വെയറോ വേണം', intExplore: 'ഉൽപ്പന്നങ്ങൾ നോക്കുന്നു',
+      intentRetry: 'ക്ഷമിക്കണം, മനസ്സിലായില്ല. നിങ്ങൾക്ക് ജോലി വേണോ, എന്തെങ്കിലും നിർമ്മിക്കണോ, അതോ ഞങ്ങളുടെ ഉൽപ്പന്നങ്ങൾ കാണണോ?',
+      relocNo: 'തുറന്നുപറഞ്ഞതിന് നന്ദി. ഈ ജോലി ഞങ്ങളുടെ കോയമ്പത്തൂർ ഓഫീസിൽ ആഴ്ചയിൽ അഞ്ച് ദിവസമാണ്, അത് ഓർമ്മയിൽ വയ്ക്കണേ.', relocYes: 'കൊള്ളാം.',
+      bestAt: 'നിങ്ങൾ ഏറ്റവും മികച്ചത് എന്തിലാണ്?',
+      sk1: 'ആപ്പ് ഡെവലപ്മെന്റ് (മൊബൈൽ അല്ലെങ്കിൽ വെബ്)', sk2: 'ഫ്രണ്ട്-എൻഡ് / UI', sk3: 'ബാക്കെൻഡ് / ഡാറ്റാബേസ്', sk4: 'ഡാറ്റ അല്ലെങ്കിൽ AI', sk5: 'ടെസ്റ്റിംഗ് / QA', sk6: 'ഡിസൈൻ', sk7: 'മറ്റെന്തെങ്കിലും',
+      builtApp: 'ഞങ്ങൾ അന്വേഷിക്കുന്നത് അതുതന്നെ. നിങ്ങൾ നിർമ്മിച്ച ഒരു ആപ്പിനെക്കുറിച്ച് ചുരുക്കി പറയൂ: അത് എന്ത് ചെയ്യുന്നു, എന്ത് ഉപയോഗിച്ചാണ് നിർമ്മിച്ചത്.',
+      builtOther: 'നന്ദി. ഇപ്പോൾ ആപ്പ് ഡെവലപ്മെന്റിൽ മികവുള്ളവരെയാണ് പ്രത്യേകിച്ച് അന്വേഷിക്കുന്നത്. ചെറുതോ കോളേജ് പ്രോജക്ടോ ആയാലും, ഏതെങ്കിലും ആപ്പ് നിർമ്മിച്ചിട്ടുണ്ടോ? ചുരുക്കി പറയൂ.',
+      askEmailJob: 'പങ്കുവച്ചതിന് നന്ദി. ഞങ്ങളുടെ ടീമിന് മറുപടി നൽകാൻ, നിങ്ങളുടെ ഇമെയിൽ വിലാസം എന്താണ്?',
+      emailRetry: 'ഇമെയിൽ ശരിക്ക് മനസ്സിലായില്ല. താഴെ എഴുതാമോ?',
+      hiring: 'ഇപ്പോൾ ഞങ്ങൾ ആളെ എടുക്കുന്നത് ഇതിനാണ്:', readMore: 'മുഴുവൻ വിവരങ്ങളും ഞങ്ങളുടെ <a href="{url}">കരിയർ പേജിൽ</a> വായിക്കാം.',
+      hiringSpoken: 'ഇപ്പോൾ ഞങ്ങൾ {title} തസ്തികയിലേക്ക് ആളെ എടുക്കുന്നു.',
+      noOpenings: 'ഇപ്പോൾ ഒഴിവുകളൊന്നും ഇല്ല, എങ്കിലും നല്ല ഡെവലപ്പർമാരെ പരിചയപ്പെടാൻ എപ്പോഴും സന്തോഷമാണ്.',
+      relocAsk: 'ഈ ജോലി ഞങ്ങളുടെ കോയമ്പത്തൂർ ഓഫീസിൽ ആഴ്ചയിൽ അഞ്ച് ദിവസമാണ്. കോയമ്പത്തൂരിലേക്ക് മാറി ഓഫീസിൽ ജോലി ചെയ്യാൻ തയ്യാറാണോ?',
+      rlYes: 'അതെ, തയ്യാറാണ്', rlHere: 'ഞാൻ കോയമ്പത്തൂരിൽ തന്നെയാണ്', rlNo: 'ഇല്ല', yesWord: 'അതെ', noWord: 'ഇല്ല',
+      clientGreat: 'കൊള്ളാം, സഹായിക്കാൻ സന്തോഷം. ഇതിൽ ഏതാണ് യോജിക്കുന്നത്?',
+      ckWeb: 'എന്റെ വെബ്സൈറ്റ് ആപ്പാക്കണം', ckIdea: 'എനിക്കൊരു ആപ്പ് ആശയമുണ്ട്', ckExplore: 'നിങ്ങളുടെ ഉൽപ്പന്നങ്ങൾ കാണണം', kindRetry: 'ഇതിൽ ഏതാണ് യോജിക്കുന്നത്?',
+      askUrl: 'മനസ്സിലായി. നിങ്ങളുടെ വെബ്സൈറ്റ് വിലാസം എന്താണ്?',
+      askIdea: 'കൊള്ളാം! ഒന്നോ രണ്ടോ വാക്യത്തിൽ പറയൂ: ആപ്പ് എന്ത് ചെയ്യണം, ആരാണ് ഉപയോഗിക്കുക?',
+      askReq: 'നന്ദി. ആപ്പ് എന്ത് ചെയ്യണം? ഓൺലൈൻ ഓർഡർ, പേയ്മെന്റ്, ബുക്കിംഗ്, നോട്ടിഫിക്കേഷൻ പോലെ നിർബന്ധമായും വേണ്ട സൗകര്യങ്ങൾ പറയൂ.',
+      platformWho: 'ഇത് എന്തിലാണ് പ്രവർത്തിക്കേണ്ടത്?', platformWhich: 'ഏതൊക്കെ പ്ലാറ്റ്ഫോം വേണം?',
+      plBoth: 'Android-ഉം iPhone-ഉം', plAndroid: 'Android മാത്രം', plIos: 'iPhone മാത്രം', plWeb: 'വെബ്', plUnsure: 'തീരുമാനിച്ചിട്ടില്ല',
+      whenAsk: 'എപ്പോൾ തുടങ്ങാനാണ് ആഗ്രഹം?', wh1: '1 മാസത്തിനുള്ളിൽ', wh2: '1–3 മാസം', wh3: '3–6 മാസം', wh4: 'നിശ്ചിത തീയതിയില്ല',
+      offerIntro: 'ഞങ്ങൾ നൽകുന്നത് ഇവയാണ്. ഓരോന്നും ഞങ്ങൾ തന്നെ നടത്തുന്നു, നിങ്ങളുടെ ബിസിനസിന് കിട്ടുന്ന ഫലം കൊണ്ടാണ് അളക്കുന്നത്:',
+      tapMore: 'കൂടുതൽ അറിയാൻ ഏതിലെങ്കിലും ടാപ്പ് ചെയ്യൂ.', offerSpoken: 'ഞങ്ങൾ നൽകുന്നത് ഇവയാണ്:',
+      offerAsk: 'ആവശ്യാനുസരണം ആപ്പുകളും സോഫ്റ്റ്‌വെയറും ഞങ്ങൾ നിർമ്മിക്കുന്നു.\n\nഡെമോയ്ക്കോ സംസാരിക്കാനോ ഞങ്ങളുടെ ടീം നിങ്ങളെ ബന്ധപ്പെടട്ടെ?',
+      wcYes: 'ശരി, എന്നെ ബന്ധപ്പെടൂ', wcNo: 'വേണ്ട, വെറുതെ നോക്കുന്നു',
+      interestAsk: 'ഏത് ഉൽപ്പന്നത്തിലാണ് കൂടുതൽ താൽപ്പര്യം, അല്ലെങ്കിൽ എന്തിനെക്കുറിച്ചാണ് സംസാരിക്കേണ്ടത്?', custom: 'പ്രത്യേകം നിർമ്മിക്കാൻ', interestedIn: 'താൽപ്പര്യം: {x}',
+      noThanks: 'സാരമില്ല. ഈ സൈറ്റിൽ എല്ലാം കാണാം, അല്ലെങ്കിൽ എപ്പോൾ വേണമെങ്കിലും {mail} എന്നതിലേക്ക് എഴുതാം. നല്ല ദിവസം ആശംസിക്കുന്നു, {name}!',
+      startOver: 'വീണ്ടും തുടങ്ങാം',
+      howContact: 'നന്ദി, {name}. നിങ്ങളെ എങ്ങനെ ബന്ധപ്പെടണം?', mEmail: 'ഇമെയിൽ', mPhone: 'ഫോൺ കോൾ',
+      callTimeAsk: 'വിളിക്കാൻ നല്ല സമയം ഏതാണ്? (നിങ്ങളുടെ പ്രാദേശിക സമയം)', tm1: 'രാവിലെ (9–12)', tm2: 'ഉച്ചയ്ക്ക് (12–4)', tm3: 'വൈകിട്ട് (4–7)', tm4: 'എപ്പോൾ വേണമെങ്കിലും',
+      phoneAsk: 'രാജ്യത്തിന്റെ കോഡ് സഹിതം നിങ്ങളുടെ ഫോൺ നമ്പർ എന്താണ്?',
+      phoneRetry: 'മുഴുവൻ നമ്പർ കിട്ടിയില്ല. രാജ്യത്തിന്റെ കോഡ് സഹിതം താഴെ എഴുതാമോ?',
+      emailAskThanks: 'നന്ദി. നിങ്ങളുടെ ഇമെയിൽ വിലാസം?', emailAsk: 'നിങ്ങളുടെ ഇമെയിൽ വിലാസം?',
+      phoneOpt: 'ഫോൺ നമ്പർ കൂടി തരാമോ? നമ്പർ പറയൂ, അല്ലെങ്കിൽ “ഒഴിവാക്കുക” എന്ന് പറയൂ.', skip: 'ഒഴിവാക്കുക',
+      needWeb: 'നിലവിലുള്ള വെബ്സൈറ്റ് ആപ്പാക്കി മാറ്റണം', needIdea: 'ആശയത്തിൽ നിന്ന് ആപ്പ് നിർമ്മിക്കണം', needExplore: 'ഉൽപ്പന്നങ്ങൾ നോക്കുന്നു', needProducts: 'ഞങ്ങളുടെ ഉൽപ്പന്നങ്ങളിൽ താൽപ്പര്യം',
+      checkDetails: 'ദയവായി വിവരങ്ങൾ പരിശോധിക്കൂ',
+      fName: 'പേര്', fLocJob: 'ഇപ്പോഴത്തെ സ്ഥലം', fRelocate: 'കോയമ്പത്തൂരിൽ ആഴ്ചയിൽ 5 ദിവസം ജോലി ചെയ്യാൻ തയ്യാർ', fSkill: 'ഏറ്റവും മികച്ചത്', fProjects: 'നിങ്ങൾ നിർമ്മിച്ച ആപ്പുകൾ', fEmail: 'ഇമെയിൽ',
+      fLoc: 'രാജ്യം / നഗരം', fNeed: 'നിങ്ങൾക്ക് വേണ്ടത്', fWebsite: 'വെബ്സൈറ്റ് (ഉണ്ടെങ്കിൽ)', fReq: 'ആവശ്യം', fPlatform: 'പ്ലാറ്റ്ഫോമുകൾ', fTimeline: 'സമയം', fMode: 'ബന്ധപ്പെടേണ്ട വിധം',
+      fCallTime: 'വിളിക്കാൻ നല്ല സമയം ({tz})', localTime: 'നിങ്ങളുടെ പ്രാദേശിക സമയം', fPhone: 'ഫോൺ (രാജ്യ കോഡ് സഹിതം)', optPhone: 'ഫോൺ',
+      sendJob: 'എന്റെ വിവരങ്ങൾ അയയ്ക്കുക', sendClient: 'Inraa-യ്ക്ക് അയയ്ക്കുക',
+      formNote: 'മറുപടി നൽകാനായി നിങ്ങളുടെ വിവരങ്ങൾ Inraa ടീമിന്റെ {email} എന്ന വിലാസത്തിലേക്ക് മാത്രമേ പോകൂ.',
+      formMsgJob: 'ഏകദേശം കഴിഞ്ഞു. താഴെയുള്ള വിവരങ്ങൾ പരിശോധിച്ച്, ഞാൻ തെറ്റായി കേട്ടത് തിരുത്തി, അയയ്ക്കൂ.',
+      formMsgClient: 'നിങ്ങളുടെ ആവശ്യത്തിന്റെ ചുരുക്കം ഇതാ. പരിശോധിച്ച്, ഞാൻ തെറ്റായി കേട്ടത് തിരുത്തി, അയയ്ക്കൂ.',
+      errName: 'ദയവായി പേര് ചേർക്കൂ.', errEmail: 'ദയവായി ഇമെയിൽ വിലാസം പരിശോധിക്കൂ.', errPhone: 'വിളിക്കാനായി ദയവായി ഫോൺ നമ്പർ ചേർക്കൂ.',
+      sending: 'അയയ്ക്കുന്നു…', tryAgain: 'വീണ്ടും ശ്രമിക്കൂ', sendFail: 'ക്ഷമിക്കണം, അയയ്ക്കാനായില്ല. വീണ്ടും ശ്രമിക്കൂ, അല്ലെങ്കിൽ {mail} എന്നതിലേക്ക് ഇമെയിൽ ചെയ്യൂ.',
+      thanksJobApp: 'നന്ദി, {name}! നിങ്ങളുടെ വിവരങ്ങൾ ഞങ്ങളുടെ ടീമിന് കിട്ടി.\n\nഅടുത്ത ഘട്ടം: നിങ്ങൾ നിർമ്മിച്ച ആപ്പുകളുടെ ലിങ്കുകൾ സഹിതം പോർട്ട്ഫോളിയോയും റെസ്യൂമെയും {mail} എന്നതിലേക്ക് അയയ്ക്കൂ.',
+      thanksJob: 'നന്ദി, {name}! നിങ്ങളുടെ വിവരങ്ങൾ ഞങ്ങളുടെ ടീമിന് കിട്ടി.\n\nദയവായി പോർട്ട്ഫോളിയോയും റെസ്യൂമെയും {mail} എന്നതിലേക്ക് അയയ്ക്കൂ. നിങ്ങൾ നിർമ്മിച്ച ആപ്പുകളും ചേർക്കൂ; ഞങ്ങൾ ആദ്യം നോക്കുന്നത് അതാണ്.',
+      goodLuck: 'എല്ലാ ആശംസകളും!',
+      thanksClient: 'നന്ദി, {name}! നിങ്ങളുടെ ആവശ്യം ഞങ്ങളുടെ ടീമിന് കിട്ടി.',
+      willCall: 'സാധാരണ ഒരു പ്രവൃത്തിദിവസത്തിനുള്ളിൽ ഞങ്ങൾ വിളിക്കും.', willCallAt: 'ഒരു പ്രവൃത്തിദിവസത്തിനുള്ളിൽ, നിങ്ങൾ പറഞ്ഞ സമയത്ത് ഞങ്ങൾ വിളിക്കും: {time}.', willEmail: 'ഒരു പ്രവൃത്തിദിവസത്തിനുള്ളിൽ ഞങ്ങൾ ഇമെയിൽ ചെയ്യും.',
+      book: 'കോൾ ബുക്ക് ചെയ്യാൻ, നിങ്ങൾക്ക് സൗകര്യമുള്ള സമയം {mail} എന്നതിലേക്ക് എഴുതൂ. അതിരാവിലെയും (ഇന്ത്യൻ സമയം) ഞങ്ങൾ കോൾ എടുക്കും, അതിനാൽ ഓസ്ട്രേലിയ, ന്യൂസിലൻഡ്, ഗൾഫ് എന്നിവിടങ്ങളിലുള്ളവർക്കും സമയം കണ്ടെത്താൻ എളുപ്പമാണ്.',
+      p_plotskart: 'റിയൽ എസ്റ്റേറ്റ് ഡെവലപ്പർമാർക്ക് പ്ലോട്ട്, ഫ്ലാറ്റ് വിൽപ്പന', p_mandapkart: 'കല്യാണ മണ്ഡപങ്ങൾക്ക് ഓൺലൈൻ ബുക്കിംഗ്', p_fitcheq: 'ജിമ്മുകൾക്ക് ഡയറ്റ്, വർക്കൗട്ട്, പുരോഗതി',
+      p_voiceagent: 'നിങ്ങളുടെ വെബ്സൈറ്റിൽ ഉപഭോക്താക്കൾക്ക് ഉത്തരം നൽകുന്ന വോയ്സ് ഏജന്റ്', p_23d: 'ബിൽഡർമാർക്കും പ്ലോട്ട് പ്രൊമോട്ടർമാർക്കും ഇന്റീരിയർ ഡിസൈനർമാർക്കും ബ്രൗസറിൽ ഡ്രോയിംഗിൽ നിന്ന് 3D',
     },
   };
 
@@ -708,6 +836,26 @@
       name: ['என் பெயர்', 'என் பேர்', 'என்னுடைய பெயர்', 'நான்'], place: [],
       nums: { 'பூஜ்யம்': '0', 'ஒன்று': '1', 'இரண்டு': '2', 'மூன்று': '3', 'நான்கு': '4', 'ஐந்து': '5', 'ஆறு': '6', 'ஏழு': '7', 'எட்டு': '8', 'ஒன்பது': '9' },
     },
+    hi: {
+      job: ['नौकरी', 'जॉब', 'इंटर्न', 'भर्ती', 'करियर', 'काम चाहिए'], explore: ['प्रोडक्ट', 'देख रहे', 'देखना', 'सेवा', 'उत्पाद'],
+      build: ['ऐप', 'एप', 'सॉफ्टवेयर', 'सॉफ़्टवेयर', 'वेबसाइट', 'बनवा', 'प्रोजेक्ट', 'आइडिया'], web: ['वेबसाइट', 'साइट', 'बदल', 'मौजूदा'],
+      idea: ['आइडिया', 'विचार', 'नया'], kindExplore: ['प्रोडक्ट', 'उत्पाद'], phone: ['फोन', 'फ़ोन', 'कॉल', 'मोबाइल', 'व्हाट्स'], contact: ['संपर्क', 'कॉल', 'डेमो', 'बात'],
+      skip: ['छोड़', 'छोड'], restart: ['फिर से', 'दोबारा', 'शुरू'], appdev: ['ऐप', 'एप', 'मोबाइल'],
+      yes: ['हाँ', 'हां', 'हा', 'जी', 'ठीक', 'ज़रूर', 'जरूर', 'बिल्कुल', 'तैयार', 'haan', 'ha'], no: ['नहीं', 'नही', 'ना', 'मत', 'nahi', 'nahin'],
+      at: ['ऐट', 'एट', 'at'], dot: ['डॉट', 'डाट', 'बिंदु'], hi: ['नमस्ते', 'नमस्कार', 'हैलो', 'हेलो', 'हाय'],
+      name: ['मेरा नाम है', 'मेरा नाम', 'मैं'], place: [],
+      nums: { 'शून्य': '0', 'ज़ीरो': '0', 'जीरो': '0', 'एक': '1', 'दो': '2', 'तीन': '3', 'चार': '4', 'पाँच': '5', 'पांच': '5', 'छह': '6', 'छः': '6', 'सात': '7', 'आठ': '8', 'नौ': '9', 'प्लस': '+' },
+    },
+    ml: {
+      job: ['ജോലി', 'ഇന്റേൺ', 'തൊഴിൽ', 'കരിയർ', 'ഒഴിവ്'], explore: ['ഉൽപ്പന്ന', 'നോക്കു', 'സേവന', 'കാണ'],
+      build: ['ആപ്പ്', 'ആപ്പ', 'സോഫ്റ്റ്', 'വെബ്സൈറ്റ്', 'നിർമ്മി', 'പ്രോജക്ട്', 'ആശയ'], web: ['വെബ്സൈറ്റ്', 'സൈറ്റ്', 'മാറ്റ', 'നിലവിലുള്ള'],
+      idea: ['ആശയ', 'ഐഡിയ', 'പുതിയ'], kindExplore: ['ഉൽപ്പന്ന'], phone: ['ഫോൺ', 'വിളി', 'കോൾ', 'മൊബൈൽ', 'വാട്സ്'], contact: ['ബന്ധപ്പെട', 'വിളി', 'ഡെമോ', 'സംസാരി'],
+      skip: ['ഒഴിവാക്ക', 'വേണ്ട'], restart: ['വീണ്ടും', 'തുടങ്ങ'], appdev: ['ആപ്പ്', 'മൊബൈൽ'],
+      yes: ['അതെ', 'അതേ', 'ശരി', 'തീർച്ചയായും', 'ഉവ്വ്', 'തയ്യാറാണ്', 'തയ്യാർ', 'വേണം', 'അയയ്ക്കൂ'], no: ['ഇല്ല', 'അല്ല', 'വേണ്ട', 'പറ്റില്ല', 'കഴിയില്ല'],
+      at: ['അറ്റ്', 'at'], dot: ['ഡോട്ട്', 'കുത്ത്'], hi: ['നമസ്കാരം', 'ഹലോ', 'ഹായ്'],
+      name: ['എന്റെ പേര്', 'എന്റെ പേര', 'ഞാൻ'], place: [],
+      nums: { 'പൂജ്യം': '0', 'സീറോ': '0', 'ഒന്ന്': '1', 'രണ്ട്': '2', 'മൂന്ന്': '3', 'നാല്': '4', 'അഞ്ച്': '5', 'ആറ്': '6', 'ഏഴ്': '7', 'എട്ട്': '8', 'ഒമ്പത്': '9', 'ഒൻപത്': '9', 'പ്ലസ്': '+' },
+    },
   };
 
   // Languages: name in the language itself, name for the team's email, speech locale.
@@ -721,8 +869,10 @@
     af: { name: 'Afrikaans', en: 'Afrikaans', loc: 'af-ZA', needsVoice: true },
     ar: { name: 'العربية', en: 'Arabic', loc: 'ar-AE', rtl: true },
     ta: { name: 'தமிழ்', en: 'Tamil', loc: 'ta-IN' },
+    hi: { name: 'हिन्दी', en: 'Hindi', loc: 'hi-IN' },
+    ml: { name: 'മലയാളം', en: 'Malayalam', loc: 'ml-IN' },
   };
-  var ORDER = ['en', 'nb', 'sv', 'da', 'fi', 'pl', 'af', 'ar', 'ta'];
+  var ORDER = ['en', 'nb', 'sv', 'da', 'fi', 'pl', 'af', 'ar', 'ta', 'hi', 'ml'];
   // Where someone browses from, guessed from the time zone (no IP lookup, nothing sent anywhere).
   var TZ_COUNTRY = {
     'Europe/Oslo': 'NO', 'Arctic/Longyearbyen': 'NO', 'Europe/Stockholm': 'SE', 'Europe/Copenhagen': 'DK', 'Europe/Helsinki': 'FI', 'Europe/Mariehamn': 'FI',
@@ -731,7 +881,7 @@
     'Asia/Kolkata': 'IN', 'Asia/Calcutta': 'IN', 'Europe/London': 'GB', 'Europe/Dublin': 'IE',
   };
   // A country's own language. Not listed means English. The Gulf, India and South Africa stay English unless
-  // the browser itself asks for Arabic, Tamil or Afrikaans; the switcher offers those.
+  // the browser itself asks for Arabic, Tamil, Hindi, Malayalam or Afrikaans; the switcher offers those.
   var COUNTRY_LANG = { NO: 'nb', SJ: 'nb', SE: 'sv', DK: 'da', FI: 'fi', AX: 'fi', PL: 'pl' };
   var EN_LOC = { AU: 'en-AU', NZ: 'en-NZ', ZA: 'en-ZA', IN: 'en-IN', GB: 'en-GB', IE: 'en-IE', US: 'en-US', CA: 'en-CA', NO: 'en-GB', SE: 'en-GB', DK: 'en-GB', FI: 'en-GB', PL: 'en-GB' };
   var GULF = { AE: 1, KW: 1, SA: 1, QA: 1, BH: 1, OM: 1 };
@@ -800,7 +950,7 @@
   var KB = {}, kbWait = {};
   function loadKb(code) {
     if (KB[code]) return Promise.resolve(KB[code]);
-    return kbWait[code] = kbWait[code] || fetch('/assets/voice/' + code + '.json?v=1', { credentials: 'same-origin' }).then(function (r) {
+    return kbWait[code] = kbWait[code] || fetch('/assets/voice/' + code + '.json?v=2', { credentials: 'same-origin' }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
       return r.json();
     }).then(function (j) { KB[code] = j; return j; }).catch(function () { kbWait[code] = null; return null; });
@@ -811,7 +961,7 @@
   var PLAN = INR ? { rm: '₹4,999', rs: '₹24,999', sm: '₹19,999', ss: '₹69,999', fm: '₹39,999', fs: '₹1,19,999' }
     : { rm: '$79', rs: '$399', sm: '$349', ss: '$1,199', fm: '$699', fs: '$2,499' };
   // "1,999" would read as a decimal in these languages.
-  function localNum(str, lang) { return /^(en|ar|ta)$/.test(lang) ? str : str.replace(/(\d),(?=\d{2,3}(?!\d))/g, lang === 'da' ? '$1.' : '$1\u00a0'); }
+  function localNum(str, lang) { return /^(en|ar|ta|hi|ml)$/.test(lang) ? str : str.replace(/(\d),(?=\d{2,3}(?!\d))/g, lang === 'da' ? '$1.' : '$1\u00a0'); }
   function answerText(id, lang) { return localNum(fill((KB[lang] || KB.en).t[id][1], PLAN), lang); }
 
   function fill(s, vars) { return s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; }); }
@@ -1137,19 +1287,19 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
   function words(group) { return (KW.en[group] || []).concat(L !== 'en' && KW[L] ? KW[L][group] || [] : []); }
   function has(s, list) { s = low(s); return list.some(function (w) { return s.indexOf(w) >= 0; }); }
   function kw(s, group) { return has(s, words(group)); }
-  function toks(s) { return low(s).split(/[\s,.!?;:،؟"“”„«»()]+/).filter(Boolean); }
+  function toks(s) { return low(s).split(/[\s,.!?;:،؟।"“”„«»()]+/).filter(Boolean); }
   function hasWord(s, list) { var tk = toks(s), ls = low(s); return list.some(function (w) { return w.indexOf(' ') >= 0 ? ls.indexOf(w) >= 0 : tk.indexOf(w) >= 0; }); }
   function no(s) { return /\b(no|nope|not|never|can't|cannot|won't|unable|don't)\b/i.test(s) || (L !== 'en' && hasWord(s, (KW[L] || {}).no || [])); }
   function yes(s) { return !no(s) && (has(s, KW.en.yes) || (L !== 'en' && hasWord(s, (KW[L] || {}).yes || []))); }
   function reEsc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   function prefixRe(group) { var l = words(group).slice().sort(function (a, b) { return b.length - a.length; }); return l.length ? new RegExp('^(' + l.map(reEsc).join('|') + ')(\\s+|$)', 'i') : null; }
-  function digits(s) { return String(s).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 0x660; }).replace(/[۰-۹]/g, function (d) { return d.charCodeAt(0) - 0x6F0; }); }
+  function digits(s) { return String(s).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 0x660; }).replace(/[۰-۹]/g, function (d) { return d.charCodeAt(0) - 0x6F0; }).replace(/[०-९]/g, function (d) { return d.charCodeAt(0) - 0x966; }).replace(/[൦-൯]/g, function (d) { return d.charCodeAt(0) - 0xD66; }); }
   function cleanName(s) {
     var hi = prefixRe('hi'), nm = prefixRe('name');
     s = s.trim().replace(/[,!.]+/g, ' ').trim();
     if (hi) s = s.replace(hi, '').trim();
     if (nm) s = s.replace(nm, '').trim();
-    s = s.replace(/[.!?,]+$/, '').split(/\s+/).slice(0, 4).join(' ');
+    s = s.replace(/[.!?,।]+$/, '').replace(/\s+(है|हूँ|हूं|എന്നാണ്|ആണ്)$/, '').split(/\s+/).slice(0, 4).join(' ');
     return s.replace(/(^|\s)(\S)/g, function (m, a, c) { return a + c.toUpperCase(); });
   }
   function cleanPlace(s) { var p = prefixRe('place'); s = s.trim(); for (var i = 0; i < 2 && p; i++) s = s.replace(p, '').trim(); return s.replace(/[.!?]+$/, '').trim(); }
@@ -1179,7 +1329,7 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
 
   // ------------------------------------------------------------------ which topic is this question about?
   function norm(s) {
-    return low(digits(s)).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    return low(digits(s)).normalize('NFC').replace(/[\u200B-\u200D]/g, '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
       .replace(/['’]/g, '').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim().split(' ')
       .map(function (w) { var r = w.replace(/^و?(ال|لل)/, ''); return r.length > 1 ? r : w; });
   }
@@ -1198,8 +1348,8 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
     });
     return sum;
   }
-  var BRAND = { plotskart: /\bplots? ?[kc]art/, mandapkart: /\bmandap ?[kc]art/, fitcheq: /\bfit ?che(q|ck|que)/, smartcad: /\bsmart ?cad|\bvissim/, '23d': /\b2 ?(to )?3 ?d\b|\b2d to 3d/ };
-  var WHY = ['why', 'hvorfor', 'varför', 'miksi', 'dlaczego', 'czemu', 'hoekom', 'waarom', 'لماذا', 'ليش', 'ஏன்', 'yen'];
+  var BRAND = { plotskart: /\bplots? ?[kc]art/, mandapkart: /\bmandap ?[kc]art/, fitcheq: /\bfit ?che(q|ck|que)/, '23d': /\b2 ?(to )?3 ?d\b|\b2d to 3d/ };
+  var WHY = ['why', 'hvorfor', 'varför', 'miksi', 'dlaczego', 'czemu', 'hoekom', 'waarom', 'لماذا', 'ليش', 'ஏன்', 'yen', 'क्यों', 'kyun', 'എന്തുകൊണ്ട്', 'എന്തിന്', 'എന്തിനാണ്'];
   function topicIn(tk, lang) {
     var k = KB[lang], sc = {}, best = null;
     if (!k) return null;
@@ -1232,7 +1382,7 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
   function isQuestion(text) {
     if (/[?؟]\s*$/.test(text)) return true;
     var flat = ' ' + norm(text).join(' ') + ' ';
-    return [L, 'en'].some(function (c) { return KB[c] && KB[c].qw.some(function (q) { var i = flat.indexOf(' ' + norm(q).join(' ') + ' '); return c === 'ta' ? i >= 0 : i === 0; }); });
+    return [L, 'en'].some(function (c) { return KB[c] && KB[c].qw.some(function (q) { var i = flat.indexOf(' ' + norm(q).join(' ') + ' '); return /^(ta|hi|ml)$/.test(c) ? i >= 0 : i === 0; }); });
   }
 
   // ------------------------------------------------------------------ data from the site
@@ -1251,13 +1401,13 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
     var p = CFG.products || {};
     var list = Object.keys(p).map(function (k) {
       var tag = STR[lang] && STR[lang]['p_' + k] ? tt('p_' + k) : p[k].tagline;
-      return { name: p[k].name, text: tag + (lang === 'en' && p[k].price ? ' (' + p[k].price + ')' : ''), url: p[k].url || '/#products' };
+      return { name: p[k].name, text: tag + (lang === 'en' && p[k].price ? ' (' + (k === 'voiceagent' ? 'From ' + PLAN.rm + '/month' : p[k].price) + ')' : ''), url: p[k].url || '/#products' };
     });
     if (!list.length) list = [
       { name: 'Plotskart', text: tt('p_plotskart'), url: 'https://plotskart.in' },
       { name: 'Mandapkart', text: tt('p_mandapkart'), url: 'https://mandapkart.in' },
       { name: 'Fitcheq', text: tt('p_fitcheq'), url: 'https://fitcheq.inraasolution.com/demo/' },
-      { name: 'SmartCAD', text: tt('p_smartcad'), url: '/SmartCAD/' },
+      { name: 'Inraa Voice Agent', text: tt('p_voiceagent'), url: '/voice-agent/' },
     ];
     list.push({ name: '2-3D', text: tt('p_23d'), url: '/2-3D/' });
     return list;
@@ -1266,11 +1416,11 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
   // ------------------------------------------------------------------ conversation
   var lead = {}, step = null, after = null, topic = null, cta = null, openingShown = false;
   var MENU = /^\/voice-agent/.test(location.pathname) ? ['q:vaplans', 'q:vawhy', 'q:vahow', 'q:vademo', 'q:bot', 'q:raas', 'q:jobs']
-    : ['q:about', 'q:raas', 'q:products', 'q:price', 'q:va', 'q:partner', 'q:jobs', 'intBuild'];
+    : ['q:about', 'q:raas', 'q:products', 'q:price', 'q:va', 'q:vision', 'q:partner', 'q:jobs', 'intBuild'];
   // What to offer after each answer.
   var NEXT = {
     about: ['q:raas', 'q:products', 'q:team', 'q:vision'], raas: ['q:whyraas', 'q:process', 'q:price', 'intBuild'], whyraas: ['q:process', 'q:cheap', 'q:sla', 'intBuild'],
-    vision: ['q:motto', 'q:raas', 'q:partner'], motto: ['q:raas', 'q:vision', 'q:partner'], team: ['q:jobs', 'q:where', 'q:proof'], where: ['q:team', 'q:sla', 'intBuild'],
+    vision: ['q:mission', 'q:motto', 'q:raas', 'q:partner'], mission: ['q:vision', 'q:whyraas', 'q:partner', 'intBuild'], motto: ['q:raas', 'q:vision', 'q:partner'], team: ['q:jobs', 'q:where', 'q:proof'], where: ['q:team', 'q:sla', 'intBuild'],
     partner: ['q:sla', 'q:cheap', 'q:proof', 'intBuild'], sla: ['q:time', 'q:price', 'q:partner'], time: ['q:process', 'q:price', 'intBuild'],
     price: ['q:cheap', 'q:vaplans', 'q:products', 'intBuild'], cheap: ['q:price', 'q:proof', 'q:partner'], process: ['q:time', 'q:price', 'intBuild'], build: ['intBuild', 'q:price', 'q:time'],
     data: ['q:cancel', 'q:process'], proof: ['q:products', 'q:vademo', 'q:team'], cancel: ['q:data', 'q:price'],
@@ -1388,7 +1538,7 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
   }
   function askInterest() {
     if (!lead.need || lead.need === lead._loc.need) pick('need', K('needProducts'));
-    var names = products(t, L).map(function (p) { return { id: 'product', label: p.name }; }).concat(['q:va', 'custom']);
+    var names = products(t, L).map(function (p) { return { id: 'product', label: p.name }; }).concat(['custom']);
     return go('interest', K('interestAsk'), { chips: names });
   }
 
@@ -1452,11 +1602,11 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
       return go('kind', K('kindRetry'), { chips: CLIENT_KINDS });
     }
     if (s === 'url') {
-      lead.website = digits(text).replace(/\s+(dot|punktum|punkt|piste|kropka|punt|نقطة|டாட்)\s+/gi, '.').replace(/\s+/g, '');
+      lead.website = digits(text).replace(/\s+(dot|punktum|punkt|piste|kropka|punt|نقطة|டாட்|डॉट|ഡോട്ട്)\s+/gi, '.').replace(/\s+/g, '');
       return go('req', K('askReq'));
     }
     if (s === 'vurl') {
-      lead.website = digits(text).replace(/\s+(dot|punktum|punkt|piste|kropka|punt|نقطة|டாட்)\s+/gi, '.').replace(/\s+/g, '');
+      lead.website = digits(text).replace(/\s+(dot|punktum|punkt|piste|kropka|punt|نقطة|டாட்|डॉट|ഡോട്ട്)\s+/gi, '.').replace(/\s+/g, '');
       return go('vplan', ui('whichPlan'), { chips: ['Reception', 'Sales', 'Founder'].map(function (p) { return { id: 'plan', label: p }; }).concat(['plUnsure']) });
     }
     if (s === 'vplan') { if (id === 'plUnsure') pick('requirement', K(id)); else lead.requirement = text; return contactStep(); }
@@ -1474,7 +1624,7 @@ body.mm-open .iva-fab,body.mm-open .iva-tip{display:none}
       return say(function (tt) { return tt('noThanks', { name: esc(lead.name) }) + '\n\n' + tt('book'); }, { chips: ['startOver'] });
     }
     if (s === 'interest') {
-      if (id === 'q:va') { topic = 'va'; return act('wcYes'); }
+      if (id !== 'custom' && (findTopic(text) || '').indexOf('va') === 0) { topic = 'va'; return act('wcYes'); }
       pick('requirement', function (tt) { return tt('interestedIn', { x: id === 'custom' ? tt('custom') : text }); });
       return contactStep();
     }

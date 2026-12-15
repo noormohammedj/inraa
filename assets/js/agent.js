@@ -220,7 +220,7 @@
       '<h3>2. Plans</h3><div class="tbl"><table><thead><tr><th>Plan</th><th>Includes</th><th class="r">Price</th></tr></thead><tbody>' + p.plans.map((x) => '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[2]) + '</td><td class="r">' + (x[1] ? inr(x[1]) + unit : 'Free') + '</td></tr>').join('') + '</tbody></table></div>' +
       (p.terms ? '<p>' + esc(p.terms) + '</p>' : p.setup ? '<p>One-time setup and data import: ' + inr(p.setup) + '. Prices exclude 18% GST. Paying yearly upfront saves up to 20%.</p>' : '<p>No setup fee and zero commission on bookings. Prices exclude 18% GST.</p>') +
       '<h3>3. Need changes?</h3><p>If you need features beyond the standard product, describe them under “Something else” and our agent will cost them separately at our standard day rate of ' + inr(RATE.dayRate) + '.</p>' +
-      '<h3>4. Next steps</h3><ol><li>Try it: <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.url.replace(/^https?:\/\//, '')) + '</a></li><li>A short call to set up your account.</li><li>Live the same week.</li></ol>';
+      '<h3>4. Next steps</h3>' + (p.next ? '<ol>' + p.next.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol>' : '<ol><li>Try it: <a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.url.replace(/^https?:\/\//, '')) + '</a></li><li>A short call to set up your account.</li><li>Live the same week.</li></ol>');
   }
 
   function plainText(html) {

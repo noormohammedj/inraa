@@ -4,10 +4,6 @@ window.INRAA = {
   email: 'hello@inraasolution.com',  // the only contact channel shown on the site
   hours: 'Mon–Sat, 10:00–19:00 IST',
 
-  // Razorpay key ID (rzp_live_… or rzp_test_…) for SmartCAD app payments. Public key ID only, never the secret.
-  // Empty: buyers email us to pay and get an unlock code from /SmartCAD/app/code.html.
-  razorpayKey: '',
-
   // Optional: URL of the AI proposal worker (see /worker/README.md).
   // Leave empty to use the built-in proposal engine, which works offline.
   aiEndpoint: '',
@@ -16,6 +12,22 @@ window.INRAA = {
   fitcheqUrl: 'https://fitcheq.inraasolution.com/demo/',
 
   products: {
+    voiceagent: {
+      name: 'Inraa Voice Agent',
+      url: '/voice-agent/',
+      cta: 'See plans and samples',
+      tagline: 'Answers your website visitors, by voice or typing',
+      for: 'Any business with a website',
+      pick: 'I want my website to answer visitors',
+      price: 'From ₹4,999/month',
+      summary: 'One line of code adds the agent to the website you already have. Visitors ask by talking or typing, it answers from the questions, prices and policies you approve, then sends their details to your team.',
+      results: ['Visitors get an answer at any hour, even while you sleep', 'Enquiries arrive in the inbox your team already uses', 'Customers are answered in their own language'],
+      points: ['Works with WordPress, Shopify, Wix and custom sites', 'Tested on a private link before it goes live', 'Says so and takes a message when it doesn’t know', 'A monthly report of what visitors asked'],
+      plans: [['Reception', 4999, '25 approved answers, 1 language'], ['Sales', 19999, 'natural conversation, 500 voice minutes'], ['Founder', 39999, '3 languages, your own voice, 1,000 minutes']],
+      terms: 'One-time setup: Reception ₹24,999, Sales ₹69,999, Founder ₹1,19,999. Three-month minimum, then cancel with 30 days’ notice. Prices exclude 18% GST.',
+      next: ['Send us your website and your ten most common questions.', 'We build a free working demo on your own content within 48 hours of getting them.', 'If you like it, we agree the plan and the go-live date. If not, you owe nothing.'],
+      setup: 24999,
+    },
     plotskart: {
       name: 'Plotskart',
       url: 'https://plotskart.in',
@@ -55,21 +67,6 @@ window.INRAA = {
       points: ['Personal diet for 3 days back and 3 ahead', 'One-tap meal and workout logging', '“What if?” weight forecast for every member', 'Owner console for members, trainers and billing'],
       plans: [['Studio', 2999, 'up to 150 members'], ['Club', 5999, 'up to 400 members'], ['Pro', 9999, 'up to 1,000 members']],
       setup: 24999,
-    },
-    smartcad: {
-      name: 'SmartCAD',
-      url: '/SmartCAD/',
-      tagline: 'Parking drawings to PTV Vissim models',
-      for: 'Traffic consultants',
-      pick: 'I model car parks in Vissim',
-      price: 'First level free · ₹7,999 per level',
-      summary: 'Drop a car park layout (DXF or PDF) into the SmartCAD app and test it free in your browser. It counts and numbers every bay, builds the Vissim links, connectors and conflict areas, and returns an editable .inpx with an Excel inventory whose IDs match the model.',
-      results: ['Days of link and connector clicking become a same-day model', 'Every bay counted, typed and numbered, checked against the drawing', 'Zone and parking IDs that match between the Excel and Vissim'],
-      points: ['Reads stall lines, bay blocks, arrows and ramps', 'Multi-level basements with thousands of bays', 'Conflict areas with priorities', 'Validation report and drawing overlay'],
-      plans: [['Pilot', 0, 'one level, up to 500 bays'], ['Single level', 7999, 'per level, up to 1,500 bays'], ['Project', 24999, 'up to 5 levels, 6,000 bays']],
-      unit: '',
-      terms: 'No setup fee. Each price includes the Vissim model, Excel inventory, overlay and reports. Prices exclude 18% GST.',
-      setup: 0,
     },
   },
 };

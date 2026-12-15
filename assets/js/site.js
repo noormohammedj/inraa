@@ -3,7 +3,7 @@
   const C = window.INRAA, A = window.RFPAgent, $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const check = '<svg><use href="#i-check"/></svg>';
-  const ICON = { plotskart: 'i-plot', mandapkart: 'i-hall', fitcheq: 'i-gym', smartcad: 'i-park' };
+  const ICON = { voiceagent: 'i-mic', plotskart: 'i-plot', mandapkart: 'i-hall', fitcheq: 'i-gym' };
 
   // ---------- contact details ----------
   const mail = (subject, body) => 'mailto:' + C.email + '?subject=' + encodeURIComponent(subject || 'Enquiry from inraasolution.com') + (body ? '&body=' + encodeURIComponent(body.slice(0, 1600)) : '');
@@ -20,7 +20,7 @@
       '<div class="results"><span class="tag">The result for you</span><ul class="fitlist">' + p.results.map((x) => '<li>' + check + '<span>' + esc(x) + '</span></li>').join('') + '</ul></div>' +
       '<h5>How it gets there</h5><p style="margin-top:6px">' + esc(p.summary) + '</p>' +
       '<div class="price"><b>' + esc(p.price) + '</b> · prices before GST</div>' +
-      '<div class="acts"><a class="btn red" href="' + esc(p.url) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>Visit ' + esc(p.name) + '</a><a class="more" href="#start" data-pick="' + k + '">Is it right for me</a></div>';
+      '<div class="acts"><a class="btn red" href="' + esc(p.url) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(p.cta || 'Visit ' + p.name) + '</a><a class="more" href="#start" data-pick="' + k + '">Is it right for me</a></div>';
   });
 
   // plotskart mock map
@@ -94,7 +94,7 @@
     const p = C.products[k], ext = /^https?:/.test(p.url), unit = p.unit != null ? p.unit : p.yearly ? '/year' : '/month';
     $('#p-product').innerHTML = '<div class="two"><div><span class="tag">Recommended for you</span><h3 style="margin-top:6px">' + esc(p.name) + ': ' + esc(p.tagline.charAt(0).toLowerCase() + p.tagline.slice(1)) + '</h3><p class="lead" style="font-size:16px;margin-top:10px">' + esc(p.summary) + '</p><h5 style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--z-green);font-weight:500;margin:18px 0 0">The result for you</h5><ul class="fitlist">' + p.results.map((x) => '<li>' + check + '<span>' + esc(x) + '</span></li>').join('') + '</ul></div>' +
       '<div><div class="plans"><div class="pl"><span>Plan</span><span>Price</span></div>' + p.plans.map((x) => '<div class="pl"><span>' + esc(x[0]) + ' <span style="color:var(--z-muted);font-size:13px">· ' + esc(x[2]) + '</span></span><b>' + (x[1] ? A.inr(x[1]) + unit : 'Free') + '</b></div>').join('') + '</div><p style="font-size:13.5px;color:var(--z-muted);margin:10px 0 0">Prices before 18% GST.</p></div></div>' +
-      '<div class="acts"><a class="btn red" href="' + esc(p.url) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>Visit ' + esc(p.name) + '</a><button type="button" class="btn out" id="pp-gen">Get a written proposal</button><a class="more" href="#start" data-pick="custom">My needs are different</a></div>';
+      '<div class="acts"><a class="btn red" href="' + esc(p.url) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(p.cta || 'Visit ' + p.name) + '</a><button type="button" class="btn out" id="pp-gen">Get a written proposal</button><a class="more" href="#start" data-pick="custom">My needs are different</a></div>';
     $('#pp-gen').addEventListener('click', () => {
       const html = A.productProposalHTML(k, { biz: '' });
       showProposal(html, p.name + ' result plan', 'I am interested in ' + p.name + '.');

@@ -2,9 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#ffffff"><title>Page not found · Inraa</title>
 <script>
-  // GitHub Pages paths are case-sensitive: send /2-3d/... or /smartcad/... (any case) to the real folder
+  // GitHub Pages paths are case-sensitive: send /2-3d/... (any case) to the real folder
   var p = location.pathname;
-  ['2-3D', 'SmartCAD'].forEach(function (dir) {
+  ['2-3D'].forEach(function (dir) {
     var m = p.match(new RegExp('^/' + dir + '(/.*)?$', 'i'));
     if (m && p.indexOf('/' + dir) !== 0) location.replace('/' + dir + (m[1] || '/') + location.search + location.hash);
   });
