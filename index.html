@@ -177,6 +177,7 @@
     <symbol id="i-hall" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10M19 21V10M9 21v-5a3 3 0 016 0v5M2 10l10-7 10 7"/></symbol>
     <symbol id="i-gym" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></symbol>
     <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3M9 21h6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A16.500 16.500 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></symbol>
     <symbol id="i-idea" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></symbol>
     <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V8l-5-5z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
@@ -206,6 +207,7 @@
       <span class="tag">Results we deliver</span>
       <div class="fgrid">
         <a class="fitem" href="#p-voiceagent"><svg class="ico"><use href="#i-mic"/></svg><span><b>Voice Agent</b><span>Your website answers every visitor, day or night.</span></span></a>
+        <a class="fitem" href="#p-phoneagent"><svg class="ico"><use href="#i-phone"/></svg><span><b>Phone Agent</b><span>Calls answered and orders taken, even when you’re busy.</span></span></a>
         <a class="fitem" href="#p-plotskart"><svg class="ico"><use href="#i-plot"/></svg><span><b>Plotskart</b><span>Plots sold faster, no double bookings, payments on time.</span></span></a>
         <a class="fitem" href="#p-mandapkart"><svg class="ico"><use href="#i-hall"/></svg><span><b>Mandapkart</b><span>A fuller hall calendar, with zero commission.</span></span></a>
         <a class="fitem" href="#p-fitcheq"><svg class="ico"><use href="#i-gym"/></svg><span><b>Fitcheq</b><span>Members who see progress, stay and renew.</span></span></a>
@@ -271,7 +273,12 @@
       </div>
     </div>
 
-    <div class="prow flip" id="p-plotskart">
+    <div class="prow flip" id="p-phoneagent">
+      <div class="ptext" data-product="phoneagent"></div>
+      <div class="stage mint pdstage"><div data-phone-demo></div></div>
+    </div>
+
+    <div class="prow" id="p-plotskart">
       <div class="ptext" data-product="plotskart"></div>
       <div class="stage sky"><div class="mphone"><div class="scr">
         <div class="sb"><span>9:41</span><span>●●●</span></div>
@@ -282,7 +289,7 @@
       </div></div></div>
     </div>
 
-    <div class="prow" id="p-mandapkart">
+    <div class="prow flip" id="p-mandapkart">
       <div class="ptext" data-product="mandapkart"></div>
       <div class="stage lav"><div class="mphone"><div class="scr">
         <div class="sb"><span>9:41</span><span>●●●</span></div>
@@ -293,7 +300,7 @@
       </div></div></div>
     </div>
 
-    <div class="prow flip" id="p-fitcheq">
+    <div class="prow" id="p-fitcheq">
       <div class="ptext" data-product="fitcheq"></div>
       <div class="stage mint"><div class="fqslot"><div class="fq-phone"><div class="scr" id="fq-live"></div></div></div></div>
     </div>
@@ -365,17 +372,18 @@
 <footer><div class="wrap">
   <div class="fg">
     <div><a class="logo" href="#top"><span class="mark"><i></i><i></i><i></i><i></i></span><span><b>Inraa</b><small>SOLUTION</small></span></a><p style="margin:14px 0 0;max-width:26em">AI-first app development, AI agents and tech consultation from Coimbatore. Website voice agents, and Result as a Service for real estate, venues, gyms and any business with a problem worth solving.</p><p style="margin:10px 0 0;max-width:26em;font-size:14px;color:var(--z-muted)">Metro Co-work, 5th floor, Metro Park Inn, Town Hall, Coimbatore, Tamil Nadu 641004, India</p></div>
-    <div><h4>Products</h4><a href="voice-agent/">Voice Agent</a><a data-plink="plotskart" href="#">Plotskart</a><a data-plink="mandapkart" href="#">Mandapkart</a><a data-plink="fitcheq" href="#">Fitcheq</a><a href="2-3D/">2-3D</a></div>
+    <div><h4>Products</h4><a href="voice-agent/">Voice Agent</a><a href="phone-agent/">Phone Agent</a><a data-plink="plotskart" href="#">Plotskart</a><a data-plink="mandapkart" href="#">Mandapkart</a><a data-plink="fitcheq" href="#">Fitcheq</a><a href="2-3D/">2-3D</a></div>
     <div><h4>Results</h4><a href="#vision">Vision and mission</a><a href="#raas">Why RaaS</a><a href="#start" data-pick="custom">Get a result plan</a><a href="#services">What we build</a><a href="#how">How we work</a><a href="#faq">FAQ</a><a href="careers/">Careers · We're hiring</a></div>
     <div><h4>Contact</h4><a data-mail href="#"><span data-email-text></span></a></div>
   </div>
   <div class="copy">© <span id="yr"></span> Inraa Solution. All rights reserved.</div>
 </div></footer>
 
-<script src="assets/js/config.js?v=20261215b"></script>
+<script src="assets/js/config.js?v=20261225p"></script>
 <script src="assets/js/agent.js?v=20261215b"></script>
-<script src="assets/js/site.js?v=20261215b"></script>
+<script src="assets/js/site.js?v=20261225p"></script>
 <script src="assets/js/menu.js?v=20261210"></script>
+<script src="/assets/js/phone-demo.js?v=20261225" defer></script>
 <script src="/assets/js/voice-agent.js?v=20261215d" defer></script>
 </body>
 </html>

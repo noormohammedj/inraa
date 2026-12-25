@@ -3,7 +3,7 @@
   const C = window.INRAA, A = window.RFPAgent, $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const check = '<svg><use href="#i-check"/></svg>';
-  const ICON = { voiceagent: 'i-mic', plotskart: 'i-plot', mandapkart: 'i-hall', fitcheq: 'i-gym' };
+  const ICON = { voiceagent: 'i-mic', phoneagent: 'i-phone', plotskart: 'i-plot', mandapkart: 'i-hall', fitcheq: 'i-gym' };
 
   // ---------- contact details ----------
   const mail = (subject, body) => 'mailto:' + C.email + '?subject=' + encodeURIComponent(subject || 'Enquiry from inraasolution.com') + (body ? '&body=' + encodeURIComponent(body.slice(0, 1600)) : '');
