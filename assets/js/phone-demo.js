@@ -78,7 +78,7 @@
 .pd-card h4{font-size:17px;margin:0 0 2px}.pd-card .st{font-size:13px;color:var(--z-muted);margin:0 0 10px}.pd-card.ok .st{color:#067a3a;font-weight:500}
 .pd-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--z-line)}.pd-row span:first-child{color:var(--z-muted)}.pd-row span:last-child{text-align:right}.pd-row.t{font-weight:600}.pd-row.t span:first-child{color:var(--z-ink)}
 .pd-note{font-size:13px;color:var(--z-muted);margin:0;line-height:1.5}
-#p-phoneagent{align-items:start;overflow-anchor:none}
+#p-phoneagent{align-items:start}
 .stage.pdstage{align-items:center;padding:26px 20px}
 .pdstage .pd{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px}
 @media (max-width:1100px) and (min-width:1001px){.pd,.pdstage .pd{grid-template-columns:minmax(0,1fr)}.pd-phone{max-width:330px;width:100%;margin:0 auto}}
@@ -107,13 +107,13 @@
       status.textContent = l[0] === 'a' ? 'Maya is speaking' : 'You are speaking';
       top.classList.add('pd-talk');
       function next() { if (over || me !== turn) return; over = true; clearTimeout(timer); top.classList.remove('pd-talk'); then(); }
-      function read() { clearTimeout(timer); timer = setTimeout(next, 900 + l[1].length * 55); }
+      function read() { if (over || me !== turn) return; clearTimeout(timer); timer = setTimeout(next, 900 + l[1].length * 55); }
       skipNow = function () { sound.pause(); next(); };
-      sound.onended = function () { timer = setTimeout(next, 250); };
+      sound.onended = function () { if (over || me !== turn) return; clearTimeout(timer); timer = setTimeout(next, 250); };
       sound.onerror = read;
       sound.src = SOUND + key + '.mp3';
       timer = setTimeout(next, 25000);
-      var p = sound.play(); if (p) p.catch(function () { if (me === turn) read(); });
+      var p = sound.play(); if (p) p.catch(read);
     }
 
     function items() {
@@ -196,11 +196,14 @@
         line(a, k === 'bye' ? ended : ask);
       });
     }
+    // The slip grows during a call. Without this the browser scrolls the page to hold the section below still.
+    function hold(on) { document.documentElement.style.overflowAnchor = on ? 'none' : ''; }
     function begin(list) {
+      hold(true);
       reset(); auto = list ? list.slice() : null; log.innerHTML = '';
       var i = scr.querySelector('.pd-idle'); if (i) i.remove();
       log.hidden = act.hidden = false; mute.hidden = false;
-      paintSide(); talk(); line('hello', ask);
+      s.stage = 'open'; paintSide(); talk(); line('hello', ask);
     }
     function idle() {
       stop(); reset(); auto = null; paintSide();
@@ -212,6 +215,7 @@
       d.appendChild(btn('pd-call', 'Start the call', function () { begin(); }));
       d.appendChild(btn('pd-sm', 'Just play me a sample call', function () { begin(SAMPLE); }));
       scr.appendChild(d);
+      setTimeout(function () { if (s.stage === 'idle') hold(false); }, 200);
     }
     function ended() {
       stop(); status.textContent = 'Call ended'; act.innerHTML = '';
